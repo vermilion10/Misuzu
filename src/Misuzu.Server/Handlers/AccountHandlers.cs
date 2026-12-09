@@ -52,23 +52,6 @@ public static class AccountHandlers
             return UpdateProfile(tx, profile => profile.BadgeId = request.BadgeId);
         });
 
-        dispatcher.Map<MeishiSetRequest>("/client.api.Meishi/Set", (request, tx) =>
-        {
-            _ = tx.Find<UserMeishi>(request.Number) ?? throw GameErrorException.NotFound($"meishi {request.Number}");
-            return UpdateProfile(tx, profile => profile.SelectedMeishiNumber = request.Number);
-        });
-
-        dispatcher.Map<MeishiDeleteRequest>("/client.api.Meishi/Delete", (request, tx) =>
-        {
-            var meishi = tx.Find<UserMeishi>(request.Number) ?? throw GameErrorException.NotFound($"meishi {request.Number}");
-            if (tx.Single<UserProfile>().SelectedMeishiNumber == request.Number)
-            {
-                throw GameErrorException.Invalid($"meishi {request.Number} is selected");
-            }
-            tx.Delete(meishi);
-            return null;
-        });
-
         dispatcher.Map<HomeSetCharactersRequest>("/client.api.Home/SetCharacters", (request, tx) =>
         {
             foreach (var character in request.Characters)
@@ -107,6 +90,64 @@ public static class AccountHandlers
             var memory = RequireMemory(tx, request.UserMemoryId);
             memory.MemoryTagId = request.MemoryTagId;
             tx.Put(memory);
+            return null;
+        });
+
+        dispatcher.Map<MemoryInheritRequest>("/client.api.Memory/Inherit", (request, tx) =>
+        {
+            if (tx.Single<UserMemoryInherit>().UserMemoryId.Length > 0)
+            {
+                throw GameErrorException.Invalid("a memory inherit is already pending");
+            }
+            if (request.BaseUserMemoryId == request.MaterialUserMemoryId)
+            {
+                throw GameErrorException.Invalid("base and material are the same memory");
+            }
+            var target = RequireMemory(tx, request.BaseUserMemoryId);
+            var material = RequireMemory(tx, request.MaterialUserMemoryId);
+            if (material.IsProtected)
+            {
+                throw GameErrorException.Invalid($"memory {material.UserMemoryId} is protected");
+            }
+            var slot = material.ExamBattleProduceCards.ToList().FindIndex(card => card.Id == request.ChangeProduceCardId);
+            if (slot < 0 || slot >= target.ExamBattleProduceCards.Count)
+            {
+                throw GameErrorException.Invalid($"card {request.ChangeProduceCardId} cannot be inherited");
+            }
+            ConsumeItem(tx, MemoryInheritItemId, 1);
+
+            var inherited = material.ExamBattleProduceCards[slot].Clone();
+            if (request.AfterProduceCardId.Length > 0)
+            {
+                inherited.Id = request.AfterProduceCardId;
+            }
+            var pending = new UserMemoryInherit { UserMemoryId = target.UserMemoryId };
+            pending.ExamBattleProduceCards.AddRange(target.ExamBattleProduceCards.Select(card => card.Clone()));
+            pending.ExamBattleProduceCards[slot] = inherited;
+            tx.Put(pending);
+            tx.Delete(material);
+
+            var before = MessageCopy.ByName(target, new Campus.Common.Proto.Client.Common.Memory());
+            var after = before.Clone();
+            after.ExamBattleProduceCards.Clear();
+            after.ExamBattleProduceCards.AddRange(pending.ExamBattleProduceCards.Select(card => card.Clone()));
+            return new MemoryInheritResponse { BeforeMemory = before, AfterMemory = after };
+        });
+
+        dispatcher.Map<MemoryFixInheritRequest>("/client.api.Memory/FixInherit", (request, tx) =>
+        {
+            var pending = tx.Single<UserMemoryInherit>();
+            if (pending.UserMemoryId.Length == 0)
+            {
+                throw GameErrorException.Invalid("no memory inherit is pending");
+            }
+            if (request.SelectAfter && tx.Find<UserMemory>(pending.UserMemoryId) is { } memory)
+            {
+                memory.ExamBattleProduceCards.Clear();
+                memory.ExamBattleProduceCards.AddRange(pending.ExamBattleProduceCards);
+                tx.Put(memory);
+            }
+            tx.Delete(pending);
             return null;
         });
 
@@ -166,6 +207,31 @@ public static class AccountHandlers
             }
             return null;
         });
+    }
+
+    private const string MemoryInheritItemId = "item-memory-inherit";
+
+    private static void ConsumeItem(UserTransaction tx, string itemId, long amount)
+    {
+        var stacks = tx.All<UserItem>()
+            .Where(item => item.ItemId == itemId && item.Quantity > 0 && (item.ExpiryTime == 0 || item.ExpiryTime > tx.Now.ToUnixTimeMilliseconds()))
+            .OrderBy(item => item.ExpiryTime == 0 ? long.MaxValue : item.ExpiryTime)
+            .ToList();
+        if (stacks.Sum(item => item.Quantity) < amount)
+        {
+            throw GameErrorException.Invalid($"not enough {itemId}");
+        }
+        foreach (var stack in stacks)
+        {
+            var used = Math.Min(stack.Quantity, amount);
+            stack.Quantity -= used;
+            amount -= used;
+            tx.Put(stack);
+            if (amount == 0)
+            {
+                break;
+            }
+        }
     }
 
     private static UserMemory RequireMemory(UserTransaction tx, string userMemoryId)

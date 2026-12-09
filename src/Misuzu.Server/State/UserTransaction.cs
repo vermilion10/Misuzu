@@ -6,6 +6,8 @@ namespace Misuzu.Server.State;
 
 public sealed class UserTransaction : IDisposable
 {
+    private const string LocalPrefix = "local.";
+
     private readonly SqliteConnection _connection;
     private readonly SqliteTransaction _transaction;
     private readonly long _accountId;
@@ -78,6 +80,48 @@ public sealed class UserTransaction : IDisposable
         command.Parameters.AddWithValue("$key", key);
         command.ExecuteNonQuery();
         Record(new Change(table, key, table.KeyOnly(row), true));
+    }
+
+    public T? FindLocal<T>(string table, params object[] key) where T : class, IMessage<T>, new()
+    {
+        using var command = Command("SELECT data FROM user_rows WHERE account_id = $account AND table_name = $table AND row_key = $key");
+        command.Parameters.AddWithValue("$table", LocalPrefix + table);
+        command.Parameters.AddWithValue("$key", UserTables.Key(key));
+        return command.ExecuteScalar() is byte[] data ? new MessageParser<T>(() => new T()).ParseFrom(data) : null;
+    }
+
+    public IReadOnlyList<T> AllLocal<T>(string table) where T : class, IMessage<T>, new()
+    {
+        using var command = Command("SELECT data FROM user_rows WHERE account_id = $account AND table_name = $table ORDER BY rowid");
+        command.Parameters.AddWithValue("$table", LocalPrefix + table);
+        using var reader = command.ExecuteReader();
+        var parser = new MessageParser<T>(() => new T());
+        var rows = new List<T>();
+        while (reader.Read())
+        {
+            rows.Add(parser.ParseFrom((byte[])reader[0]));
+        }
+        return rows;
+    }
+
+    public void PutLocal<T>(string table, T row, params object[] key) where T : class, IMessage<T>
+    {
+        using var command = Command("""
+            INSERT INTO user_rows (account_id, table_name, row_key, data) VALUES ($account, $table, $key, $data)
+            ON CONFLICT (account_id, table_name, row_key) DO UPDATE SET data = excluded.data
+            """);
+        command.Parameters.AddWithValue("$table", LocalPrefix + table);
+        command.Parameters.AddWithValue("$key", UserTables.Key(key));
+        command.Parameters.AddWithValue("$data", row.ToByteArray());
+        command.ExecuteNonQuery();
+    }
+
+    public void DeleteLocal(string table, params object[] key)
+    {
+        using var command = Command("DELETE FROM user_rows WHERE account_id = $account AND table_name = $table AND row_key = $key");
+        command.Parameters.AddWithValue("$table", LocalPrefix + table);
+        command.Parameters.AddWithValue("$key", UserTables.Key(key));
+        command.ExecuteNonQuery();
     }
 
     public UserData Snapshot()

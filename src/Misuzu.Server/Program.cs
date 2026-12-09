@@ -81,6 +81,16 @@ dispatcher.Map("/client.api.Auth/Login", request =>
 });
 
 AccountHandlers.Register(dispatcher);
+ProfileHandlers.Register(dispatcher, replay);
+
+using (var seed = await app.Services.GetRequiredService<LocalAccount>().BeginAsync())
+{
+    if (ProfileHandlers.SeedLayouts(seed, replay) is > 0 and var layouts)
+    {
+        app.Logger.LogInformation("Seeded {Count} business card layouts from the recorded Meishi.List", layouts);
+    }
+    seed.Commit();
+}
 
 app.Logger.LogInformation("Loaded {Files} proto files, {Methods} RPCs", catalog.Files.Count, catalog.MethodCount);
 app.Logger.LogInformation("{Handlers} RPCs handled locally", dispatcher.HandlerCount);

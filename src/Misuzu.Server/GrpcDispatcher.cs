@@ -69,6 +69,12 @@ public sealed class GrpcDispatcher(ProtocolCatalog catalog, MessageCodec codec, 
             return;
         }
 
+        if (logger.IsEnabled(LogLevel.Debug) && !path.StartsWith("/client.api.Auth/", StringComparison.Ordinal) && path != "/client.api.System/Check")
+        {
+            var json = catalog.Formatter.Format(request);
+            logger.LogDebug("{Path} request {Json}", path, json.Length > 4000 ? json[..4000] + "..." : json);
+        }
+
         IMessage response;
         string source;
         if (_handlers.TryGetValue(path, out var handler))
@@ -91,7 +97,7 @@ public sealed class GrpcDispatcher(ProtocolCatalog catalog, MessageCodec codec, 
             }
             source = "handler";
         }
-        else if (replay.Find(path) is { } recorded)
+        else if (replay.Find(path, request) is { } recorded)
         {
             response = recorded;
             source = "replay";

@@ -95,15 +95,17 @@ Calls that change the account:
 | Service | Calls |
 |---|---|
 | `Profile` | `UpdateName`, `UpdateComment`, `UpdateBirthday`, `UpdateSupportCard`, `UpdateMemory`, `UpdateBadge` |
-| `Meishi` | `Set`, `Delete` |
+| `Meishi` | `Update`, `Set`, `Delete` |
 | `Home` | `SetCharacters` |
 | `Costume` | `Set` |
-| `Memory` | `UpdateProtection`, `UpdateTagSetting` |
+| `Memory` | `UpdateProtection`, `UpdateTagSetting`, `Inherit`, `FixInherit` |
 | `Tutorial` | `Progress` |
 | `Story` | `Read`, `ReadProduceStory` |
 | `Produce` | `UpdateMemoryDeck`, `UpdateSupportCardDeck` |
 
-Replayed responses still carry the `commonResponse` recorded from the official server. The client applies those rows for the session, but they are not saved to the database.
+Business card designs are not part of the user tables, so the server keeps them alongside the account. On first start it copies the designs of existing cards from the most recent recorded `Meishi.List`. `Meishi.List`, `Meishi.Get`, `Meishi.GetDetail` and `Profile.Get` for the local player are built from the stored account; the name, comment, rank, fan count and images on each card are filled in when the card is sent.
+
+Calls without a handler are answered from the recordings. When several recordings of the same call exist, the one whose request matches is used, otherwise the most recent. Replayed responses still carry the `commonResponse` recorded from the official server. The client applies those rows for the session, but they are not saved to the database.
 
 To start over from the recorded account, stop the server and delete the database file.
 

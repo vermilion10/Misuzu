@@ -7,6 +7,7 @@ namespace Misuzu.Server;
 public sealed class ReplayStore
 {
     private readonly Dictionary<string, IMessage> _responses = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<(IMessage Request, IMessage Response)>> _exchanges = new(StringComparer.Ordinal);
 
     public ReplayStore(ProtocolCatalog catalog, string directory, ILogger logger)
     {
@@ -31,7 +32,20 @@ public sealed class ReplayStore
                 {
                     continue;
                 }
-                _responses[path!] = catalog.ParseJson(method.OutputType, body.ToJsonString());
+                var response = catalog.ParseJson(method.OutputType, body.ToJsonString());
+                _responses[path!] = response;
+                var requests = root?["request"]?["messages"] as JsonArray;
+                var requestBody = requests is { Count: > 0 } ? requests[0]?["body"] : null;
+                if (requestBody is not null)
+                {
+                    var request = catalog.ParseJson(method.InputType, requestBody.ToJsonString());
+                    if (!_exchanges.TryGetValue(path!, out var exchanges))
+                    {
+                        _exchanges[path!] = exchanges = [];
+                    }
+                    exchanges.RemoveAll(e => e.Request.Equals(request));
+                    exchanges.Add((request, response));
+                }
             }
             catch (Exception ex)
             {
@@ -47,5 +61,17 @@ public sealed class ReplayStore
     public IMessage? Find(string path)
     {
         return _responses.GetValueOrDefault(path);
+    }
+
+    public IMessage? FindExact(string path, IMessage request)
+    {
+        return _exchanges.TryGetValue(path, out var exchanges)
+            ? exchanges.FirstOrDefault(e => e.Request.Equals(request)).Response
+            : null;
+    }
+
+    public IMessage? Find(string path, IMessage request)
+    {
+        return FindExact(path, request) ?? Find(path);
     }
 }
