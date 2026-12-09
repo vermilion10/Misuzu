@@ -15,11 +15,11 @@ public static class ProfileHandlers
     private const string MeishiList = "/client.api.Meishi/List";
     private static readonly TimeSpan DailyResetOffset = TimeSpan.FromHours(9);
 
-    public static void Register(GrpcDispatcher dispatcher, ReplayStore replay)
+    public static void Register(GrpcDispatcher dispatcher, ReplayStore replay, MasterStore master)
     {
         dispatcher.Map<ProfileGetRequest>(ProfileGet, (request, tx) =>
         {
-            var context = new CardContext(tx, replay);
+            var context = new CardContext(tx, replay, master);
             if (!context.IsSelf(request.PublicUserId))
             {
                 return Replayed(replay, ProfileGet, request);
@@ -29,7 +29,7 @@ public static class ProfileHandlers
 
         dispatcher.Map<MeishiGetRequest>("/client.api.Meishi/Get", (request, tx) =>
         {
-            var context = new CardContext(tx, replay);
+            var context = new CardContext(tx, replay, master);
             if (!context.IsSelf(request.PublicUserId))
             {
                 return Replayed(replay, "/client.api.Meishi/Get", request);
@@ -39,7 +39,7 @@ public static class ProfileHandlers
 
         dispatcher.Map<MeishiGetDetailRequest>("/client.api.Meishi/GetDetail", (request, tx) =>
         {
-            var context = new CardContext(tx, replay);
+            var context = new CardContext(tx, replay, master);
             if (!context.IsSelf(request.PublicUserId))
             {
                 return Replayed(replay, "/client.api.Meishi/GetDetail", request);
@@ -50,7 +50,7 @@ public static class ProfileHandlers
 
         dispatcher.Map<Empty>(MeishiList, (_, tx) =>
         {
-            var context = new CardContext(tx, replay);
+            var context = new CardContext(tx, replay, master);
             var response = new MeishiListResponse();
             response.MeishiList.AddRange(tx.All<UserMeishi>()
                 .Select(row => context.Render(row.Number)!)
@@ -125,6 +125,7 @@ public static class ProfileHandlers
         var profile = tx.Single<UserProfile>();
         var response = context.RecordedProfile?.Clone() ?? new ProfileGetResponse();
         response.PublicUserId = context.PublicUserId;
+        response.ProducerLevel = context.ProducerLevel;
         response.Name = profile.Name;
         response.Comment = profile.Comment;
         response.Birthday = new ProfileBirthday { Month = profile.BornMonth, Day = profile.BornDay };
@@ -247,7 +248,7 @@ public static class ProfileHandlers
         tx.Put(count);
     }
 
-    private sealed class CardContext(UserTransaction tx, ReplayStore replay)
+    private sealed class CardContext(UserTransaction tx, ReplayStore replay, MasterStore master)
     {
         private UserProfile? _profile;
         private ProfileGetResponse? _recordedProfile;
@@ -269,6 +270,23 @@ public static class ProfileHandlers
                     _recordedProfileLoaded = true;
                 }
                 return _recordedProfile;
+            }
+        }
+
+        public int ProducerLevel
+        {
+            get
+            {
+                if (master.TableCount > 0)
+                {
+                    var exp = Profile.Exp;
+                    return master.All<Campus.Common.Proto.Client.Master.ProducerLevel>()
+                        .Where(level => level.TotalExp <= exp)
+                        .Select(level => level.Level)
+                        .DefaultIfEmpty(1)
+                        .Max();
+                }
+                return RecordedProfile?.ProducerLevel ?? 1;
             }
         }
 
@@ -324,7 +342,7 @@ public static class ProfileHandlers
                     item.PublicUserId = PublicUserId;
                     break;
                 case MeishiObjectType.ProducerLevel:
-                    item.ProducerLevel = RecordedProfile?.ProducerLevel ?? item.ProducerLevel;
+                    item.ProducerLevel = ProducerLevel;
                     break;
                 case MeishiObjectType.TotalFanCount:
                     item.FanCount = Profile.TotalFanCount;

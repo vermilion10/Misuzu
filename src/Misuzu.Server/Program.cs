@@ -28,6 +28,11 @@ builder.Services.AddSingleton(sp =>
     var directory = Path.GetFullPath(options.ReplayDirectory, builder.Environment.ContentRootPath);
     return new ReplayStore(catalog, directory, sp.GetRequiredService<ILoggerFactory>().CreateLogger<ReplayStore>());
 });
+builder.Services.AddSingleton(sp => new MasterStore(
+    sp.GetRequiredService<ReplayStore>().Find("/client.api.Master/Get") as MasterGetResponse,
+    options.ClientDataPath,
+    Path.GetFullPath(options.MasterDirectory, builder.Environment.ContentRootPath),
+    sp.GetRequiredService<ILoggerFactory>().CreateLogger<MasterStore>()));
 builder.Services.AddSingleton(_ => new AccountStore(Path.GetFullPath(options.DatabasePath, builder.Environment.ContentRootPath)));
 builder.Services.AddSingleton(sp =>
 {
@@ -81,7 +86,8 @@ dispatcher.Map("/client.api.Auth/Login", request =>
 });
 
 AccountHandlers.Register(dispatcher);
-ProfileHandlers.Register(dispatcher, replay);
+var master = app.Services.GetRequiredService<MasterStore>();
+ProfileHandlers.Register(dispatcher, replay, master);
 
 using (var seed = await app.Services.GetRequiredService<LocalAccount>().BeginAsync())
 {

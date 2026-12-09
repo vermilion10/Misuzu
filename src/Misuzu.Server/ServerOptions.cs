@@ -10,6 +10,10 @@ public sealed class ServerOptions
 
     public string DatabasePath { get; set; } = "data/misuzu.db";
 
+    public string ClientDataPath { get; set; } = "";
+
+    public string MasterDirectory { get; set; } = "data/master";
+
     public string Keyword { get; set; } = Protocol.MessageCodec.ProductionKeyword;
 
     public string LocalUserId { get; set; } = "misuzu-local-user";

@@ -80,9 +80,17 @@ The server listens on two ports: gRPC over HTTP/2 cleartext on `50051`, and the 
 | `ReplayDirectory` | `../Misuzu.CaptureProxy/captures`, relative to the project folder |
 | `DatabasePath` | `data/misuzu.db`, relative to the project folder |
 | `LocalUserId` | `misuzu-local-user` |
+| `ClientDataPath` | Empty. The client's persistent data folder, which holds its downloaded master data. Set it in `appsettings.Local.json`. |
+| `MasterDirectory` | `data/master`, relative to the project folder |
 | `CompressResponses` | `false` (the official server compresses only very large responses) |
 
 The capture proxy and the server both use port `50051`, so run one at a time, and switch the client's mode to match.
+
+### Master data
+
+The game's master data (cards, lessons, events, levels and the rest of its fixed tables) ships as 309 SQLCipher databases. The client downloads them using the list in `Master.Get` and keeps them in its data folder. On start, the server reads that list from the recorded `Master.Get`, finds each table in the client's cache under `ClientDataPath`, decrypts it with the table's key from the list, and stores a plain SQLite copy under `MasterDirectory`, in a folder named after the master version. Each table holds one `client.master` protobuf message per row, keyed by the fields the schema marks as primary keys.
+
+The server uses master data for values the official server calculates, such as the producer level shown on the profile and business cards.
 
 ### Account state
 
