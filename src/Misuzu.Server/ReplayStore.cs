@@ -63,6 +63,16 @@ public sealed class ReplayStore
         return _responses.GetValueOrDefault(path);
     }
 
+    public IEnumerable<IMessage> All(string path)
+    {
+        var responses = _exchanges.TryGetValue(path, out var exchanges) ? exchanges.Select(e => e.Response).ToList() : [];
+        if (Find(path) is { } latest && !responses.Contains(latest))
+        {
+            responses.Add(latest);
+        }
+        return responses;
+    }
+
     public IMessage? FindExact(string path, IMessage request)
     {
         return _exchanges.TryGetValue(path, out var exchanges)

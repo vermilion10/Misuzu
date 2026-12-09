@@ -88,6 +88,10 @@ dispatcher.Map("/client.api.Auth/Login", request =>
 AccountHandlers.Register(dispatcher);
 var master = app.Services.GetRequiredService<MasterStore>();
 ProfileHandlers.Register(dispatcher, replay, master);
+if (options.ProduceEnabled)
+{
+    ProduceHandlers.Register(dispatcher, master, replay, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Produce"));
+}
 
 using (var seed = await app.Services.GetRequiredService<LocalAccount>().BeginAsync())
 {

@@ -13,7 +13,6 @@ public static class ProfileHandlers
     private const string LayoutTable = "MeishiLayout";
     private const string ProfileGet = "/client.api.Profile/Get";
     private const string MeishiList = "/client.api.Meishi/List";
-    private static readonly TimeSpan DailyResetOffset = TimeSpan.FromHours(9);
 
     public static void Register(GrpcDispatcher dispatcher, ReplayStore replay, MasterStore master)
     {
@@ -69,7 +68,7 @@ public static class ProfileHandlers
             var layout = BuildLayout(tx, request, publicUserId);
             tx.PutLocal(LayoutTable, layout, request.Number);
             tx.Put(BuildRow(request, layout));
-            CountMeishiUpdate(tx);
+            Counters.Increment(tx, CountType.MeishiUpdate);
             return null;
         });
 
@@ -235,17 +234,6 @@ public static class ProfileHandlers
         {
             throw GameErrorException.NotFound($"photo {userPhotoId}");
         }
-    }
-
-    private static void CountMeishiUpdate(UserTransaction tx)
-    {
-        var count = tx.Find<UserCount>(CountType.MeishiUpdate) ?? new UserCount { Type = CountType.MeishiUpdate };
-        var today = tx.Now.ToOffset(DailyResetOffset).Date;
-        var last = DateTimeOffset.FromUnixTimeMilliseconds(count.UpdatedTime).ToOffset(DailyResetOffset).Date;
-        count.TotalCount++;
-        count.DailyCount = count.UpdatedTime > 0 && last == today ? count.DailyCount + 1 : 1;
-        count.UpdatedTime = tx.Now.ToUnixTimeMilliseconds();
-        tx.Put(count);
     }
 
     private sealed class CardContext(UserTransaction tx, ReplayStore replay, MasterStore master)

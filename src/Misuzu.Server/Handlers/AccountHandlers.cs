@@ -114,7 +114,7 @@ public static class AccountHandlers
             {
                 throw GameErrorException.Invalid($"card {request.ChangeProduceCardId} cannot be inherited");
             }
-            ConsumeItem(tx, MemoryInheritItemId, 1);
+            Inventory.Consume(tx, MemoryInheritItemId, 1);
 
             var inherited = material.ExamBattleProduceCards[slot].Clone();
             if (request.AfterProduceCardId.Length > 0)
@@ -210,29 +210,6 @@ public static class AccountHandlers
     }
 
     private const string MemoryInheritItemId = "item-memory-inherit";
-
-    private static void ConsumeItem(UserTransaction tx, string itemId, long amount)
-    {
-        var stacks = tx.All<UserItem>()
-            .Where(item => item.ItemId == itemId && item.Quantity > 0 && (item.ExpiryTime == 0 || item.ExpiryTime > tx.Now.ToUnixTimeMilliseconds()))
-            .OrderBy(item => item.ExpiryTime == 0 ? long.MaxValue : item.ExpiryTime)
-            .ToList();
-        if (stacks.Sum(item => item.Quantity) < amount)
-        {
-            throw GameErrorException.Invalid($"not enough {itemId}");
-        }
-        foreach (var stack in stacks)
-        {
-            var used = Math.Min(stack.Quantity, amount);
-            stack.Quantity -= used;
-            amount -= used;
-            tx.Put(stack);
-            if (amount == 0)
-            {
-                break;
-            }
-        }
-    }
 
     private static UserMemory RequireMemory(UserTransaction tx, string userMemoryId)
     {

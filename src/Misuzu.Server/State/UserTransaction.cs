@@ -82,6 +82,34 @@ public sealed class UserTransaction : IDisposable
         Record(new Change(table, key, table.KeyOnly(row), true));
     }
 
+    public int DeleteAll(UserTable table)
+    {
+        if (!table.IsList)
+        {
+            throw new InvalidOperationException($"{table.Name} is not a list table");
+        }
+        var rows = new List<IMessage>();
+        using (var select = Command("SELECT data FROM user_rows WHERE account_id = $account AND table_name = $table"))
+        {
+            select.Parameters.AddWithValue("$table", table.Name);
+            using var reader = select.ExecuteReader();
+            while (reader.Read())
+            {
+                rows.Add(table.Parse((byte[])reader[0]));
+            }
+        }
+        using (var delete = Command("DELETE FROM user_rows WHERE account_id = $account AND table_name = $table"))
+        {
+            delete.Parameters.AddWithValue("$table", table.Name);
+            delete.ExecuteNonQuery();
+        }
+        foreach (var row in rows)
+        {
+            Record(new Change(table, table.KeyOf(row), table.KeyOnly(row), true));
+        }
+        return rows.Count;
+    }
+
     public T? FindLocal<T>(string table, params object[] key) where T : class, IMessage<T>, new()
     {
         using var command = Command("SELECT data FROM user_rows WHERE account_id = $account AND table_name = $table AND row_key = $key");
