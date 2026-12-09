@@ -24,9 +24,20 @@ public sealed class ProtocolCatalog
             }
         }
 
+        var registry = TypeRegistry.FromFiles(Files.ToArray());
         Formatter = new JsonFormatter(JsonFormatter.Settings.Default
             .WithFormatDefaultValues(false)
-            .WithTypeRegistry(TypeRegistry.FromFiles(Files.ToArray())));
+            .WithTypeRegistry(registry));
+        JsonParser = new JsonParser(JsonParser.Settings.Default
+            .WithIgnoreUnknownFields(true)
+            .WithTypeRegistry(registry));
+    }
+
+    public JsonParser JsonParser { get; }
+
+    public IMessage ParseJson(MessageDescriptor descriptor, string json)
+    {
+        return JsonParser.Parse(json, descriptor);
     }
 
     public IReadOnlyList<FileDescriptor> Files { get; }

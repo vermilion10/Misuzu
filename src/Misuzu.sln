@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Misuzu.MetadataPatcher", "M
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Misuzu.CaptureProxy", "Misuzu.CaptureProxy\Misuzu.CaptureProxy.csproj", "{398569FD-52F0-4E2F-8AAA-4D51CD8C5E93}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Misuzu.Server", "Misuzu.Server\Misuzu.Server.csproj", "{BF55945B-2573-4234-A28D-D4869767ED06}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -55,6 +57,18 @@ Global
 		{398569FD-52F0-4E2F-8AAA-4D51CD8C5E93}.Release|x64.Build.0 = Release|Any CPU
 		{398569FD-52F0-4E2F-8AAA-4D51CD8C5E93}.Release|x86.ActiveCfg = Release|Any CPU
 		{398569FD-52F0-4E2F-8AAA-4D51CD8C5E93}.Release|x86.Build.0 = Release|Any CPU
+		{BF55945B-2573-4234-A28D-D4869767ED06}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BF55945B-2573-4234-A28D-D4869767ED06}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BF55945B-2573-4234-A28D-D4869767ED06}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{BF55945B-2573-4234-A28D-D4869767ED06}.Debug|x64.Build.0 = Debug|Any CPU
+		{BF55945B-2573-4234-A28D-D4869767ED06}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{BF55945B-2573-4234-A28D-D4869767ED06}.Debug|x86.Build.0 = Debug|Any CPU
+		{BF55945B-2573-4234-A28D-D4869767ED06}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BF55945B-2573-4234-A28D-D4869767ED06}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BF55945B-2573-4234-A28D-D4869767ED06}.Release|x64.ActiveCfg = Release|Any CPU
+		{BF55945B-2573-4234-A28D-D4869767ED06}.Release|x64.Build.0 = Release|Any CPU
+		{BF55945B-2573-4234-A28D-D4869767ED06}.Release|x86.ActiveCfg = Release|Any CPU
+		{BF55945B-2573-4234-A28D-D4869767ED06}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

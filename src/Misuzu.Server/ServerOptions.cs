@@ -1,0 +1,16 @@
+namespace Misuzu.Server;
+
+public sealed class ServerOptions
+{
+    public int GrpcPort { get; set; } = 50051;
+
+    public int AuthPort { get; set; } = 50052;
+
+    public string ReplayDirectory { get; set; } = "";
+
+    public string Keyword { get; set; } = Protocol.MessageCodec.ProductionKeyword;
+
+    public string LocalUserId { get; set; } = "misuzu-local-user";
+
+    public bool CompressResponses { get; set; }
+}
