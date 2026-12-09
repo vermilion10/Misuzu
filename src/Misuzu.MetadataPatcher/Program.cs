@@ -1,11 +1,15 @@
 ﻿using System.Text;
 using System.Text.RegularExpressions;
 
+const string SignInUrl = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=";
+const string RefreshUrl = "https://securetoken.googleapis.com/v1/token?key=";
+
 var hostShape = new Regex(@"^https://api\.[A-Za-z0-9-]+\.[A-Za-z]{2,}$", RegexOptions.CultureInvariant);
 
-if (args.Length < 2 || args[0] is not ("patch" or "restore" or "show"))
+if (args.Length < 2 || args[0] is not ("mode" or "patch" or "restore" or "show"))
 {
     Console.WriteLine("Usage:");
+    Console.WriteLine("  Misuzu.MetadataPatcher mode    <global-metadata.dat> official|capture|server [--api <url>] [--auth <url>]");
     Console.WriteLine("  Misuzu.MetadataPatcher show    <global-metadata.dat>");
     Console.WriteLine("  Misuzu.MetadataPatcher patch   <global-metadata.dat> <new-value> [--from <original-value>]");
     Console.WriteLine("  Misuzu.MetadataPatcher restore <global-metadata.dat>");
@@ -15,102 +19,227 @@ if (args.Length < 2 || args[0] is not ("patch" or "restore" or "show"))
 var path = args[1];
 var backup = path + ".orig";
 var sidecar = path + ".patch";
-var fromIndex = Array.IndexOf(args, "--from");
-var from = fromIndex >= 0 && fromIndex + 1 < args.Length ? args[fromIndex + 1] : null;
-var positional = args.Where((_, i) => fromIndex < 0 || (i != fromIndex && i != fromIndex + 1)).ToArray();
+var options = ParseOptions(args, ["--from", "--api", "--auth"], out var positional);
+var from = options.GetValueOrDefault("--from");
 
-switch (positional[0])
+try
 {
-    case "show":
+    return positional[0] switch
     {
-        var meta = File.ReadAllBytes(path);
-        var original = File.Exists(backup) ? File.ReadAllBytes(backup) : meta;
-        var indices = ReadSidecar(sidecar);
-        var host = FindLiteral(original, from, hostShape, out var problem);
-        if (host >= 0 && !indices.Contains(host))
-        {
-            indices.Insert(0, host);
-        }
-        if (indices.Count == 0)
-        {
-            Console.WriteLine(problem);
-        }
-        foreach (var index in indices)
-        {
-            var before = ReadLiteral(original, index);
-            var now = ReadLiteral(meta, index);
-            Console.WriteLine(before == now ? $"literal #{index}: {now}" : $"literal #{index}: {before} -> {now}");
-        }
-        Console.WriteLine($"backup: {(File.Exists(backup) ? backup : "none")}");
-        return 0;
+        "show" => Show(),
+        "restore" => Restore(),
+        "mode" => Mode(),
+        _ => Patch(),
+    };
+}
+catch (IOException ex)
+{
+    Console.WriteLine($"{ex.Message}");
+    Console.WriteLine("Close the game before changing its metadata.");
+    return 1;
+}
+
+int Show()
+{
+    var meta = File.ReadAllBytes(path);
+    var original = File.Exists(backup) ? File.ReadAllBytes(backup) : meta;
+    var indices = ReadSidecar(sidecar);
+    var host = FindLiteral(original, from, hostShape, out var problem);
+    if (host >= 0 && !indices.Contains(host))
+    {
+        indices.Insert(0, host);
     }
-    case "restore":
+    if (indices.Count == 0)
+    {
+        Console.WriteLine(problem);
+    }
+    foreach (var index in indices)
+    {
+        var before = ReadLiteral(original, index);
+        var now = ReadLiteral(meta, index);
+        Console.WriteLine(before == now ? $"literal #{index}: {now}" : $"literal #{index}: {before} -> {now}");
+    }
+    Console.WriteLine($"mode: {DetectMode(meta, original)}");
+    Console.WriteLine($"backup: {(File.Exists(backup) ? backup : "none")}");
+    return 0;
+}
+
+int Restore()
+{
+    if (!File.Exists(backup))
+    {
+        Console.WriteLine($"No backup at {backup}");
+        return 1;
+    }
+    File.Copy(backup, path, overwrite: true);
+    File.Delete(sidecar);
+    Console.WriteLine($"Restored {path} from {backup}");
+    return 0;
+}
+
+int Mode()
+{
+    if (positional.Length < 3 || positional[2] is not ("official" or "capture" or "server"))
+    {
+        Console.WriteLine("mode needs one of: official, capture, server");
+        return 1;
+    }
+
+    var mode = positional[2];
+    if (mode == "official")
     {
         if (!File.Exists(backup))
         {
-            Console.WriteLine($"No backup at {backup}");
-            return 1;
+            Console.WriteLine("No backup; the metadata is already the original");
+            return 0;
         }
-        File.Copy(backup, path, overwrite: true);
-        File.Delete(sidecar);
-        Console.WriteLine($"Restored {path} from {backup}");
+        Restore();
+        Console.WriteLine("mode: official");
         return 0;
     }
-    default:
-    {
-        if (positional.Length < 3)
-        {
-            Console.WriteLine("patch needs the new value");
-            return 1;
-        }
 
-        var replacement = positional[2];
-        var meta = File.ReadAllBytes(path);
-        var original = File.Exists(backup) ? File.ReadAllBytes(backup) : meta.ToArray();
-        var index = FindLiteral(original, from, hostShape, out var problem);
+    var api = options.GetValueOrDefault("--api") ?? "http://127.0.0.1:50051";
+    var auth = (options.GetValueOrDefault("--auth") ?? "http://127.0.0.1:50052").TrimEnd('/');
+    var patches = new List<(string? From, string Value)> { (null, api.TrimEnd('/')) };
+    if (mode == "server")
+    {
+        patches.Add((SignInUrl, $"{auth}/v1/accounts:signInWithCustomToken?key="));
+        patches.Add((RefreshUrl, $"{auth}/v1/token?key="));
+    }
+
+    var current = File.ReadAllBytes(path);
+    var original = File.Exists(backup) ? File.ReadAllBytes(backup) : current.ToArray();
+    var meta = original.ToArray();
+    var indices = new List<int>();
+    foreach (var (literal, value) in patches)
+    {
+        var index = FindLiteral(original, literal, hostShape, out var problem);
         if (index < 0)
         {
             Console.WriteLine(problem);
             return 1;
         }
-
-        var (table, data) = Tables(original);
-        var (length, dataIndex) = Entry(original, table, index);
-        var bytes = Encoding.UTF8.GetBytes(replacement);
-        if (bytes.Length > length)
+        var error = Apply(meta, original, index, value);
+        if (error is not null)
         {
-            Console.WriteLine($"New value is {bytes.Length} bytes; it must fit in {length} bytes");
+            Console.WriteLine(error);
             return 1;
         }
-
-        var overlap = FindOverlap(original, table, index, dataIndex, length);
-        if (overlap >= 0)
-        {
-            Console.WriteLine($"Literal #{overlap} shares bytes with literal #{index}; refusing to patch");
-            return 1;
-        }
-
-        if (!File.Exists(backup))
-        {
-            File.Copy(path, backup);
-            Console.WriteLine($"Backup written to {backup}");
-        }
-
-        var start = data.Offset + dataIndex;
-        Array.Clear(meta, start, (int)length);
-        bytes.CopyTo(meta, start);
-        BitConverter.TryWriteBytes(meta.AsSpan(table.Offset + index * 8), (uint)bytes.Length);
-        File.WriteAllBytes(path, meta);
-
-        var indices = ReadSidecar(sidecar);
-        if (!indices.Contains(index))
-        {
-            indices.Add(index);
-        }
-        File.WriteAllLines(sidecar, indices.Select(i => i.ToString()));
-        Console.WriteLine($"literal #{index}: {ReadLiteral(original, index)} -> {replacement}");
-        return 0;
+        indices.Add(index);
+        Console.WriteLine($"literal #{index}: {ReadLiteral(original, index)} -> {value}");
     }
+
+    if (!File.Exists(backup))
+    {
+        File.WriteAllBytes(backup, original);
+        Console.WriteLine($"Backup written to {backup}");
+    }
+    File.WriteAllBytes(path, meta);
+    File.WriteAllLines(sidecar, [$"mode={mode}", .. indices.Select(i => i.ToString())]);
+    Console.WriteLine($"mode: {mode}");
+    return 0;
+}
+
+int Patch()
+{
+    if (positional.Length < 3)
+    {
+        Console.WriteLine("patch needs the new value");
+        return 1;
+    }
+
+    var replacement = positional[2];
+    var meta = File.ReadAllBytes(path);
+    var original = File.Exists(backup) ? File.ReadAllBytes(backup) : meta.ToArray();
+    var index = FindLiteral(original, from, hostShape, out var problem);
+    if (index < 0)
+    {
+        Console.WriteLine(problem);
+        return 1;
+    }
+
+    var error = Apply(meta, original, index, replacement);
+    if (error is not null)
+    {
+        Console.WriteLine(error);
+        return 1;
+    }
+
+    if (!File.Exists(backup))
+    {
+        File.WriteAllBytes(backup, original);
+        Console.WriteLine($"Backup written to {backup}");
+    }
+    File.WriteAllBytes(path, meta);
+
+    var indices = ReadSidecar(sidecar);
+    if (!indices.Contains(index))
+    {
+        indices.Add(index);
+    }
+    File.WriteAllLines(sidecar, indices.Select(i => i.ToString()));
+    Console.WriteLine($"literal #{index}: {ReadLiteral(original, index)} -> {replacement}");
+    return 0;
+}
+
+string DetectMode(byte[] meta, byte[] original)
+{
+    var (table, _) = Tables(original);
+    var changed = false;
+    for (var i = 0; i < table.Size / 8 && !changed; i++)
+    {
+        changed = Entry(meta, table, i) != Entry(original, table, i) || ReadLiteral(meta, i) != ReadLiteral(original, i);
+    }
+    if (!changed)
+    {
+        return "official";
+    }
+    var recorded = File.Exists(sidecar)
+        ? File.ReadAllLines(sidecar).FirstOrDefault(line => line.StartsWith("mode=", StringComparison.Ordinal))?[5..]
+        : null;
+    return recorded ?? "custom";
+}
+
+static Dictionary<string, string> ParseOptions(string[] args, string[] names, out string[] positional)
+{
+    var options = new Dictionary<string, string>(StringComparer.Ordinal);
+    var rest = new List<string>();
+    for (var i = 0; i < args.Length; i++)
+    {
+        if (names.Contains(args[i]) && i + 1 < args.Length)
+        {
+            options[args[i]] = args[++i];
+        }
+        else
+        {
+            rest.Add(args[i]);
+        }
+    }
+    positional = [.. rest];
+    return options;
+}
+
+static string? Apply(byte[] meta, byte[] original, int index, string replacement)
+{
+    var (table, data) = Tables(original);
+    var (length, dataIndex) = Entry(original, table, index);
+    var bytes = Encoding.UTF8.GetBytes(replacement);
+    if (bytes.Length > length)
+    {
+        return $"{replacement} is {bytes.Length} bytes; literal #{index} holds at most {length}";
+    }
+
+    var overlap = FindOverlap(original, table, index, dataIndex, length);
+    if (overlap >= 0)
+    {
+        return $"Literal #{overlap} shares bytes with literal #{index}; refusing to patch";
+    }
+
+    var start = data.Offset + dataIndex;
+    Array.Clear(meta, start, (int)length);
+    bytes.CopyTo(meta, start);
+    BitConverter.TryWriteBytes(meta.AsSpan(table.Offset + index * 8), (uint)bytes.Length);
+    return null;
 }
 
 static List<int> ReadSidecar(string sidecar)

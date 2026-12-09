@@ -24,10 +24,10 @@ dotnet build src/Misuzu.sln
 
 ## Capture traffic
 
-1. Point the client at the proxy. The first run saves a backup next to the file as `global-metadata.dat.orig`.
+1. Switch the client to capture mode. The first change saves a backup next to the file as `global-metadata.dat.orig`.
 
    ```powershell
-   dotnet run --project src/Misuzu.MetadataPatcher -- patch "<game folder>\<name>_Data\il2cpp_data\Metadata\global-metadata.dat" http://127.0.0.1:50051
+   dotnet run --project src/Misuzu.MetadataPatcher -- mode "<game folder>\<name>_Data\il2cpp_data\Metadata\global-metadata.dat" capture
    ```
 
 2. Create `src/Misuzu.CaptureProxy/appsettings.Local.json` with the official API URL. The file is excluded from the repository.
@@ -59,13 +59,10 @@ Capture files contain session credentials and account identifiers. `captures/` i
 
 The local server replaces both the official API and the Firebase token service, so the client signs in without reaching either.
 
-1. Point the client's API host and both Firebase endpoints at the server:
+1. Switch the client to server mode, which points the API host and both Firebase endpoints at the server:
 
    ```powershell
-   $meta = "<game folder>\<name>_Data\il2cpp_data\Metadata\global-metadata.dat"
-   dotnet run --project src/Misuzu.MetadataPatcher -- patch $meta http://127.0.0.1:50051
-   dotnet run --project src/Misuzu.MetadataPatcher -- patch $meta "http://127.0.0.1:50052/v1/accounts:signInWithCustomToken?key=" --from "https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key="
-   dotnet run --project src/Misuzu.MetadataPatcher -- patch $meta "http://127.0.0.1:50052/v1/token?key=" --from "https://securetoken.googleapis.com/v1/token?key="
+   dotnet run --project src/Misuzu.MetadataPatcher -- mode "<game folder>\<name>_Data\il2cpp_data\Metadata\global-metadata.dat" server
    ```
 
 2. Start the server:
@@ -83,15 +80,21 @@ The server listens on two ports: gRPC over HTTP/2 cleartext on `50051`, and the 
 | `ReplayDirectory` | `../Misuzu.CaptureProxy/captures`, relative to the project folder |
 | `CompressResponses` | `false` (the official server never compresses) |
 
-The capture proxy and the server both use port `50051`, so run one at a time. The capture proxy needs only the API host patch; restore the metadata and patch the host alone before capturing again.
+The capture proxy and the server both use port `50051`, so run one at a time, and switch the client's mode to match.
 
 ## Patcher commands
 
+Close the client before changing its metadata.
+
 | Command | Effect |
 |---|---|
-| `show <metadata>` | Prints the API host and every patched literal, with original and current values |
-| `patch <metadata> <value>` | Replaces the API host, or the literal named with `--from`. The new value must not be longer than the original. Indices are looked up in the backup, so patching again is safe. |
-| `--from <value>` | Names the original literal to replace instead of detecting the API host by shape |
-| `restore <metadata>` | Copies the backup back and forgets all patches |
+| `mode <metadata> official` | Restores the original file |
+| `mode <metadata> capture` | Points the API host at the capture proxy (`http://127.0.0.1:50051`) |
+| `mode <metadata> server` | Points the API host and both Firebase endpoints at the local server (`50051` and `50052`) |
+| `show <metadata>` | Prints the patched literals with original and current values, and the current mode |
+| `patch <metadata> <value> [--from <original>]` | Replaces a single literal: the API host by default, or the literal named with `--from`. A manual patch leaves the mode as `custom`. |
+| `restore <metadata>` | Same as `mode official` |
 
-A client update replaces `global-metadata.dat`. Delete the old `.orig` and `.patch` files, then patch again.
+`capture` and `server` accept `--api <url>` and `--auth <url>` to use other ports. Each mode is built from the backup, so switching between modes in any order is safe. New values must not be longer than the literals they replace.
+
+A client update replaces `global-metadata.dat`. Delete the old `.orig` and `.patch` files, then switch modes again.
