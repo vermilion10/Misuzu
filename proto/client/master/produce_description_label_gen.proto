@@ -8,9 +8,10 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message ProduceDescriptionLabel {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   string name = 3;
-  string produceDescriptionSwapId = 4;
+  string produceDescriptionSwapId = 4 [(client.master.common.fk) = "ProduceDescriptionSwap:id"];
   string iconAssetId = 5;
   repeated .client.common.ProduceDescriptionSegment produceDescriptions = 999;
 }

@@ -12,7 +12,8 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message GashaButton {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   string name = 2;
   string description = 3;
   .client.enums.GashaButtonType type = 4;
@@ -27,8 +28,8 @@ message GashaButton {
   .client.enums.GashaLimitType discountLimitType = 13;
   int32 discountLimitCount = 14;
   int32 discountResourceQuantity = 15;
-  string viewConditionSetId = 16;
-  string unlockConditionSetId = 17;
+  string viewConditionSetId = 16 [(client.master.common.fk) = "ConditionSet:id"];
+  string unlockConditionSetId = 17 [(client.master.common.fk) = "ConditionSet:id"];
   int32 order = 18;
   .client.enums.GashaButtonAppealType appealType = 19;
   string appealText = 20;

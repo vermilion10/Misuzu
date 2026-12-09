@@ -7,14 +7,15 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message Tour {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   string name = 2;
   string titleAssetId = 3;
   string bannerAssetId = 5;
-  string storyGroupId = 10;
-  string examSettingId = 17;
-  string tourStageTimelineId = 26;
-  string tourMotionId = 35;
+  string storyGroupId = 10 [(client.master.common.fk) = "StoryGroup:id"];
+  string examSettingId = 17 [(client.master.common.fk) = "ExamSetting:id"];
+  string tourStageTimelineId = 26 [(client.master.common.fk) = "TourStageTimeline:id"];
+  string tourMotionId = 35 [(client.master.common.fk) = "TourMotion:id"];
   repeated string aprilFoolAssetIds = 51;
   int32 order = 103;
 }

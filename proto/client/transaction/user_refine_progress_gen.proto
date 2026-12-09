@@ -20,15 +20,15 @@ message UserRefineProgress {
   bool hasInterruptedBefore = 6;
   int64 refineStartTime = 8;
   int64 refineEndTime = 9;
-  string refineId = 10;
+  string refineId = 10 [(client.master.common.fk) = "Refine:id"];
   string refineName = 11;
-  string refineSettingId = 12;
-  string refineProduceCardCustomizeGroupId = 13;
-  repeated string refineExcludeProduceCardIds = 14;
+  string refineSettingId = 12 [(client.master.common.fk) = "RefineSetting:id"];
+  string refineProduceCardCustomizeGroupId = 13 [(client.master.common.fk) = "RefineProduceCardCustomizeGroup:id"];
+  repeated string refineExcludeProduceCardIds = 14 [(client.master.common.fk) = "ProduceCard:id"];
   int32 halfSectionNumber = 15;
-  string characterId = 20;
-  string idolCardId = 21;
-  string idolCardSkinId = 22;
+  string characterId = 20 [(client.master.common.fk) = "Character:id"];
+  string idolCardId = 21 [(client.master.common.fk) = "IdolCard:id"];
+  string idolCardSkinId = 22 [(client.master.common.fk) = "IdolCardSkin:id"];
   .client.enums.IdolCardLevelLimitRank idolCardLevelLimitRank = 23;
   .client.enums.IdolCardPotentialRank idolCardPotentialRank = 24;
   bool isPrimaStella = 25;
@@ -48,13 +48,13 @@ message UserRefineProgress {
   int32 staminaRecoverValueRatePermil = 222;
   int32 producePoint = 230;
   int32 remainingRewardRerollCount = 240;
-  repeated string convertProduceCardIds = 300;
+  repeated string convertProduceCardIds = 300 [(client.master.common.fk) = "ProduceCard:id"];
   repeated .client.common.ProduceCard variantProduceCards = 311;
   int32 subProduceCardSwapCount = 320;
   repeated .client.transaction.UserRefineProgress.ProduceItem produceItems = 355;
-  repeated string subMemoryProduceItemIds = 360;
-  repeated string produceDrinkIds = 400;
-  repeated string refineParkIds = 450;
+  repeated string subMemoryProduceItemIds = 360 [(client.master.common.fk) = "ProduceItem:id"];
+  repeated string produceDrinkIds = 400 [(client.master.common.fk) = "ProduceDrink:id"];
+  repeated string refineParkIds = 450 [(client.master.common.fk) = "RefinePark:id"];
   .client.enums.RefineStepAuditionStatusType auditionStatusType = 500;
   int32 auditionContinueCount = 501;
   .client.enums.RefineStepLessonStatusType lessonStatusType = 600;
@@ -64,11 +64,11 @@ message UserRefineProgress {
   repeated .client.transaction.UserRefineProgress.ExamStatusEnchant examPermanentAuditionStatusEnchants = 635;
   int32 setupRerollPrice = 804;
   message ProduceCardSkin {
-    string produceCardId = 1;
-    string produceCardSkinId = 2;
+    string produceCardId = 1 [(client.master.common.fk) = "ProduceCard:id"];
+    string produceCardSkinId = 2 [(client.master.common.fk) = "ProduceCardSkin:id"];
   }
   message ProduceItem {
-    string produceItemId = 1;
+    string produceItemId = 1 [(client.master.common.fk) = "ProduceItem:id"];
     int32 fireCount = 2;
     int32 reactionCount = 3;
   }
@@ -77,6 +77,6 @@ message UserRefineProgress {
     string originOwnerId = 2;
     string originId = 3;
     int32 originLevel = 4;
-    string id = 5;
+    string id = 5 [(client.master.common.fk) = "ProduceExamStatusEnchant:id"];
   }
 }

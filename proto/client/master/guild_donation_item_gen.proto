@@ -7,7 +7,8 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message GuildDonationItem {
-  string itemId = 1;
+  option (client.master.common.table) = true;
+  string itemId = 1 [(client.master.common.pk) = true, (client.master.common.fk) = "Item:id"];
   int32 order = 2;
 }
 

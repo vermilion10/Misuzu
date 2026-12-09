@@ -8,7 +8,7 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserShopItem {
-  string shopItemId = 2;
+  string shopItemId = 2 [(client.master.common.fk) = "ShopItem:id", (client.transaction.common.pk) = true];
   int64 lastPurchaseTime = 3;
   int64 purchasedCount = 4;
 }

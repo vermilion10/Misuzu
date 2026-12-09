@@ -9,14 +9,14 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserProduceProgressMemory {
-  int32 number = 2;
+  int32 number = 2 [(client.transaction.common.pk) = true];
   string userMemoryId = 3;
   bool isRental = 5;
   repeated .client.transaction.UserProduceProgressMemory.MemoryAbility abilities = 28;
   .client.common.Memory memory = 100;
   message MemoryAbility {
-    string id = 1;
-    int32 level = 2;
+    string id = 1 [(client.master.common.fk) = "MemoryAbility:id"];
+    int32 level = 2 [(client.master.common.fk) = "MemoryAbility:level:id"];
     int32 triggerCount = 3;
     bool disable = 4;
   }

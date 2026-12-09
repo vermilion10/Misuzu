@@ -24,14 +24,14 @@ message RefineLesson {
   int32 successThreshold = 3;
   int32 perfectThreshold = 4;
   int64 seed = 5;
-  string produceExamGimmickEffectGroupId = 10;
+  string produceExamGimmickEffectGroupId = 10 [(client.master.common.fk) = "ProduceExamGimmickEffectGroup:id"];
 }
 
 message RefineLessonResult {
   int32 score = 1;
   int32 remainingTurn = 2;
   int32 stamina = 3;
-  repeated string produceDrinkIds = 10;
+  repeated string produceDrinkIds = 10 [(client.master.common.fk) = "ProduceDrink:id"];
 }
 
 message RefineHistory {
@@ -43,14 +43,14 @@ message RefineHistory {
   int64 refineScore = 12;
   int64 clearedTime = 13;
   int32 producerLevel = 15;
-  string idolCardId = 20;
-  string idolCardSkinId = 21;
+  string idolCardId = 20 [(client.master.common.fk) = "IdolCard:id"];
+  string idolCardSkinId = 21 [(client.master.common.fk) = "IdolCardSkin:id"];
   .client.enums.IdolCardLevelLimitRank levelLimitRank = 22;
   .client.enums.IdolCardPotentialRank potentialRank = 23;
   bool isPrimaStella = 24;
   repeated .client.common.ProduceCard produceCards = 40;
-  repeated string produceItemIds = 41;
-  repeated string refineParkIds = 42;
+  repeated string produceItemIds = 41 [(client.master.common.fk) = "ProduceItem:id"];
+  repeated string refineParkIds = 42 [(client.master.common.fk) = "RefinePark:id"];
   int32 vocalPermil = 50;
   int32 dancePermil = 51;
   int32 visualPermil = 52;

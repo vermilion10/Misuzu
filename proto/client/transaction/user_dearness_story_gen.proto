@@ -7,8 +7,8 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserDearnessStory {
-  string characterId = 2;
-  int32 dearnessLevel = 3;
+  string characterId = 2 [(client.transaction.common.pk) = true];
+  int32 dearnessLevel = 3 [(client.transaction.common.pk) = true];
   bool satisfyDearnessProduceConditionSet = 4;
   int64 readTime = 5;
   bool read = 6;

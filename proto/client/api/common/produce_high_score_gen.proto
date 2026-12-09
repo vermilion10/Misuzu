@@ -9,13 +9,13 @@ option csharp_namespace = "Campus.Common.Proto.Client.Api.Common";
 
 message ProduceHighScoreRushExternalProduceReward {
   .client.enums.ProduceExamEffectType examEffectType = 1;
-  repeated string produceCardIds = 2;
-  repeated string produceItemIds = 3;
-  repeated string produceDrinkIds = 4;
+  repeated string produceCardIds = 2 [(client.master.common.fk) = "ProduceCard:id"];
+  repeated string produceItemIds = 3 [(client.master.common.fk) = "ProduceItem:id"];
+  repeated string produceDrinkIds = 4 [(client.master.common.fk) = "ProduceDrink:id"];
 }
 
 message ProduceHighScoreRushOverrideExternalProduceReward {
   .client.enums.ProduceExamEffectType examEffectType = 1;
-  string produceId = 2;
-  repeated string produceItemIds = 3;
+  string produceId = 2 [(client.master.common.fk) = "Produce:id"];
+  repeated string produceItemIds = 3 [(client.master.common.fk) = "ProduceItem:id"];
 }

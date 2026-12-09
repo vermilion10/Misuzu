@@ -9,7 +9,7 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Common";
 
 message IdolCard {
-  string idolCardId = 2;
+  string idolCardId = 2 [(client.master.common.fk) = "IdolCard:id"];
   .client.enums.IdolCardLevelLimitRank levelLimitRank = 4;
   .client.enums.IdolCardPotentialRank potentialRank = 5;
   bool isClearTrueEnd = 6;

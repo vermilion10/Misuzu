@@ -8,7 +8,8 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message PvpRateUnitSlotUnlock {
-  .client.enums.PvpRateGrade grade = 1;
+  option (client.master.common.table) = true;
+  .client.enums.PvpRateGrade grade = 1 [(client.master.common.pk) = true];
   repeated int32 slotCountPerStage = 2;
 }
 

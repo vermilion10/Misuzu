@@ -19,12 +19,12 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserProduceProgress {
-  string produceGroupId = 2;
+  string produceGroupId = 2 [(client.master.common.fk) = "ProduceGroup:id"];
   string produceId = 3;
   int32 producerLevel = 5;
-  string characterId = 6;
-  string idolCardId = 7;
-  string idolCardSkinId = 8;
+  string characterId = 6 [(client.master.common.fk) = "Character:id"];
+  string idolCardId = 7 [(client.master.common.fk) = "IdolCard:id"];
+  string idolCardSkinId = 8 [(client.master.common.fk) = "IdolCardSkin:id"];
   .client.enums.IdolCardLevelLimitRank idolCardLevelLimitRank = 9;
   .client.enums.IdolCardPotentialRank idolCardPotentialRank = 10;
   repeated string satisfiedConditionSetIds = 11;
@@ -40,11 +40,11 @@ message UserProduceProgress {
   repeated .client.transaction.UserProduceProgress.ProduceCardSkin produceCardSkins = 27;
   bool enableProduceCharacterUnitOverrideLiveCostume = 28;
   bool isResearch = 71;
-  repeated string researchExternalProduceCardIds = 72;
-  repeated string researchMemoryPickupProduceCardIds = 73;
-  repeated string researchProduceItemIds = 74;
+  repeated string researchExternalProduceCardIds = 72 [(client.master.common.fk) = "ProduceCard:id"];
+  repeated string researchMemoryPickupProduceCardIds = 73 [(client.master.common.fk) = "ProduceCard:id"];
+  repeated string researchProduceItemIds = 74 [(client.master.common.fk) = "ProduceItem:id"];
   bool researchMemoryProduceCardPickupDisable = 75;
-  string produceHighScoreId = 80;
+  string produceHighScoreId = 80 [(client.master.common.fk) = "ProduceHighScore:id"];
   repeated .client.common.ProduceCampaign produceCampaigns = 91;
   .client.enums.ProduceProgressStatus status = 100;
   int32 produceScore = 101;
@@ -67,8 +67,8 @@ message UserProduceProgress {
   bool isChangeCostumeLive = 124;
   bool isChangeCostumeTraining = 126;
   string rentalPublicUserId = 125;
-  repeated string changeCostumeLiveUnitCharacterIds = 127;
-  repeated string changeCostumeTrainingUnitCharacterIds = 128;
+  repeated string changeCostumeLiveUnitCharacterIds = 127 [(client.master.common.fk) = "Character:id"];
+  repeated string changeCostumeTrainingUnitCharacterIds = 128 [(client.master.common.fk) = "Character:id"];
   repeated int32 liveAdditionalAssetNumbers = 129;
   .client.common.SelectionMemory resultSelectionMemory = 131;
   int32 vocal = 200;
@@ -98,11 +98,11 @@ message UserProduceProgress {
   repeated .client.transaction.UserProduceProgress.ProduceSkill idolCardProduceSkills = 273;
   int32 produceCardRemainSelectRerollCount = 311;
   bool hiddenProduceCardReroll = 312;
-  repeated string excludeProduceCardIds = 313;
+  repeated string excludeProduceCardIds = 313 [(client.master.common.fk) = "ProduceCard:id"];
   int32 produceCardRemainExcludeCount = 314;
   bool hiddenProduceCardExclude = 315;
   int32 produceCardAdditionalLegendCount = 317;
-  repeated string convertProduceCardIds = 318;
+  repeated string convertProduceCardIds = 318 [(client.master.common.fk) = "ProduceCard:id"];
   repeated .client.transaction.UserProduceProgress.ProduceItem produceItems = 353;
   int32 produceItemGetDisableTurn = 354;
   repeated string produceDrinkIds = 400;
@@ -116,7 +116,7 @@ message UserProduceProgress {
   int32 eventActivityProducePointPermil = 551;
   int32 eventBusinessVoteCountPermil = 552;
   int32 examSeedValue = 600;
-  string produceExamGimmickEffectGroupId = 601;
+  string produceExamGimmickEffectGroupId = 601 [(client.master.common.fk) = "ProduceExamGimmickEffectGroup:id"];
   repeated .client.transaction.UserProduceProgress.ExamStatusEnchant examStatusEnchants = 607;
   int32 lessonVocalSpChangeRatePermil = 608;
   int32 lessonDanceSpChangeRatePermil = 609;
@@ -145,18 +145,18 @@ message UserProduceProgress {
   bool hiddenShopReroll = 812;
   int32 intervalCurrentProduceCardUpgradeCount = 831;
   int32 intervalRerollPrice = 832;
-  repeated string satisfyProduceExamTriggerIds = 852;
+  repeated string satisfyProduceExamTriggerIds = 852 [(client.master.common.fk) = "ProduceExamTrigger:id"];
   message ProduceCardSkin {
-    string produceCardId = 1;
-    string produceCardSkinId = 2;
+    string produceCardId = 1 [(client.master.common.fk) = "ProduceCard:id"];
+    string produceCardSkinId = 2 [(client.master.common.fk) = "ProduceCardSkin:id"];
   }
   message ProduceSkill {
-    string id = 1;
-    int32 level = 2;
+    string id = 1 [(client.master.common.fk) = "ProduceSkill:id"];
+    int32 level = 2 [(client.master.common.fk) = "ProduceSkill:level:id"];
     int32 triggerCount = 3;
   }
   message ProduceItem {
-    string produceItemId = 1;
+    string produceItemId = 1 [(client.master.common.fk) = "ProduceItem:id"];
     int32 fireCount = 2;
     int32 reactionCount = 3;
   }
@@ -172,14 +172,14 @@ message UserProduceProgress {
     string originOwnerId = 2;
     string originId = 3;
     int32 originLevel = 4;
-    string id = 5;
+    string id = 5 [(client.master.common.fk) = "ProduceExamStatusEnchant:id"];
   }
   message SelfLessonTypeStaminaPermil {
     .client.enums.ProduceStepLessonType lessonType = 1;
     int32 permil = 2;
   }
   message ShopProduceCardDiscount {
-    string produceCardSearchId = 1;
+    string produceCardSearchId = 1 [(client.master.common.fk) = "ProduceCardSearch:id"];
     repeated int32 permils = 2;
   }
 }

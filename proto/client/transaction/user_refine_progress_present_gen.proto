@@ -8,7 +8,7 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserRefineProgressPresent {
-  int32 number = 2;
+  int32 number = 2 [(client.transaction.common.pk) = true];
   int32 pickCount = 11;
   bool received = 12;
   repeated int32 rewardIndexes = 13;

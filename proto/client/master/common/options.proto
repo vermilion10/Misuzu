@@ -5,3 +5,12 @@ package client.master.common;
 import "google/protobuf/descriptor.proto";
 
 option csharp_namespace = "Campus.Common.Proto.Client.Master.Common";
+
+extend google.protobuf.MessageOptions {
+  bool table = 50007;
+}
+
+extend google.protobuf.FieldOptions {
+  bool pk = 50008;
+  string fk = 50009;
+}

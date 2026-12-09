@@ -3,6 +3,8 @@ using Campus.Common.Proto.Client.Api;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Misuzu.Protocol;
 using Misuzu.Server;
+using Misuzu.Server.Handlers;
+using Misuzu.Server.State;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: false);
@@ -25,6 +27,27 @@ builder.Services.AddSingleton(sp =>
 {
     var directory = Path.GetFullPath(options.ReplayDirectory, builder.Environment.ContentRootPath);
     return new ReplayStore(catalog, directory, sp.GetRequiredService<ILoggerFactory>().CreateLogger<ReplayStore>());
+});
+builder.Services.AddSingleton(_ => new AccountStore(Path.GetFullPath(options.DatabasePath, builder.Environment.ContentRootPath)));
+builder.Services.AddSingleton(sp =>
+{
+    var store = sp.GetRequiredService<AccountStore>();
+    var logger = sp.GetRequiredService<ILoggerFactory>().CreateLogger<LocalAccount>();
+    if (store.FindAccount(options.LocalUserId) is { } existing)
+    {
+        logger.LogInformation("Account {User}: {Rows} rows in {Path}", options.LocalUserId, store.CountRows(existing), store.Path);
+        return new LocalAccount(store, existing);
+    }
+    var seed = sp.GetRequiredService<ReplayStore>().Find("/client.api.User/Get") is UserGetResponse recorded
+        ? recorded.UserData
+        : null;
+    if (seed is null)
+    {
+        logger.LogWarning("No recorded User.Get to seed from; account {User} starts empty", options.LocalUserId);
+    }
+    var created = store.CreateAccount(options.LocalUserId, seed ?? new Campus.Common.Proto.Client.Api.Common.UserData());
+    logger.LogInformation("Account {User} created with {Rows} rows in {Path}", options.LocalUserId, store.CountRows(created), store.Path);
+    return new LocalAccount(store, created);
 });
 builder.Services.AddSingleton<GrpcDispatcher>();
 builder.Services.AddSingleton<FirebaseEndpoints>();
@@ -57,7 +80,10 @@ dispatcher.Map("/client.api.Auth/Login", request =>
     return new AuthLoginResponse { GameAuthToken = LocalTokens.Opaque("misuzu-game") };
 });
 
+AccountHandlers.Register(dispatcher);
+
 app.Logger.LogInformation("Loaded {Files} proto files, {Methods} RPCs", catalog.Files.Count, catalog.MethodCount);
+app.Logger.LogInformation("{Handlers} RPCs handled locally", dispatcher.HandlerCount);
 app.Logger.LogInformation("Replaying {Count} recorded responses from {Directory}", replay.Count, replay.Directory);
 app.Logger.LogInformation("gRPC on http://127.0.0.1:{Grpc} (HTTP/2 cleartext), auth on http://127.0.0.1:{Auth}", options.GrpcPort, options.AuthPort);
 

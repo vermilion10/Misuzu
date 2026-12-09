@@ -10,25 +10,25 @@ import "client/options/check_option.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Api";
 
 message CostumeSetRequest {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
   .client.enums.CostumeSetType setType = 2;
-  string costumeHeadId = 3;
-  string costumeId = 4;
+  string costumeHeadId = 3 [(client.master.common.fk) = "CostumeHead:id"];
+  string costumeId = 4 [(client.master.common.fk) = "Costume:id"];
 }
 
 message CostumeCheckRequest {
-  string costumeHeadId = 1;
-  string costumeId = 2;
+  string costumeHeadId = 1 [(client.master.common.fk) = "CostumeHead:id"];
+  string costumeId = 2 [(client.master.common.fk) = "Costume:id"];
 }
 
 message CostumeSetRandomRequest {
   .client.enums.CostumeSetType setType = 1;
   repeated .client.api.CostumeSetRandomRequest.RandomCharacterCostume randomCharacterCostumes = 2;
   message RandomCharacterCostume {
-    string characterId = 1;
+    string characterId = 1 [(client.master.common.fk) = "Character:id"];
     bool useDefaultCostumeHead = 2;
-    repeated string excludeCostumeIds = 3;
-    repeated string excludeCostumeHeadIds = 4;
+    repeated string excludeCostumeIds = 3 [(client.master.common.fk) = "Costume:id"];
+    repeated string excludeCostumeHeadIds = 4 [(client.master.common.fk) = "CostumeHead:id"];
   }
 }
 

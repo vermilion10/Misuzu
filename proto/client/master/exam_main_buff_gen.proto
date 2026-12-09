@@ -9,7 +9,8 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message ExamMainBuff {
-  .client.enums.ProducePlanType planType = 1;
+  option (client.master.common.table) = true;
+  .client.enums.ProducePlanType planType = 1 [(client.master.common.pk) = true];
   repeated .client.enums.ProduceExamEffectType examEffectTypes = 2;
 }
 

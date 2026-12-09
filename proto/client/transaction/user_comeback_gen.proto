@@ -8,6 +8,6 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserComeback {
-  string comebackId = 2;
+  string comebackId = 2 [(client.master.common.fk) = "Comeback:id", (client.transaction.common.pk) = true];
   int64 endTime = 4;
 }

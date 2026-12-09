@@ -11,8 +11,8 @@ import "client/options/check_option.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Api";
 
 message ProduceSeasonRankingTopRequest {
-  string produceGroupId = 1;
-  string characterId = 2;
+  string produceGroupId = 1 [(client.master.common.fk) = "ProduceGroup:id"];
+  string characterId = 2 [(client.master.common.fk) = "Character:id"];
 }
 
 message ProduceSeasonRankingTopResponse {
@@ -21,9 +21,9 @@ message ProduceSeasonRankingTopResponse {
 }
 
 message ProduceSeasonRankingTopHistoryRequest {
-  string produceSeasonId = 1;
-  string produceGroupId = 2;
-  string characterId = 3;
+  string produceSeasonId = 1 [(client.master.common.fk) = "ProduceSeason:id"];
+  string produceGroupId = 2 [(client.master.common.fk) = "ProduceGroup:id"];
+  string characterId = 3 [(client.master.common.fk) = "Character:id"];
 }
 
 message ProduceSeasonRankingTopHistoryResponse {
@@ -32,8 +32,8 @@ message ProduceSeasonRankingTopHistoryResponse {
 }
 
 message ProduceSeasonRankingRequest {
-  string produceGroupId = 1;
-  string idolCardId = 2;
+  string produceGroupId = 1 [(client.master.common.fk) = "ProduceGroup:id"];
+  string idolCardId = 2 [(client.master.common.fk) = "IdolCard:id"];
 }
 
 message ProduceSeasonRankingResponse {
@@ -43,9 +43,9 @@ message ProduceSeasonRankingResponse {
 }
 
 message ProduceSeasonRankingHistoryRequest {
-  string produceSeasonId = 1;
-  string produceGroupId = 2;
-  string idolCardId = 3;
+  string produceSeasonId = 1 [(client.master.common.fk) = "ProduceSeason:id"];
+  string produceGroupId = 2 [(client.master.common.fk) = "ProduceGroup:id"];
+  string idolCardId = 3 [(client.master.common.fk) = "IdolCard:id"];
 }
 
 message ProduceSeasonRankingHistoryResponse {
@@ -63,7 +63,7 @@ message ProduceSeasonRank {
 }
 
 message ProduceSeasonRanking {
-  string idolCardId = 1;
+  string idolCardId = 1 [(client.master.common.fk) = "IdolCard:id"];
   .client.api.ProduceSeasonRank selfRank = 2;
   repeated .client.api.ProduceSeasonRank topRanks = 3;
 }

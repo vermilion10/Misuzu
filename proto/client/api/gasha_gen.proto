@@ -212,7 +212,7 @@ message GashaGetContinuousProbabilityResponse {
 message GashaGetPointExchangeResponse {
   string gashaPointId = 1;
   string name = 2;
-  string conditionSetId = 3;
+  string conditionSetId = 3 [(client.master.common.fk) = "ConditionSet:id"];
   .client.common.Reward expireReward = 4;
   repeated .client.api.GashaGetPointExchangeResponse.ExchangeResource exchangeResources = 5;
   int32 point = 6;
@@ -303,8 +303,8 @@ message IdolCardRarityProbability {
 }
 
 message IdolCardProbability {
-  string idolCardSkinId = 1;
-  string produceCardSkinId = 6;
+  string idolCardSkinId = 1 [(client.master.common.fk) = "IdolCardSkin:id"];
+  string produceCardSkinId = 6 [(client.master.common.fk) = "ProduceCardSkin:id"];
   int32 tenPermyriadProbability = 2;
   repeated .client.common.Reward rewards = 3;
   bool isPickup = 4;
@@ -318,7 +318,7 @@ message SupportCardRarityProbability {
 }
 
 message SupportCardProbability {
-  string supportCardId = 1;
+  string supportCardId = 1 [(client.master.common.fk) = "SupportCard:id"];
   int32 tenPermyriadProbability = 2;
   repeated .client.common.Reward rewards = 3;
   bool isPickup = 4;

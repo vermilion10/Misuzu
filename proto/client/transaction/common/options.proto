@@ -5,3 +5,8 @@ package client.transaction.common;
 import "google/protobuf/descriptor.proto";
 
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction.Common";
+
+extend google.protobuf.FieldOptions {
+  bool pk = 51008;
+  string fk = 51009;
+}

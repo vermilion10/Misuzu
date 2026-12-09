@@ -9,19 +9,20 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message ProduceStepEventSuggestion {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   int32 producePoint = 2;
   int32 stamina = 3;
-  string produceCardId = 4;
+  string produceCardId = 4 [(client.master.common.fk) = "ProduceCard:id"];
   int32 produceCardUpgradeCount = 5;
-  repeated string produceEffectIds = 6;
+  repeated string produceEffectIds = 6 [(client.master.common.fk) = "ProduceEffect:id"];
   .client.enums.ProduceStepType stepType = 7;
   string stepId = 8;
   int32 successProbabilityPermyriad = 9;
-  repeated string successProduceEffectIds = 10;
+  repeated string successProduceEffectIds = 10 [(client.master.common.fk) = "ProduceEffect:id"];
   .client.enums.ProduceStepType successStepType = 11;
   string successStepId = 12;
-  repeated string failProduceEffectIds = 13;
+  repeated string failProduceEffectIds = 13 [(client.master.common.fk) = "ProduceEffect:id"];
   .client.enums.ProduceStepType failStepType = 14;
   string failStepId = 15;
   bool alwaysSuccessful = 17;

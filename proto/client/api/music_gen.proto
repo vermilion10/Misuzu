@@ -9,13 +9,13 @@ import "client/options/check_option.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Api";
 
 message MusicSendActionLogRequest {
-  repeated string playedMusicIds = 1;
+  repeated string playedMusicIds = 1 [(client.master.common.fk) = "Music:id"];
   bool isPlaylistPlayed = 2;
-  repeated string playlistMusicIds = 3;
+  repeated string playlistMusicIds = 3 [(client.master.common.fk) = "Music:id"];
 }
 
 message MusicSendBuyActionLogRequest {
-  string musicId = 1;
+  string musicId = 1 [(client.master.common.fk) = "Music:id"];
 }
 
 message MusicSendActionLogResponse {

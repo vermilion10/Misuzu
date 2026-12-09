@@ -15,7 +15,7 @@ message CoinGasha {
   string name = 3;
   string description = 4;
   string assetId = 5;
-  string coinGashaButtonId = 6;
+  string coinGashaButtonId = 6 [(client.master.common.fk) = "CoinGashaButton:id"];
   int32 featureRewardResetDay = 7;
   repeated .client.common.CoinGashaReward featureGashaRewards = 8;
   repeated .client.common.CoinGashaReward commonGashaRewards = 9;
@@ -28,8 +28,8 @@ message CoinGasha {
   repeated .client.common.CoinGashaDrawCountReward drawCountRewards = 16;
   int32 maxGuaranteedDrawCount = 17;
   bool unlock = 50;
-  string viewConditionSetId = 51;
-  string unlockConditionSetId = 52;
+  string viewConditionSetId = 51 [(client.master.common.fk) = "ConditionSet:id"];
+  string unlockConditionSetId = 52 [(client.master.common.fk) = "ConditionSet:id"];
   int64 startTime = 100;
   int64 endTime = 101;
   int32 order = 102;

@@ -9,7 +9,8 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message Achievement {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   .client.enums.AchievementCategory category = 2;
   string name = 3;
   string description = 4;
@@ -18,8 +19,8 @@ message Achievement {
   repeated string targetIds2 = 8;
   repeated string targetIds3 = 9;
   int32 targetValue = 10;
-  string viewConditionSetId = 11;
-  string unlockConditionSetId = 12;
+  string viewConditionSetId = 11 [(client.master.common.fk) = "ConditionSet:id"];
+  string unlockConditionSetId = 12 [(client.master.common.fk) = "ConditionSet:id"];
   int32 masterAchievementInitialRank = 13;
   bool isTrueEndAchievement = 15;
   bool isMasterAchievement = 16;

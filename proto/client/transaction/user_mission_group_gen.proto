@@ -8,6 +8,6 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserMissionGroup {
-  string missionGroupId = 2;
+  string missionGroupId = 2 [(client.master.common.fk) = "MissionGroup:id", (client.transaction.common.pk) = true];
   bool received = 3;
 }

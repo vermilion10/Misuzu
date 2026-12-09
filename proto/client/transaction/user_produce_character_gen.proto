@@ -8,8 +8,8 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserProduceCharacter {
-  string characterId = 2;
-  string produceId = 3;
+  string characterId = 2 [(client.master.common.fk) = "Character:id", (client.transaction.common.pk) = true];
+  string produceId = 3 [(client.master.common.fk) = "Produce:id", (client.transaction.common.pk) = true];
   int32 playCount = 5;
   int32 clearCount = 6;
   int32 unlockChallengeSlotNumber = 7;

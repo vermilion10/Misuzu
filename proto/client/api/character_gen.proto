@@ -9,7 +9,7 @@ import "client/options/check_option.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Api";
 
 message CharacterCheckRosterRequest {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
 }
 
 message CharacterCheckRosterResponse {

@@ -28,18 +28,18 @@ message TutorialProgressRequest {
 
 message TutorialSkipRequest {
   string name = 1;
-  string idolCardId = 2;
+  string idolCardId = 2 [(client.master.common.fk) = "IdolCard:id"];
 }
 
 message TutorialReadDearnessStoryRequest {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
   int32 dearnessLevel = 2;
   bool isAuto = 3;
   bool isSkip = 4;
 }
 
 message TutorialReceiveIdolCardRequest {
-  string idolCardSkinId = 1;
+  string idolCardSkinId = 1 [(client.master.common.fk) = "IdolCardSkin:id"];
 }
 
 message TutorialReceiveIdolCardResponse {
@@ -48,7 +48,7 @@ message TutorialReceiveIdolCardResponse {
 }
 
 message TutorialProduceStartRequest {
-  string idolCardId = 1;
+  string idolCardId = 1 [(client.master.common.fk) = "IdolCard:id"];
 }
 
 message TutorialProduceNextResponse {

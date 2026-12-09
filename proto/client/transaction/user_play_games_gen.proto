@@ -7,6 +7,6 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserPlayGames {
-  repeated string playGamesAchievementIds = 10;
+  repeated string playGamesAchievementIds = 10 [(client.master.common.fk) = "PlayGamesAchievement:id"];
   repeated int64 playGamesAchievementProgresses = 11;
 }

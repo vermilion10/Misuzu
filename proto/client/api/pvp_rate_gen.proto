@@ -40,7 +40,7 @@ message PvpRateInitializeResponse {
 message PvpRateGetResponse {
   int64 startTime = 1;
   int64 endTime = 2;
-  string pvpRateConfigId = 3;
+  string pvpRateConfigId = 3 [(client.master.common.fk) = "PvpRateConfig:id"];
   .client.common.Reward playReward = 4;
   repeated .client.api.PvpRateRateReward rateRewards = 5;
   repeated .client.api.PvpRateRankReward rankRewards = 6;
@@ -152,7 +152,7 @@ message PvpRateListHistoryResponse {
     repeated .client.api.PvpRateUnitStageFormation rivalFormations = 5;
     bool isWin = 6;
     repeated bool isWinStages = 7;
-    string badgeId = 8;
+    string badgeId = 8 [(client.master.common.fk) = "Badge:id"];
   }
 }
 

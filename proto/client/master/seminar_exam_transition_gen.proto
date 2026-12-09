@@ -9,14 +9,15 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message SeminarExamTransition {
-  .client.enums.ProduceExamEffectType examEffectType = 1;
-  int32 isLessonInt = 3;
+  option (client.master.common.table) = true;
+  .client.enums.ProduceExamEffectType examEffectType = 1 [(client.master.common.pk) = true];
+  int32 isLessonInt = 3 [(client.master.common.pk) = true];
   string description = 4;
-  string seminarExamGroupId = 5;
-  string seminarExamId = 6;
+  string seminarExamGroupId = 5 [(client.master.common.fk) = "SeminarExamGroup:id"];
+  string seminarExamId = 6 [(client.master.common.fk) = "SeminarExam:id:seminarExamGroupId"];
   string seminarExamGroupName = 7;
   string seminarExamName = 8;
-  repeated string produceIds = 9;
+  repeated string produceIds = 9 [(client.master.common.fk) = "Produce:id"];
   repeated .client.common.Reward rewards = 10;
 }
 

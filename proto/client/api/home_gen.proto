@@ -32,20 +32,20 @@ message HomeLoginResponse {
     int32 memoryRentalCount = 3;
   }
   message ProduceNextIdolAuditionMasterSeasonResult {
-    string produceNextIdolAuditionMasterRankingSeasonId = 1;
+    string produceNextIdolAuditionMasterRankingSeasonId = 1 [(client.master.common.fk) = "ProduceNextIdolAuditionMasterRankingSeason:id"];
     repeated .client.api.HomeLoginResponse.ProduceNextIdolAuditionMasterSeasonResult.CharacterResult characterResults = 2;
     message CharacterResult {
-      string characterId = 1;
+      string characterId = 1 [(client.master.common.fk) = "Character:id"];
       int32 rank = 2;
       int32 score = 3;
       repeated .client.common.Reward rewards = 4;
     }
   }
   message ProducerRankingResult {
-    string producerRankingId = 1;
+    string producerRankingId = 1 [(client.master.common.fk) = "ProducerRanking:id"];
     repeated .client.api.HomeLoginResponse.ProducerRankingResult.CharacterResult characterResults = 2;
     message CharacterResult {
-      string characterId = 1;
+      string characterId = 1 [(client.master.common.fk) = "Character:id"];
       int32 rank = 2;
       int64 point = 3;
       repeated .client.common.Reward rewards = 4;
@@ -93,7 +93,7 @@ message HomeSetCharactersRequest {
   repeated .client.api.HomeSetCharactersRequest.HomeCharacter characters = 1;
   message HomeCharacter {
     .client.enums.HomeType homeType = 1;
-    string characterId = 2;
+    string characterId = 2 [(client.master.common.fk) = "Character:id"];
     bool isRandom = 3;
   }
 }

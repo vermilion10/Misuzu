@@ -21,18 +21,18 @@ message ProducerRankingTopResponse {
 }
 
 message ProducerRankingRankingRequest {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
 }
 
 message ProducerRankingRankingResponse {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
   .client.api.ProducerRankingRank selfRank = 2;
   repeated .client.api.ProducerRankingRank ranks = 3;
   .client.api.common.Response commonResponse = 9999;
 }
 
 message ProducerRankingCharacterRequest {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
   string publicUserId = 2;
 }
 
@@ -43,18 +43,18 @@ message ProducerRankingCharacterResponse {
 }
 
 message ProducerRankingListRankRewardRequest {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
 }
 
 message ProducerRankingListRankRewardResponse {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
   int32 selfRank = 2;
   repeated .client.api.common.RankReward rankRewards = 3;
   .client.api.common.Response commonResponse = 9999;
 }
 
 message ProducerRankingTopHistoryRequest {
-  string producerRankingId = 1;
+  string producerRankingId = 1 [(client.master.common.fk) = "ProducerRanking:id"];
 }
 
 message ProducerRankingTopHistoryResponse {
@@ -67,20 +67,20 @@ message ProducerRankingTopHistoryResponse {
 }
 
 message ProducerRankingRankingHistoryRequest {
-  string producerRankingId = 1;
-  string characterId = 2;
+  string producerRankingId = 1 [(client.master.common.fk) = "ProducerRanking:id"];
+  string characterId = 2 [(client.master.common.fk) = "Character:id"];
 }
 
 message ProducerRankingRankingHistoryResponse {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
   .client.api.ProducerRankingRank selfRank = 2;
   repeated .client.api.ProducerRankingRank ranks = 3;
   .client.api.common.Response commonResponse = 9999;
 }
 
 message ProducerRankingCharacterHistoryRequest {
-  string producerRankingId = 1;
-  string characterId = 2;
+  string producerRankingId = 1 [(client.master.common.fk) = "ProducerRanking:id"];
+  string characterId = 2 [(client.master.common.fk) = "Character:id"];
   string publicUserId = 3;
 }
 
@@ -91,8 +91,8 @@ message ProducerRankingCharacterHistoryResponse {
 }
 
 message ProducerRankingGetTowerLayerRequest {
-  string characterId = 1;
-  string towerId = 2;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
+  string towerId = 2 [(client.master.common.fk) = "Tower:id"];
   int32 number = 3;
 }
 
@@ -110,7 +110,7 @@ message ProducerRankingRank {
 }
 
 message ProducerRankingCharacter {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
   int32 rank = 2;
   int64 point = 3;
   .client.api.ProducerRankingCharacterProduce produce = 100;
@@ -118,18 +118,18 @@ message ProducerRankingCharacter {
 }
 
 message ProducerRankingCharacterProduce {
-  string characterId = 1;
-  string idolCardId = 2;
-  string idolCardSkinId = 3;
-  string produceGroupId = 4;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
+  string idolCardId = 2 [(client.master.common.fk) = "IdolCard:id"];
+  string idolCardSkinId = 3 [(client.master.common.fk) = "IdolCardSkin:id"];
+  string produceGroupId = 4 [(client.master.common.fk) = "ProduceGroup:id"];
   string userMemoryId = 5;
   int32 highScore = 6;
   int64 point = 7;
 }
 
 message ProducerRankingCharacterTower {
-  string characterId = 1;
-  string towerId = 2;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
+  string towerId = 2 [(client.master.common.fk) = "Tower:id"];
   repeated .client.api.ProducerRankingTowerLayer layers = 3;
 }
 

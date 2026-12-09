@@ -8,7 +8,7 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Common";
 
 message SupportCard {
-  string id = 1;
+  string id = 1 [(client.master.common.fk) = "SupportCard:id"];
   int32 level = 2;
   .client.enums.SupportCardLevelLimitRank levelLimitRank = 3;
 }

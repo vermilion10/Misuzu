@@ -12,8 +12,8 @@ option csharp_namespace = "Campus.Common.Proto.Client.Api";
 message MemoryInheritRequest {
   string baseUserMemoryId = 1;
   string materialUserMemoryId = 2;
-  string changeProduceCardId = 3;
-  string afterProduceCardId = 4;
+  string changeProduceCardId = 3 [(client.master.common.fk) = "ProduceCard:id"];
+  string afterProduceCardId = 4 [(client.master.common.fk) = "ProduceCard:id"];
 }
 
 message MemoryInheritResponse {
@@ -42,7 +42,7 @@ message MemoryUpdateResearchFavoriteRequest {
 
 message MemoryUpdateTagSettingRequest {
   string userMemoryId = 1;
-  string memoryTagId = 2;
+  string memoryTagId = 2 [(client.master.common.fk) = "MemoryTag:id"];
 }
 
 message MemoryReshootingRequest {

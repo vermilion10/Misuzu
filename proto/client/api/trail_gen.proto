@@ -16,9 +16,9 @@ message TrailTopRequest {
 }
 
 message TrailTopResponse {
-  string trailId = 1;
+  string trailId = 1 [(client.master.common.fk) = "Trail:id"];
   string name = 2;
-  string characterId = 3;
+  string characterId = 3 [(client.master.common.fk) = "Character:id"];
   string titleAssetId = 10;
   string bgmAssetId = 11;
   repeated .client.api.TrailTopResponse.Square squares = 21;
@@ -38,7 +38,7 @@ message TrailTopResponse {
     int32 number = 1;
     .client.enums.TrailSquareType squareType = 2;
     repeated .client.common.Reward rewards = 3;
-    string relatedStoryEventId = 20;
+    string relatedStoryEventId = 20 [(client.master.common.fk) = "StoryEvent:id"];
   }
   message Mission {
     int32 trailMissionNumber = 1;

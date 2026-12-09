@@ -10,15 +10,16 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message ProduceEffect {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   .client.enums.ProduceEffectType produceEffectType = 2;
   int32 effectValueMin = 4;
   int32 effectValueMax = 5;
   .client.enums.ProduceResourceType produceResourceType = 7;
   repeated .client.master.ProduceEffect.ProduceReward produceRewards = 11;
-  string produceCardSearchId = 12;
-  string produceExamStatusEnchantId = 13;
-  string produceStepEventDetailId = 14;
+  string produceCardSearchId = 12 [(client.master.common.fk) = "ProduceCardSearch:id"];
+  string produceExamStatusEnchantId = 13 [(client.master.common.fk) = "ProduceExamStatusEnchant:id"];
+  string produceStepEventDetailId = 14 [(client.master.common.fk) = "ProduceStepEventDetail:id"];
   .client.enums.ProducePickRangeType pickRangeType = 15;
   int32 pickCountMin = 16;
   int32 pickCountMax = 17;

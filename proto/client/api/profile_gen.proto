@@ -46,7 +46,7 @@ message ProfileGetResponse {
   .client.enums.PvpRateGrade pvpRateGrade = 131;
   int32 maxCompetitionDeckPower = 132;
   .client.enums.CompetitionGrade competitionGrade = 133;
-  string badgeId = 134;
+  string badgeId = 134 [(client.master.common.fk) = "Badge:id"];
   .client.common.SupportCard supportCard = 201;
   .client.common.Memory memory = 202;
   .client.common.Meishi meishi = 204;
@@ -72,7 +72,7 @@ message ProfileUpdateBirthdayRequest {
 }
 
 message ProfileUpdateSupportCardRequest {
-  string supportCardId = 1;
+  string supportCardId = 1 [(client.master.common.fk) = "SupportCard:id"];
 }
 
 message ProfileUpdateMemoryRequest {
@@ -80,7 +80,7 @@ message ProfileUpdateMemoryRequest {
 }
 
 message ProfileUpdateBadgeRequest {
-  string badgeId = 1;
+  string badgeId = 1 [(client.master.common.fk) = "Badge:id"];
 }
 
 message ProfileUpdateNameResponse {

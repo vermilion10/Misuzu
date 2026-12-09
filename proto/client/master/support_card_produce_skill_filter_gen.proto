@@ -8,11 +8,12 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message SupportCardProduceSkillFilter {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   string title = 2;
   int32 order = 3;
   repeated .client.enums.ProduceEffectType produceEffectTypes = 100;
-  repeated string produceTriggerIds = 101;
+  repeated string produceTriggerIds = 101 [(client.master.common.fk) = "ProduceTrigger:id"];
 }
 
 message SupportCardProduceSkillFilterList {

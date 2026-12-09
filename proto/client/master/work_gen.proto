@@ -9,9 +9,10 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message Work {
-  .client.enums.WorkType type = 1;
+  option (client.master.common.table) = true;
+  .client.enums.WorkType type = 1 [(client.master.common.pk) = true];
   string name = 2;
-  string unlockConditionSetId = 3;
+  string unlockConditionSetId = 3 [(client.master.common.fk) = "ConditionSet:id"];
   .client.enums.ResourceType rewardResourceType = 4;
   string rewardResourceId = 5;
 }

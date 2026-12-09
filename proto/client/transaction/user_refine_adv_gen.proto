@@ -7,5 +7,5 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserRefineAdv {
-  string assetId = 2;
+  string assetId = 2 [(client.transaction.common.pk) = true];
 }

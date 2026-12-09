@@ -8,5 +8,5 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserProduceItem {
-  string produceItemId = 2;
+  string produceItemId = 2 [(client.master.common.fk) = "ProduceItem:id", (client.transaction.common.pk) = true];
 }

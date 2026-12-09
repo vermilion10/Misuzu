@@ -9,10 +9,10 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserWork {
-  .client.enums.WorkType type = 2;
-  int32 durationMinutes = 3;
-  int32 level = 4;
-  string characterId = 5;
+  .client.enums.WorkType type = 2 [(client.master.common.fk) = "WorkTime:type", (client.transaction.common.pk) = true];
+  int32 durationMinutes = 3 [(client.master.common.fk) = "WorkTime:durationMinutes:type"];
+  int32 level = 4 [(client.master.common.fk) = "WorkLevel:level:type"];
+  string characterId = 5 [(client.master.common.fk) = "Character:id"];
   int32 characterDearnessLevel = 6;
   int64 startedTime = 7;
   int64 lastSkippedTime = 8;

@@ -35,14 +35,14 @@ message TowerTopResponse {
   repeated .client.api.TowerRankingSeason towerRankingSeasons = 6;
   .client.api.common.Response commonResponse = 9999;
   message Tower {
-    string id = 1;
+    string id = 1 [(client.master.common.fk) = "Tower:id"];
     int32 layerCount = 2;
     bool hasLayerCountReward = 3;
   }
 }
 
 message TowerListLayersRequest {
-  string towerId = 1;
+  string towerId = 1 [(client.master.common.fk) = "Tower:id"];
 }
 
 message TowerListLayersResponse {
@@ -51,7 +51,7 @@ message TowerListLayersResponse {
   .client.api.common.Response commonResponse = 9999;
   message TowerLayer {
     int32 number = 1;
-    string unlockConditionSetId = 2;
+    string unlockConditionSetId = 2 [(client.master.common.fk) = "ConditionSet:id"];
     int32 clearRank = 3;
     repeated .client.api.TowerListLayersResponse.TowerLayerRank ranks = 4;
     repeated .client.common.Reward rewards = 5;
@@ -65,7 +65,7 @@ message TowerListLayersResponse {
 }
 
 message TowerGetLayerRequest {
-  string towerId = 1;
+  string towerId = 1 [(client.master.common.fk) = "Tower:id"];
   int32 number = 2;
 }
 
@@ -82,27 +82,27 @@ message TowerGetLayerResponse {
     .client.enums.ProduceExamEffectType examEffectType = 1;
     int32 parameterBaseLine = 2;
     int32 baseScore = 3;
-    repeated string produceItemIds = 4;
-    string produceExamGimmickEffectGroupId = 5;
-    string produceExamBattleConfigId = 6;
-    string produceExamBattleNpcGroupId = 7;
+    repeated string produceItemIds = 4 [(client.master.common.fk) = "ProduceItem:id"];
+    string produceExamGimmickEffectGroupId = 5 [(client.master.common.fk) = "ProduceExamGimmickEffectGroup:id"];
+    string produceExamBattleConfigId = 6 [(client.master.common.fk) = "ProduceExamBattleConfig:id"];
+    string produceExamBattleNpcGroupId = 7 [(client.master.common.fk) = "ProduceExamBattleNpcGroup:id"];
   }
 }
 
 message TowerStartRequest {
-  string towerId = 1;
+  string towerId = 1 [(client.master.common.fk) = "Tower:id"];
   int32 number = 2;
 }
 
 message TowerStartResponse {
   int64 seed = 1;
-  string idolCardId = 100;
+  string idolCardId = 100 [(client.master.common.fk) = "IdolCard:id"];
   int32 maxStamina = 101;
   int32 vocalPermil = 102;
   int32 dancePermil = 103;
   int32 visualPermil = 104;
   repeated .client.common.ProduceCard produceCards = 105;
-  repeated string produceItemIds = 106;
+  repeated string produceItemIds = 106 [(client.master.common.fk) = "ProduceItem:id"];
   .client.api.common.Response commonResponse = 9999;
 }
 
@@ -128,13 +128,13 @@ message TowerCheckResponse {
 }
 
 message TowerUpdateMemoryDeckRequest {
-  string towerId = 1;
+  string towerId = 1 [(client.master.common.fk) = "Tower:id"];
   repeated string memoryIds = 2;
   .client.enums.DeckRecommendType recommendType = 3;
 }
 
 message TowerReceiveLayerCountRewardRequest {
-  string targetTowerId = 1;
+  string targetTowerId = 1 [(client.master.common.fk) = "Tower:id"];
   int32 targetNumber = 2;
 }
 
@@ -153,7 +153,7 @@ message TowerReceiveTotalClearRankRewardResponse {
 }
 
 message TowerListLayerPlayerHistoriesRequest {
-  string towerId = 1;
+  string towerId = 1 [(client.master.common.fk) = "Tower:id"];
   int32 number = 2;
 }
 
@@ -176,7 +176,7 @@ message TowerRankingResult {
 }
 
 message TowerGetRankingRequest {
-  string towerId = 1;
+  string towerId = 1 [(client.master.common.fk) = "Tower:id"];
 }
 
 message TowerGetRankingResponse {
@@ -187,7 +187,7 @@ message TowerGetRankingResponse {
 message TowerGetPastSeasonRankingRequest {
   int64 seasonStartYear = 1;
   int64 seasonStartMonth = 2;
-  string towerId = 3;
+  string towerId = 3 [(client.master.common.fk) = "Tower:id"];
 }
 
 message TowerGetPastSeasonRankingResponse {
@@ -196,9 +196,9 @@ message TowerGetPastSeasonRankingResponse {
 }
 
 message TowerGetLayerIdolCardRankingRequest {
-  string towerId = 1;
+  string towerId = 1 [(client.master.common.fk) = "Tower:id"];
   int32 number = 2;
-  string idolCardId = 3;
+  string idolCardId = 3 [(client.master.common.fk) = "IdolCard:id"];
 }
 
 message TowerGetLayerIdolCardRankingResponse {
@@ -209,9 +209,9 @@ message TowerGetLayerIdolCardRankingResponse {
 message TowerGetPastSeasonLayerIdolCardRankingRequest {
   int64 seasonStartYear = 1;
   int64 seasonStartMonth = 2;
-  string towerId = 3;
+  string towerId = 3 [(client.master.common.fk) = "Tower:id"];
   int32 number = 4;
-  string idolCardId = 5;
+  string idolCardId = 5 [(client.master.common.fk) = "IdolCard:id"];
 }
 
 message TowerGetPastSeasonLayerIdolCardRankingResponse {
@@ -220,14 +220,14 @@ message TowerGetPastSeasonLayerIdolCardRankingResponse {
 }
 
 message TowerRankingCache {
-  string idolCardId = 1;
+  string idolCardId = 1 [(client.master.common.fk) = "IdolCard:id"];
   repeated .client.api.TowerRank ranks = 2;
   int64 selfHighestScore = 3;
   int32 selfHighestRank = 4;
 }
 
 message TowerGetLayerIdolCardRankingTopRequest {
-  string towerId = 1;
+  string towerId = 1 [(client.master.common.fk) = "Tower:id"];
   int32 number = 2;
 }
 
@@ -239,7 +239,7 @@ message TowerGetLayerIdolCardRankingTopResponse {
 message TowerGetPastSeasonLayerIdolCardRankingTopRequest {
   int64 seasonStartYear = 1;
   int64 seasonStartMonth = 2;
-  string towerId = 3;
+  string towerId = 3 [(client.master.common.fk) = "Tower:id"];
   int32 number = 4;
 }
 
@@ -249,9 +249,9 @@ message TowerGetPastSeasonLayerIdolCardRankingTopResponse {
 }
 
 message TowerGetRankingDeckRequest {
-  string towerId = 1;
+  string towerId = 1 [(client.master.common.fk) = "Tower:id"];
   int32 number = 2;
-  string idolCardId = 3;
+  string idolCardId = 3 [(client.master.common.fk) = "IdolCard:id"];
   string publicUserId = 4;
 }
 

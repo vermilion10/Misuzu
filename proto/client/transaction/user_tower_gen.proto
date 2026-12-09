@@ -8,7 +8,7 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserTower {
-  string towerId = 2;
+  string towerId = 2 [(client.master.common.fk) = "Tower:id", (client.transaction.common.pk) = true];
   int32 layerCount = 3;
   int32 clearLayerCount = 4;
   int32 totalClearRank = 5;

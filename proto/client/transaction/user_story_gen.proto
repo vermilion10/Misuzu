@@ -8,7 +8,7 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserStory {
-  string storyId = 2;
+  string storyId = 2 [(client.master.common.fk) = "Story:id", (client.transaction.common.pk) = true];
   bool isUnlocked = 4;
   bool read = 6;
 }

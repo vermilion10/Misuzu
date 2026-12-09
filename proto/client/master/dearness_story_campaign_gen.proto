@@ -7,9 +7,10 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message DearnessStoryCampaign {
-  string id = 1;
-  string characterId = 2;
-  string storyGroupId = 3;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
+  string characterId = 2 [(client.master.common.fk) = "Character:id"];
+  string storyGroupId = 3 [(client.master.common.fk) = "StoryGroup:id"];
   int64 startTime = 10;
   int64 endTime = 11;
 }

@@ -8,16 +8,17 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message MissionGroup {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   string name = 2;
   string assetId = 3;
-  string missionPointId = 5;
-  repeated string missionIds = 6;
+  string missionPointId = 5 [(client.master.common.fk) = "MissionPoint:id"];
+  repeated string missionIds = 6 [(client.master.common.fk) = "Mission:id"];
   repeated .client.common.Reward rewards = 10;
   bool showHomeLimitedMission = 11;
   string rewardName = 12;
   string rewardAssetId = 13;
-  string conditionSetId = 50;
+  string conditionSetId = 50 [(client.master.common.fk) = "ConditionSet:id"];
   int32 order = 99;
 }
 

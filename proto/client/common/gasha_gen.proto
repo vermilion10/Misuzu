@@ -9,7 +9,7 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Common";
 
 message Gasha {
-  string id = 1;
+  string id = 1 [(client.master.common.fk) = "Gasha:id"];
   .client.enums.GashaType type = 2;
   string name = 3;
   string description = 4;
@@ -18,7 +18,7 @@ message Gasha {
   .client.common.GashaSelectPickup gashaSelectPickup = 7;
   .client.common.GashaContinuous gashaContinuous = 8;
   .client.common.GashaStepUpSelectPickup gashaStepUpSelectPickup = 9;
-  string gashaCardBonusId = 20;
+  string gashaCardBonusId = 20 [(client.master.common.fk) = "GashaCardBonus:id"];
   .client.common.GashaPoint gashaPoint = 21;
   repeated .client.common.Reward bonusRewards = 22;
   string bannerAssetId = 24;
@@ -26,13 +26,13 @@ message Gasha {
   string movieAssetId = 26;
   string screenAssetId = 27;
   string appealTextAssetId = 28;
-  string noticeId = 29;
-  string viewConditionSetId = 30;
-  string unlockConditionSetId = 31;
+  string noticeId = 29 [(client.master.common.fk) = "Notice:id"];
+  string viewConditionSetId = 30 [(client.master.common.fk) = "ConditionSet:id"];
+  string unlockConditionSetId = 31 [(client.master.common.fk) = "ConditionSet:id"];
   bool hasIdolCard = 32;
-  repeated string pickupIdolCardSkinIds = 40;
-  repeated string pickupSupportCardIds = 41;
-  repeated string pickupProduceCardSkinIds = 46;
+  repeated string pickupIdolCardSkinIds = 40 [(client.master.common.fk) = "IdolCardSkin:id"];
+  repeated string pickupSupportCardIds = 41 [(client.master.common.fk) = "SupportCard:id"];
+  repeated string pickupProduceCardSkinIds = 46 [(client.master.common.fk) = "ProduceCardSkin:id"];
   repeated .client.common.GashaBackgroundPickup backgroundPickupIdolCardSkins = 42;
   repeated .client.common.GashaBackgroundPickup backgroundPickupSupportCards = 43;
   repeated .client.common.GashaBackgroundPickup backgroundPickupProduceCardSkins = 47;
@@ -44,13 +44,13 @@ message Gasha {
 }
 
 message GashaButton {
-  string id = 1;
+  string id = 1 [(client.master.common.fk) = "GashaButton:id"];
   int32 remainingDrawCount = 2;
   int32 remainingDiscountDrawCount = 3;
 }
 
 message GashaPoint {
-  string gashaPointId = 1;
+  string gashaPointId = 1 [(client.master.common.fk) = "GashaPoint:id"];
   int32 point = 2;
   bool exchangeable = 3;
   string name = 4;
@@ -59,7 +59,7 @@ message GashaPoint {
 }
 
 message GashaBanner {
-  string gashaId = 1;
+  string gashaId = 1 [(client.master.common.fk) = "Gasha:id"];
   string bannerAssetId = 2;
   string name = 3;
   int64 endTime = 100;
@@ -78,13 +78,13 @@ message GashaStepUpStep {
   string appealAssetId = 3;
   bool isFeature = 4;
   repeated .client.common.Reward bonusRewards = 5;
-  string gashaButtonId = 6;
+  string gashaButtonId = 6 [(client.master.common.fk) = "GashaButton:id"];
 }
 
 message GashaSelectPickup {
-  repeated string idolCardSkinIds = 2;
-  repeated string supportCardIds = 3;
-  repeated string produceCardSkinIds = 7;
+  repeated string idolCardSkinIds = 2 [(client.master.common.fk) = "IdolCardSkin:id"];
+  repeated string supportCardIds = 3 [(client.master.common.fk) = "SupportCard:id"];
+  repeated string produceCardSkinIds = 7 [(client.master.common.fk) = "ProduceCardSkin:id"];
   repeated .client.common.Reward pickupRewards = 4;
   int32 pickupCount = 5;
   int32 drawCount = 6;
@@ -99,16 +99,16 @@ message GashaStepUpSelectPickup {
 
 message GashaStepUpSelectPickupStep {
   int32 number = 1;
-  string gashaButtonId = 2;
+  string gashaButtonId = 2 [(client.master.common.fk) = "GashaButton:id"];
   string stepLabelColor = 3;
   string appealAssetId = 4;
   bool isFeature = 5;
   repeated .client.common.Reward bonusRewards = 6;
   repeated .client.common.Reward pickupRewards = 7;
   int32 pickupCount = 20;
-  repeated string idolCardSkinIds = 21;
-  repeated string supportCardIds = 22;
-  repeated string produceCardSkinIds = 23;
+  repeated string idolCardSkinIds = 21 [(client.master.common.fk) = "IdolCardSkin:id"];
+  repeated string supportCardIds = 22 [(client.master.common.fk) = "SupportCard:id"];
+  repeated string produceCardSkinIds = 23 [(client.master.common.fk) = "ProduceCardSkin:id"];
 }
 
 message GashaContinuous {
@@ -119,9 +119,9 @@ message GashaContinuous {
 }
 
 message GashaBackgroundPickup {
-  string idolCardSkinId = 1;
-  string supportCardId = 2;
-  string produceCardSkinId = 6;
+  string idolCardSkinId = 1 [(client.master.common.fk) = "IdolCardSkin:id"];
+  string supportCardId = 2 [(client.master.common.fk) = "SupportCard:id"];
+  string produceCardSkinId = 6 [(client.master.common.fk) = "ProduceCardSkin:id"];
   string movieAssetId = 3;
   string screenAssetId = 4;
   repeated .client.common.Reward rewards = 5;

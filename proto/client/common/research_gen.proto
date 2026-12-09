@@ -17,7 +17,7 @@ message ResearchPointReward {
 }
 
 message ResearchPointResult {
-  string researchId = 1;
+  string researchId = 1 [(client.master.common.fk) = "Research:id"];
   int32 beforePoint = 2;
   int32 afterPoint = 3;
   repeated .client.common.ResearchPointReward allRewards = 4;
@@ -25,7 +25,7 @@ message ResearchPointResult {
 }
 
 message ResearchExchangeItemRewardResult {
-  string researchId = 1;
+  string researchId = 1 [(client.master.common.fk) = "Research:id"];
   .client.enums.ResourceType resourceType = 2;
   string resourceId = 3;
   int32 baseQuantity = 4;

@@ -12,9 +12,9 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserRefineProgressSectionStep {
-  int32 sectionNumber = 2;
-  int32 sectionStepNumber = 3;
-  string refineStepAuditionId = 10;
+  int32 sectionNumber = 2 [(client.transaction.common.pk) = true];
+  int32 sectionStepNumber = 3 [(client.transaction.common.pk) = true];
+  string refineStepAuditionId = 10 [(client.master.common.fk) = "RefineStepAudition:id"];
   repeated .client.enums.RefineStepType selectableStepTypes = 100;
   .client.enums.RefineStepType selectedStepType = 110;
   .client.common.ExamContestSituation auditionExamContestSituation = 151;

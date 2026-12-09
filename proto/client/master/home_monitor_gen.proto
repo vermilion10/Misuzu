@@ -7,9 +7,10 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message HomeMonitor {
-  string movieAssetId = 1;
-  string characterId = 3;
-  string conditionSetId = 4;
+  option (client.master.common.table) = true;
+  string movieAssetId = 1 [(client.master.common.pk) = true];
+  string characterId = 3 [(client.master.common.fk) = "Character:id"];
+  string conditionSetId = 4 [(client.master.common.fk) = "ConditionSet:id"];
   int32 priority = 99;
 }
 

@@ -67,7 +67,7 @@ message SelectionMemoryUpdateProtectionRequest {
 
 message SelectionMemoryUpdateTagRequest {
   string userSelectionMemoryId = 1;
-  string memoryTagId = 2;
+  string memoryTagId = 2 [(client.master.common.fk) = "MemoryTag:id"];
 }
 
 message SelectionMemoryExchangeRequest {

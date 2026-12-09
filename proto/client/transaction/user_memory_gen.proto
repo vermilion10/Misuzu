@@ -15,17 +15,17 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserMemory {
-  string userMemoryId = 2;
-  string memoryTagId = 4;
+  string userMemoryId = 2 [(client.transaction.common.pk) = true];
+  string memoryTagId = 4 [(client.master.common.fk) = "MemoryTag:id"];
   bool isProtected = 5;
   string assetId = 6;
   string imagePath = 7;
   .client.enums.ResultGrade grade = 8;
   int32 power = 9;
-  string produceId = 10;
-  string characterId = 11;
-  string idolCardId = 12;
-  string idolCardSkinId = 13;
+  string produceId = 10 [(client.master.common.fk) = "Produce:id"];
+  string characterId = 11 [(client.master.common.fk) = "Character:id"];
+  string idolCardId = 12 [(client.master.common.fk) = "IdolCard:id"];
+  string idolCardSkinId = 13 [(client.master.common.fk) = "IdolCardSkin:id"];
   .client.enums.ProducePlanType planType = 14;
   .client.enums.IdolCardLevelLimitRank idolCardLevelLimitRank = 15;
   .client.enums.IdolCardPotentialRank idolCardPotentialRank = 16;
@@ -40,28 +40,28 @@ message UserMemory {
   int32 visual = 32;
   int32 stamina = 33;
   repeated .client.common.ProduceCard examBattleProduceCards = 36;
-  repeated string examBattleProduceItemIds = 37;
+  repeated string examBattleProduceItemIds = 37 [(client.master.common.fk) = "ProduceItem:id"];
   string researchId = 50;
   int32 researchRerollCount = 51;
   bool isResearchFavorite = 52;
   bool isPrimaStella = 60;
   .client.enums.ProduceLiveType endingLiveType = 99;
   .client.enums.ProduceLiveType produceLiveType = 100;
-  string liveCostumeId = 101;
-  string liveCostumeHeadId = 102;
+  string liveCostumeId = 101 [(client.master.common.fk) = "Costume:id"];
+  string liveCostumeHeadId = 102 [(client.master.common.fk) = "CostumeHead:id"];
   int32 reshootingCount = 103;
-  string musicId = 104;
+  string musicId = 104 [(client.master.common.fk) = "Music:id"];
   bool isHighScoreRush = 105;
   repeated .client.transaction.UserMemory.UnitCharacter unitCharacters = 120;
   bool useCharacterFocusCamera = 121;
-  string liveIdolCardSkinId = 122;
+  string liveIdolCardSkinId = 122 [(client.master.common.fk) = "IdolCardSkin:id"];
   message MemoryAbility {
-    string id = 1;
-    int32 level = 2;
+    string id = 1 [(client.master.common.fk) = "MemoryAbility:id"];
+    int32 level = 2 [(client.master.common.fk) = "MemoryAbility:level:id"];
   }
   message UnitCharacter {
-    string characterId = 1;
-    string liveCostumeId = 2;
-    string liveCostumeHeadId = 3;
+    string characterId = 1 [(client.master.common.fk) = "Character:id"];
+    string liveCostumeId = 2 [(client.master.common.fk) = "Costume:id"];
+    string liveCostumeHeadId = 3 [(client.master.common.fk) = "CostumeHead:id"];
   }
 }

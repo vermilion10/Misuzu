@@ -7,6 +7,11 @@ import "client/enums/error_code_gen.proto";
 
 option csharp_namespace = "Campus.Common.Proto.Client.Api.Options";
 
+extend google.protobuf.MethodOptions {
+  .client.options.check_option.CheckOption checkOption = 50006;
+  .client.options.check_option.ErrorOption errorOption = 50007;
+}
+
 message CheckOption {
   bool disableGameAuthToken = 1;
   bool disableMasterVersion = 2;

@@ -8,7 +8,7 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserMissionPassPoint {
-  string missionPassId = 2;
-  string missionPassPointId = 3;
+  string missionPassId = 2 [(client.master.common.fk) = "MissionPass:id", (client.transaction.common.pk) = true];
+  string missionPassPointId = 3 [(client.master.common.fk) = "MissionPassPoint:id", (client.transaction.common.pk) = true];
   int32 point = 4;
 }

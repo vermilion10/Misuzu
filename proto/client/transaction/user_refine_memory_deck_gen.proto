@@ -9,8 +9,8 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserRefineMemoryDeck {
-  .client.enums.ProducePlanType planType = 2;
-  int32 number = 3;
+  .client.enums.ProducePlanType planType = 2 [(client.transaction.common.pk) = true];
+  int32 number = 3 [(client.transaction.common.pk) = true];
   string name = 4;
   repeated string subUserMemoryIds = 10;
   repeated .client.common.ProduceCard variantProduceCards = 21;

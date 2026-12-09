@@ -8,7 +8,7 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserProduce {
-  string produceId = 2;
+  string produceId = 2 [(client.master.common.fk) = "Produce:id", (client.transaction.common.pk) = true];
   int32 playCount = 3;
   int32 clearCount = 4;
 }

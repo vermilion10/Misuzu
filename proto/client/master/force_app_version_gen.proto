@@ -8,7 +8,8 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message ForceAppVersion {
-  .client.enums.PlatformType platformType = 1;
+  option (client.master.common.table) = true;
+  .client.enums.PlatformType platformType = 1 [(client.master.common.pk) = true];
   int32 majorVersion = 2;
   int32 minorVersion = 3;
   int32 patchVersion = 4;

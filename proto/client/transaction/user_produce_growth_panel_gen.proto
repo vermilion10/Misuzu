@@ -8,7 +8,7 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserProduceGrowthPanel {
-  string produceGrowthPanelId = 2;
-  int32 level = 3;
+  string produceGrowthPanelId = 2 [(client.master.common.fk) = "ProduceGrowthPanel:id", (client.transaction.common.pk) = true];
+  int32 level = 3 [(client.master.common.fk) = "ProduceGrowthPanel:level:produceGrowthPanelId"];
   bool enable = 4;
 }

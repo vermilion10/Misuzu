@@ -8,5 +8,5 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserPhotoBackground {
-  string photoBackgroundId = 2;
+  string photoBackgroundId = 2 [(client.master.common.fk) = "PhotoBackground:id", (client.transaction.common.pk) = true];
 }

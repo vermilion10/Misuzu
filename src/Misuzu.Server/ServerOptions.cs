@@ -8,6 +8,8 @@ public sealed class ServerOptions
 
     public string ReplayDirectory { get; set; } = "";
 
+    public string DatabasePath { get; set; } = "data/misuzu.db";
+
     public string Keyword { get; set; } = Protocol.MessageCodec.ProductionKeyword;
 
     public string LocalUserId { get; set; } = "misuzu-local-user";

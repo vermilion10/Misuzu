@@ -25,7 +25,7 @@ message MissionReceiveRequest {
     int32 threshold = 2;
   }
   message MissionPoint {
-    string missionPointId = 1;
+    string missionPointId = 1 [(client.master.common.fk) = "MissionPoint:id"];
     repeated int32 points = 2;
   }
 }
@@ -37,13 +37,13 @@ message MissionReceiveResponse {
   repeated .client.api.common.Mission mainTaskResults = 4;
   .client.api.common.Response commonResponse = 9999;
   message MasterAchievementProgress {
-    string achievementId = 1;
+    string achievementId = 1 [(client.master.common.fk) = "Achievement:id"];
     int32 beforeThreshold = 2;
     int32 afterThreshold = 3;
     int32 progress = 4;
   }
   message MasterAchievementProgressResult {
-    string masterAchievementId = 1;
+    string masterAchievementId = 1 [(client.master.common.fk) = "Achievement:id"];
     int32 beforeProgress = 2;
     int32 afterProgress = 3;
     repeated .client.api.MissionReceiveResponse.MasterAchievementProgress masterAchievementProgresses = 4;

@@ -41,10 +41,10 @@ message ProduceTopResponse {
   bool isClearAllSeminarExam = 2;
   repeated .client.common.ProduceCampaign campaigns = 3;
   .client.enums.StoryEventType storyEventType = 4;
-  string storyEventConsumptionItemId = 5;
+  string storyEventConsumptionItemId = 5 [(client.master.common.fk) = "Item:id"];
   .client.common.StoryEventBonus storyEventBonus = 6;
   .client.api.ProduceTopResponse.ProduceHighScore produceHighScore = 8;
-  repeated string produceHighScoreCharacterIds = 7;
+  repeated string produceHighScoreCharacterIds = 7 [(client.master.common.fk) = "Character:id"];
   .client.api.ProduceTopResponse.Research research = 9;
   .client.api.ProduceTopResponse.Tour tour = 10;
   int32 seminarExamClearCount = 11;
@@ -53,48 +53,48 @@ message ProduceTopResponse {
   .client.api.common.Response commonResponse = 9999;
   message ProduceHighScore {
     .client.enums.ProduceHighScoreEventType eventType = 1;
-    repeated string characterIds = 2;
-    repeated string produceGroupIds = 3;
-    repeated string produceItemIds = 4;
+    repeated string characterIds = 2 [(client.master.common.fk) = "Character:id"];
+    repeated string produceGroupIds = 3 [(client.master.common.fk) = "ProduceGroup:id"];
+    repeated string produceItemIds = 4 [(client.master.common.fk) = "ProduceItem:id"];
     int64 startTime = 5;
     int64 endTime = 6;
     repeated .client.api.common.ProduceHighScoreRushExternalProduceReward externalProduceRewards = 7;
     repeated .client.api.ProduceTopResponse.ProduceHighScore.ProduceHighScoreRushOverrideProduceItem overrideProduceItemIds = 8;
     repeated .client.api.common.ProduceHighScoreRushOverrideExternalProduceReward overrideExternalProduceRewards = 9;
     message ProduceHighScoreRushOverrideProduceItem {
-      string produceId = 1;
-      repeated string produceItemIds = 2;
+      string produceId = 1 [(client.master.common.fk) = "Produce:id"];
+      repeated string produceItemIds = 2 [(client.master.common.fk) = "ProduceItem:id"];
     }
   }
   message Research {
-    repeated string produceGroupIds = 1;
+    repeated string produceGroupIds = 1 [(client.master.common.fk) = "ProduceGroup:id"];
     repeated .client.enums.ProduceExamEffectType playableExamEffectTypes = 2;
-    repeated string externalProduceCardIds = 3;
-    repeated string memoryPickupProduceCardIds = 4;
-    repeated string produceItemIds = 5;
+    repeated string externalProduceCardIds = 3 [(client.master.common.fk) = "ProduceCard:id"];
+    repeated string memoryPickupProduceCardIds = 4 [(client.master.common.fk) = "ProduceCard:id"];
+    repeated string produceItemIds = 5 [(client.master.common.fk) = "ProduceItem:id"];
     .client.common.EventBonus eventBonus = 6;
     bool isMemoryProduceCardPickupDisable = 7;
-    string exchangeConsumptionItemId = 8;
+    string exchangeConsumptionItemId = 8 [(client.master.common.fk) = "Item:id"];
     int64 startTime = 100;
     int64 endTime = 101;
   }
   message Tour {
-    string exchangeCoinItemId = 1;
+    string exchangeCoinItemId = 1 [(client.master.common.fk) = "Item:id"];
     .client.common.EventBonus eventBonus = 2;
     string produceTopLogoAssetId = 3;
   }
 }
 
 message ProduceChangeForceLiveCommonRequest {
-  string produceGroupId = 1;
-  string characterId = 2;
+  string produceGroupId = 1 [(client.master.common.fk) = "ProduceGroup:id"];
+  string characterId = 2 [(client.master.common.fk) = "Character:id"];
   bool disableForceLiveCommon = 3;
 }
 
 message ProduceChangeProduceCharacterUnitOverrideLiveCostumeRequest {
-  string produceGroupId = 1;
-  string produceCharacterUnitId = 2;
-  string characterId = 3;
+  string produceGroupId = 1 [(client.master.common.fk) = "ProduceGroup:id"];
+  string produceCharacterUnitId = 2 [(client.master.common.fk) = "ProduceCharacterUnit:id"];
+  string characterId = 3 [(client.master.common.fk) = "Character:id"];
   bool enableProduceCharacterUnitOverrideLiveCostume = 4;
 }
 
@@ -129,7 +129,7 @@ message ProduceListRentalSupportCardResponse {
   .client.api.common.Response commonResponse = 9999;
   message RentalSupportCard {
     .client.common.SimpleProfile profile = 1;
-    string supportCardId = 2;
+    string supportCardId = 2 [(client.master.common.fk) = "SupportCard:id"];
     int32 level = 3;
     .client.enums.SupportCardLevelLimitRank levelLimitRank = 4;
     bool following = 5;
@@ -182,13 +182,13 @@ message ProduceStartRequest {
   bool isChangeCostumeProduce = 7;
   bool isChangeCostumeLive = 8;
   bool isChangeCostumeTraining = 9;
-  repeated string challengeProduceItemIds = 10;
+  repeated string challengeProduceItemIds = 10 [(client.master.common.fk) = "ProduceItem:id"];
   bool isHighScoreRush = 11;
-  repeated string changeCostumeLiveUnitCharacterIds = 12;
+  repeated string changeCostumeLiveUnitCharacterIds = 12 [(client.master.common.fk) = "Character:id"];
   bool isResearch = 13;
   string userSelectionMemoryId = 14;
-  repeated string changeCostumeTrainingUnitCharacterIds = 15;
-  string produceCharacterUnitId = 16;
+  repeated string changeCostumeTrainingUnitCharacterIds = 15 [(client.master.common.fk) = "Character:id"];
+  string produceCharacterUnitId = 16 [(client.master.common.fk) = "ProduceCharacterUnit:id"];
   repeated int32 liveAdditionalAssetNumbers = 17;
   string clientProduceUuid = 99;
   message SupportCard {
@@ -283,7 +283,7 @@ message ProduceStepCustomizeStartResponse {
 
 message ProduceStepCustomizeSelectRequest {
   int32 deckProduceCardIndex = 2;
-  string produceCardCustomizeId = 3;
+  string produceCardCustomizeId = 3 [(client.master.common.fk) = "ProduceCardCustomize:id"];
   string deviceProduceUuid = 4;
 }
 
@@ -606,7 +606,7 @@ message ProduceResultRequest {
   bool isSkipLive = 2;
   int32 manualPhotoCount = 3;
   bool isMemoryProtected = 4;
-  string memoryTagId = 5;
+  string memoryTagId = 5 [(client.master.common.fk) = "MemoryTag:id"];
   int32 memoryNumber = 6;
   bool isMemoryExchanged = 7;
   bool useCharacterFocusCamera = 8;
@@ -630,7 +630,7 @@ message ProduceResultResponse {
   }
   message HighScoreUpdateResult {
     string titleAssetId = 1;
-    string characterId = 2;
+    string characterId = 2 [(client.master.common.fk) = "Character:id"];
     int32 rank = 3;
     int32 highScore = 4;
     int32 characterRank = 5;
@@ -709,8 +709,8 @@ message ProduceHistoryResponse {
 }
 
 message ProduceListLatestHistoryRequest {
-  string produceId = 1;
-  string idolCardId = 2;
+  string produceId = 1 [(client.master.common.fk) = "Produce:id"];
+  string idolCardId = 2 [(client.master.common.fk) = "IdolCard:id"];
   int32 producerLevelMin = 3;
   int32 producerLevelMax = 4;
   bool isHighScoreRush = 5;
@@ -727,8 +727,8 @@ message ProduceListLatestHistoryResponse {
 }
 
 message ProduceSendExamReplayLogRequest {
-  string produceId = 1;
-  string idolCardId = 2;
+  string produceId = 1 [(client.master.common.fk) = "Produce:id"];
+  string idolCardId = 2 [(client.master.common.fk) = "IdolCard:id"];
   .client.enums.ExamReplayRouteType examReplayRouteType = 10;
   string targetPublicUserId = 20;
   string targetUserMemoryId = 21;
@@ -736,15 +736,15 @@ message ProduceSendExamReplayLogRequest {
 }
 
 message ProduceRankingTopRequest {
-  string produceGroupId = 1;
-  string characterId = 2;
+  string produceGroupId = 1 [(client.master.common.fk) = "ProduceGroup:id"];
+  string characterId = 2 [(client.master.common.fk) = "Character:id"];
 }
 
 message ProduceRankingTopResponse {
   repeated .client.api.ProduceRankingTopResponse.Ranking rankings = 1;
   .client.api.common.Response commonResponse = 9999;
   message Ranking {
-    string idolCardId = 1;
+    string idolCardId = 1 [(client.master.common.fk) = "IdolCard:id"];
     repeated .client.api.ProduceRank topRanks = 2;
     int32 selfHighestScore = 3;
     int32 selfHighestRank = 4;
@@ -771,8 +771,8 @@ message ProduceChangeCostumeRequest {
   bool produce = 1;
   bool live = 2;
   bool training = 3;
-  repeated string changeCostumeLiveUnitCharacterIds = 4;
-  repeated string changeCostumeTrainingUnitCharacterIds = 5;
+  repeated string changeCostumeLiveUnitCharacterIds = 4 [(client.master.common.fk) = "Character:id"];
+  repeated string changeCostumeTrainingUnitCharacterIds = 5 [(client.master.common.fk) = "Character:id"];
 }
 
 message ProduceRank {
@@ -784,37 +784,37 @@ message ProduceRank {
 }
 
 message ProduceViewPictureBookLiveRequest {
-  string musicId = 1;
-  string characterId = 2;
+  string musicId = 1 [(client.master.common.fk) = "Music:id"];
+  string characterId = 2 [(client.master.common.fk) = "Character:id"];
 }
 
 message ProduceUnlockPictureBookLiveRequest {
-  string musicId = 1;
+  string musicId = 1 [(client.master.common.fk) = "Music:id"];
 }
 
 message ProduceChangeProduceCardConversionsRequest {
   repeated .client.api.ProduceChangeProduceCardConversionsRequest.ProduceCardConversion produceCardConversions = 1;
   message ProduceCardConversion {
-    string beforeProduceCardId = 1;
-    string afterProduceCardId = 2;
+    string beforeProduceCardId = 1 [(client.master.common.fk) = "ProduceCard:id"];
+    string afterProduceCardId = 2 [(client.master.common.fk) = "ProduceCard:id"];
     bool enable = 3;
   }
 }
 
 message ProduceChangeProduceCardSkinRequest {
-  string produceCardId = 1;
-  string characterId = 2;
-  string produceCardSkinId = 3;
+  string produceCardId = 1 [(client.master.common.fk) = "ProduceCard:id"];
+  string characterId = 2 [(client.master.common.fk) = "Character:id"];
+  string produceCardSkinId = 3 [(client.master.common.fk) = "ProduceCardSkin:id"];
   bool shouldRemove = 4;
 }
 
 message ProduceUnlockGrowthPanelRequest {
-  string produceGrowthPanelId = 1;
+  string produceGrowthPanelId = 1 [(client.master.common.fk) = "ProduceGrowthPanel:id"];
   int32 afterLevel = 2;
 }
 
 message ProduceChangeGrowthPanelRequest {
-  string produceGrowthPanelId = 1;
+  string produceGrowthPanelId = 1 [(client.master.common.fk) = "ProduceGrowthPanel:id"];
   bool enable = 2;
 }
 

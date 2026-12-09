@@ -8,7 +8,7 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserItem {
-  string itemId = 2;
-  int64 expiryTime = 3;
+  string itemId = 2 [(client.master.common.fk) = "Item:id", (client.transaction.common.pk) = true];
+  int64 expiryTime = 3 [(client.transaction.common.pk) = true];
   int64 quantity = 4;
 }

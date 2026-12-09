@@ -18,22 +18,22 @@ message ResearchGetResponse {
   string researchId = 1;
   string titleAssetId = 2;
   string bgmAssetId = 3;
-  string missionGroupId = 4;
-  string rerollItemId = 5;
+  string missionGroupId = 4 [(client.master.common.fk) = "MissionGroup:id"];
+  string rerollItemId = 5 [(client.master.common.fk) = "Item:id"];
   .client.enums.SkillRarity ignoreMemoryAbilityRarity = 6;
   int32 maxMemoryAbilityLockCount = 7;
-  repeated string produceGroupIds = 8;
+  repeated string produceGroupIds = 8 [(client.master.common.fk) = "ProduceGroup:id"];
   repeated .client.enums.ProduceExamEffectType playableExamEffectTypes = 9;
-  repeated string externalProduceCardIds = 10;
-  repeated string memoryPickupProduceCardIds = 11;
-  repeated string produceItemIds = 12;
+  repeated string externalProduceCardIds = 10 [(client.master.common.fk) = "ProduceCard:id"];
+  repeated string memoryPickupProduceCardIds = 11 [(client.master.common.fk) = "ProduceCard:id"];
+  repeated string produceItemIds = 12 [(client.master.common.fk) = "ProduceItem:id"];
   .client.common.EventBonus eventBonus = 13;
-  string exchangeId = 14;
-  string exchangeConsumptionItemId = 15;
+  string exchangeId = 14 [(client.master.common.fk) = "Exchange:id"];
+  string exchangeConsumptionItemId = 15 [(client.master.common.fk) = "Item:id"];
   repeated .client.common.ResearchPointReward pointRewards = 16;
   bool isMemoryProduceCardPickupDisable = 17;
   int32 currentPoint = 18;
-  repeated string excludeRerollMemoryAbilityProduceGroupIds = 19;
+  repeated string excludeRerollMemoryAbilityProduceGroupIds = 19 [(client.master.common.fk) = "ProduceGroup:id"];
   int64 startTime = 100;
   int64 endTime = 101;
   int64 closeTime = 102;
@@ -41,7 +41,7 @@ message ResearchGetResponse {
 }
 
 message ResearchRankingRequest {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
 }
 
 message ResearchRankingResponse {
@@ -51,9 +51,9 @@ message ResearchRankingResponse {
   message Rank {
     int32 rank = 1;
     int32 auditionScore = 2;
-    string produceGroupId = 3;
-    string idolCardId = 6;
-    string idolCardSkinId = 4;
+    string produceGroupId = 3 [(client.master.common.fk) = "ProduceGroup:id"];
+    string idolCardId = 6 [(client.master.common.fk) = "IdolCard:id"];
+    string idolCardSkinId = 4 [(client.master.common.fk) = "IdolCardSkin:id"];
     string userMemoryId = 5;
     .client.common.SimpleProfile profile = 99;
   }

@@ -7,10 +7,11 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message HomeBackground {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   string homeBackgroundAssetId = 2;
-  string homeBackgroundPrefabGroupId = 3;
-  string conditionSetId = 5;
+  string homeBackgroundPrefabGroupId = 3 [(client.master.common.fk) = "HomeBackgroundPrefabGroup:id"];
+  string conditionSetId = 5 [(client.master.common.fk) = "ConditionSet:id"];
   int32 priority = 99;
 }
 

@@ -29,7 +29,7 @@ message ProduceHighScoreRankReward {
 }
 
 message ProduceHighScoreCharacter {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
   int32 rank = 2;
   int32 highScore = 3;
   int32 receivedRewardScore = 6;
@@ -54,14 +54,14 @@ message ProduceHighScoreGetResponse {
   repeated .client.api.ProduceHighScoreReward highScoreRewards = 4;
   repeated .client.api.ProduceHighScoreRankReward rankRewards = 5;
   repeated .client.api.ProduceHighScoreCharacter characters = 6;
-  string missionGroupId = 7;
-  string dailyMissionGroupId = 8;
-  string missionDailyReleaseGroupId = 9;
+  string missionGroupId = 7 [(client.master.common.fk) = "MissionGroup:id"];
+  string dailyMissionGroupId = 8 [(client.master.common.fk) = "MissionGroup:id"];
+  string missionDailyReleaseGroupId = 9 [(client.master.common.fk) = "MissionDailyReleaseGroup:id"];
   .client.common.CoinGasha coinGasha = 11;
-  string consumptionItemId = 12;
+  string consumptionItemId = 12 [(client.master.common.fk) = "Item:id"];
   string bgmAssetId = 14;
   repeated .client.api.common.ProduceHighScoreRushExternalProduceReward externalProduceRewards = 15;
-  repeated string produceItemIds = 16;
+  repeated string produceItemIds = 16 [(client.master.common.fk) = "ProduceItem:id"];
   .client.api.ProduceHighScoreResult result = 50;
   repeated .client.common.StartupNotification startupNotifications = 70;
   int64 startTime = 100;
@@ -72,7 +72,7 @@ message ProduceHighScoreGetResponse {
 }
 
 message ProduceHighScoreRankingRequest {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
 }
 
 message ProduceHighScoreRankingResponse {
@@ -83,8 +83,8 @@ message ProduceHighScoreRankingResponse {
     int32 rank = 1;
     int32 score = 2;
     .client.enums.ResultGrade grade = 4;
-    string idolCardId = 5;
-    string idolCardSkinId = 6;
+    string idolCardId = 5 [(client.master.common.fk) = "IdolCard:id"];
+    string idolCardSkinId = 6 [(client.master.common.fk) = "IdolCardSkin:id"];
     string userMemoryId = 7;
     .client.common.SimpleProfile profile = 99;
   }

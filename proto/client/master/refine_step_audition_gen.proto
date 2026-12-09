@@ -7,12 +7,13 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message RefineStepAudition {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   int32 rankThreshold = 5;
-  string produceExamBattleConfigId = 10;
-  string produceExamGimmickEffectGroupId = 11;
-  repeated string produceItemIds = 12;
-  string produceExamBattleNpcGroupId = 15;
+  string produceExamBattleConfigId = 10 [(client.master.common.fk) = "ProduceExamBattleConfig:id"];
+  string produceExamGimmickEffectGroupId = 11 [(client.master.common.fk) = "ProduceExamGimmickEffectGroup:id"];
+  repeated string produceItemIds = 12 [(client.master.common.fk) = "ProduceItem:id"];
+  string produceExamBattleNpcGroupId = 15 [(client.master.common.fk) = "ProduceExamBattleNpcGroup:id"];
 }
 
 message RefineStepAuditionList {

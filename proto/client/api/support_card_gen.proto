@@ -32,11 +32,11 @@ message SupportCardListDeckRankingResponse {
   repeated .client.api.SupportCardListDeckRankingResponse.Ranking rankings = 1;
   .client.api.common.Response commonResponse = 9999;
   message SupportCardRank {
-    string supportCardId = 1;
+    string supportCardId = 1 [(client.master.common.fk) = "SupportCard:id"];
     int32 rank = 2;
   }
   message Ranking {
-    string produceGroupId = 1;
+    string produceGroupId = 1 [(client.master.common.fk) = "ProduceGroup:id"];
     repeated .client.api.SupportCardListDeckRankingResponse.SupportCardRank supportCardRanks = 2;
   }
 }

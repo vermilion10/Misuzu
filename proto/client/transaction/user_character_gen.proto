@@ -9,7 +9,7 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserCharacter {
-  string characterId = 2;
+  string characterId = 2 [(client.master.common.fk) = "Character:id", (client.transaction.common.pk) = true];
   int64 fanCount = 3;
   repeated .client.enums.ProduceType trueEndProduceTypes = 4;
   int32 dearnessPoint = 7;

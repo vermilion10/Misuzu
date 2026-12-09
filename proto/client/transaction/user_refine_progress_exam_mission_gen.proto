@@ -9,10 +9,10 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserRefineProgressExamMission {
-  int32 number = 2;
+  int32 number = 2 [(client.transaction.common.pk) = true];
   string iconAssetId = 4;
   string backgroundColor = 5;
-  string produceExamTriggerId = 10;
+  string produceExamTriggerId = 10 [(client.master.common.fk) = "ProduceExamTrigger:id"];
   int32 thresholdTriggerCount = 11;
   int32 resultTriggerCount = 12;
   .client.enums.ProduceResourceType resourceType = 20;

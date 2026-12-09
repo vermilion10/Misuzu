@@ -7,7 +7,8 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message Money {
-  int32 level = 1;
+  option (client.master.common.table) = true;
+  int32 level = 1 [(client.master.common.pk) = true, (client.master.common.fk) = "ProducerLevel:level"];
   int32 makeMinutes = 2;
   int32 makeQuantity = 3;
   int32 makeQuantityLimit = 4;

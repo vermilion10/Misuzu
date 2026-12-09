@@ -11,7 +11,7 @@ message HomeBanner {
   string assetId = 1;
   .client.enums.LinkType linkType = 2;
   string linkId = 3;
-  string viewConditionSetId = 7;
+  string viewConditionSetId = 7 [(client.master.common.fk) = "ConditionSet:id"];
   int64 startTime = 4;
   int64 endTime = 5;
   int32 priority = 6;

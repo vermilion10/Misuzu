@@ -22,7 +22,7 @@ message SeminarListExamResponse {
   message Exam {
     string id = 1;
     string name = 2;
-    string idolCardId = 3;
+    string idolCardId = 3 [(client.master.common.fk) = "IdolCard:id"];
     bool new = 4;
     bool play = 5;
     bool clear = 6;
@@ -49,22 +49,22 @@ message SeminarGetExamResponse {
   string groupId = 1;
   string examId = 2;
   string name = 3;
-  string idolCardId = 4;
+  string idolCardId = 4 [(client.master.common.fk) = "IdolCard:id"];
   .client.enums.ProduceStepType stepType = 5;
   repeated .client.enums.ProduceParameterType examBattleParameterTypes = 6;
   int32 limitTurn = 10;
   int32 successThreshold = 11;
   int32 examBattleParameterBaseLine = 12;
   int32 examBattleBaseScore = 13;
-  string produceExamGimmickEffectGroupId = 14;
-  string produceExamBattleNpcGroupId = 15;
-  string produceExamBattleConfigId = 16;
+  string produceExamGimmickEffectGroupId = 14 [(client.master.common.fk) = "ProduceExamGimmickEffectGroup:id"];
+  string produceExamBattleNpcGroupId = 15 [(client.master.common.fk) = "ProduceExamBattleNpcGroup:id"];
+  string produceExamBattleConfigId = 16 [(client.master.common.fk) = "ProduceExamBattleConfig:id"];
   int32 startStamina = 20;
   int32 startMaxStamina = 21;
   int32 startBlock = 22;
   int32 startResultTargetValue = 23;
-  repeated string startProduceItemIds = 24;
-  repeated string startProduceDrinkIds = 25;
+  repeated string startProduceItemIds = 24 [(client.master.common.fk) = "ProduceItem:id"];
+  repeated string startProduceDrinkIds = 25 [(client.master.common.fk) = "ProduceDrink:id"];
   repeated .client.common.ProduceCard produceCards = 30;
   repeated .client.api.SeminarGetExamResponse.TurnNavigation turnNavigations = 60;
   repeated .client.api.SeminarGetExamResponse.FailureNavigation failureNavigations = 70;
@@ -82,7 +82,7 @@ message SeminarGetExamResponse {
     repeated .client.api.SeminarGetExamResponse.TurnNavigationStep steps = 5;
   }
   message FailureNavigation {
-    string produceExamTriggerId = 1;
+    string produceExamTriggerId = 1 [(client.master.common.fk) = "ProduceExamTrigger:id"];
     string text1 = 2;
     repeated .client.common.ProduceCard produceCards1 = 3;
     string text2 = 4;

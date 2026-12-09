@@ -67,16 +67,16 @@ message MeishiUpdateRequest {
   message MeishiBase {
     int32 layoutNumber = 1;
     bool vertical = 2;
-    string beforeIdolCardId = 10;
-    string afterIdolCardId = 11;
-    string supportCardId = 12;
-    string meishiBaseAssetId = 13;
+    string beforeIdolCardId = 10 [(client.master.common.fk) = "IdolCard:id"];
+    string afterIdolCardId = 11 [(client.master.common.fk) = "IdolCard:id"];
+    string supportCardId = 12 [(client.master.common.fk) = "SupportCard:id"];
+    string meishiBaseAssetId = 13 [(client.master.common.fk) = "MeishiBaseAsset:id"];
     string userMemoryId = 14;
     string userPhotoId = 15;
     string userMovieId = 16;
-    string meishiBaseColorId = 17;
-    string beforeIdolCardSkinId = 18;
-    string afterIdolCardSkinId = 19;
+    string meishiBaseColorId = 17 [(client.master.common.fk) = "MeishiBaseColor:id"];
+    string beforeIdolCardSkinId = 18 [(client.master.common.fk) = "IdolCardSkin:id"];
+    string afterIdolCardSkinId = 19 [(client.master.common.fk) = "IdolCardSkin:id"];
   }
   message Object {
     .client.enums.MeishiObjectType objectType = 1;
@@ -86,18 +86,18 @@ message MeishiUpdateRequest {
     bool displayProducerLevels = 24;
     bool displayFanCounts = 26;
     bool displayComment = 28;
-    string achievementId = 40;
-    string meishiIllustrationAssetId = 51;
-    string idolCardSkinId = 60;
-    string supportCardId = 61;
-    string produceCardId = 62;
-    string produceItemId = 63;
-    string produceDrinkId = 64;
+    string achievementId = 40 [(client.master.common.fk) = "Achievement:id"];
+    string meishiIllustrationAssetId = 51 [(client.master.common.fk) = "MeishiIllustrationAsset:id"];
+    string idolCardSkinId = 60 [(client.master.common.fk) = "IdolCardSkin:id"];
+    string supportCardId = 61 [(client.master.common.fk) = "SupportCard:id"];
+    string produceCardId = 62 [(client.master.common.fk) = "ProduceCard:id"];
+    string produceItemId = 63 [(client.master.common.fk) = "ProduceItem:id"];
+    string produceDrinkId = 64 [(client.master.common.fk) = "ProduceDrink:id"];
     string userPhotoId = 65;
     string userMemoryId = 66;
     string userMovieId = 67;
-    string meishiBaseAssetId = 68;
-    string meishiTextColorId = 100;
+    string meishiBaseAssetId = 68 [(client.master.common.fk) = "MeishiBaseAsset:id"];
+    string meishiTextColorId = 100 [(client.master.common.fk) = "MeishiTextColor:id"];
     int32 positionX = 101;
     int32 positionY = 102;
     int32 size = 103;

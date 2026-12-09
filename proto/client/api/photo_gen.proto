@@ -9,36 +9,36 @@ import "client/options/check_option.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Api";
 
 message PhotoCreateRequest {
-  string idolCardId = 1;
+  string idolCardId = 1 [(client.master.common.fk) = "IdolCard:id"];
   repeated string userPhotoIds = 2;
-  string costumeId = 3;
-  string costumeHeadId = 4;
-  string characterId = 5;
+  string costumeId = 3 [(client.master.common.fk) = "Costume:id"];
+  string costumeHeadId = 4 [(client.master.common.fk) = "CostumeHead:id"];
+  string characterId = 5 [(client.master.common.fk) = "Character:id"];
   repeated .client.api.PhotoCreateRequest.UnitCharacter unitCharacters = 6;
   message UnitCharacter {
-    string characterId = 1;
-    string costumeId = 2;
-    string costumeHeadId = 3;
+    string characterId = 1 [(client.master.common.fk) = "Character:id"];
+    string costumeId = 2 [(client.master.common.fk) = "Costume:id"];
+    string costumeHeadId = 3 [(client.master.common.fk) = "CostumeHead:id"];
   }
 }
 
 message PhotoCreateIdolRequest {
   repeated .client.api.PhotoCreateIdolRequest.CharacterSetting characterSettings = 1;
   repeated string userPhotoIds = 2;
-  string photoBackgroundId = 3;
+  string photoBackgroundId = 3 [(client.master.common.fk) = "PhotoBackground:id"];
   repeated .client.api.PhotoCreateIdolRequest.Photo photos = 4;
   message CharacterSetting {
-    string characterId = 1;
-    string costumeId = 2;
-    string costumeHeadId = 3;
+    string characterId = 1 [(client.master.common.fk) = "Character:id"];
+    string costumeId = 2 [(client.master.common.fk) = "Costume:id"];
+    string costumeHeadId = 3 [(client.master.common.fk) = "CostumeHead:id"];
   }
   message Photo {
     repeated .client.api.PhotoCreateIdolRequest.Photo.CharacterSetting characterSettings = 1;
     repeated string userPhotoIds = 2;
     message CharacterSetting {
-      string characterId = 1;
-      string costumeId = 2;
-      string costumeHeadId = 3;
+      string characterId = 1 [(client.master.common.fk) = "Character:id"];
+      string costumeId = 2 [(client.master.common.fk) = "Costume:id"];
+      string costumeHeadId = 3 [(client.master.common.fk) = "CostumeHead:id"];
     }
   }
 }
@@ -70,7 +70,7 @@ message PhotoDeleteRequest {
 message PhotoReportMissionRequest {
   repeated .client.api.PhotoReportMissionRequest.CharacterCount characterCounts = 1;
   message CharacterCount {
-    string characterId = 1;
+    string characterId = 1 [(client.master.common.fk) = "Character:id"];
     int32 count = 2;
   }
 }

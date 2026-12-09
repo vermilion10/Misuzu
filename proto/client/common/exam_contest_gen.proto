@@ -24,20 +24,20 @@ message ExamContestSituation {
   int32 vocal = 10;
   int32 dance = 11;
   int32 visual = 12;
-  string examSettingId = 13;
+  string examSettingId = 13 [(client.master.common.fk) = "ExamSetting:id"];
   repeated .client.common.ExamContestStage stages = 14;
 }
 
 message ExamContestStage {
   .client.enums.ProducePlanType planType = 1;
-  string produceExamGimmickEffectGroupId = 2;
+  string produceExamGimmickEffectGroupId = 2 [(client.master.common.fk) = "ProduceExamGimmickEffectGroup:id"];
   repeated .client.common.ProduceItem stageProduceItems = 3;
-  string produceExamBattleNpcGroupId = 4;
+  string produceExamBattleNpcGroupId = 4 [(client.master.common.fk) = "ProduceExamBattleNpcGroup:id"];
   int32 forceEndScore = 5;
-  repeated string excludeProduceCardIds = 6;
+  repeated string excludeProduceCardIds = 6 [(client.master.common.fk) = "ProduceCard:id"];
   repeated .client.common.ExamContestSection selfSections = 10;
   repeated .client.common.ExamContestSection rivalSections = 11;
-  repeated string researchExternalProduceCardIds = 100;
+  repeated string researchExternalProduceCardIds = 100 [(client.master.common.fk) = "ProduceCard:id"];
   repeated .client.common.ExamStatusEnchant examStatusEnchants = 110;
   repeated .client.common.ExamStatusEnchant examPermanentStatusEnchants = 111;
   repeated .client.common.ExamMission examMissions = 120;
@@ -45,20 +45,20 @@ message ExamContestStage {
 
 message ExamContestSection {
   int32 limitTurn = 1;
-  string produceExamGimmickEffectGroupId = 2;
+  string produceExamGimmickEffectGroupId = 2 [(client.master.common.fk) = "ProduceExamGimmickEffectGroup:id"];
   .client.common.ExamContestPlayer player = 3;
 }
 
 message ExamContestPlayer {
   int64 seed = 1;
-  string characterId = 10;
-  string idolCardId = 11;
+  string characterId = 10 [(client.master.common.fk) = "Character:id"];
+  string idolCardId = 11 [(client.master.common.fk) = "IdolCard:id"];
   .client.enums.ProduceExamEffectType examEffectType = 12;
   .client.enums.IdolCardLevelLimitRank idolCardLevelLimitRank = 13;
   .client.enums.IdolCardPotentialRank idolCardPotentialRank = 14;
   bool isPrimaStella = 15;
   int32 power = 16;
-  string idolCardSkinId = 17;
+  string idolCardSkinId = 17 [(client.master.common.fk) = "IdolCardSkin:id"];
   int32 vocal = 50;
   int32 dance = 51;
   int32 visual = 52;
@@ -68,8 +68,8 @@ message ExamContestPlayer {
   int32 maxStamina = 56;
   repeated .client.common.ProduceCard produceCards = 57;
   repeated .client.common.ProduceItem produceItems = 58;
-  repeated string produceCustomizeItemIds = 59;
-  repeated string produceDrinkIds = 60;
+  repeated string produceCustomizeItemIds = 59 [(client.master.common.fk) = "ProduceCustomizeItem:id"];
+  repeated string produceDrinkIds = 60 [(client.master.common.fk) = "ProduceDrink:id"];
   repeated .client.common.ExamSupportCard supportCards = 61;
   int32 stamina = 62;
   repeated .client.common.ExamAction examActions = 100;
@@ -119,5 +119,5 @@ message ExamContestCommand {
   .client.enums.ExamPhaseType phaseType = 2;
   repeated .client.common.ExamAction examActions = 10;
   .client.common.ProduceCard useProduceCard = 20;
-  string useProduceDrinkId = 21;
+  string useProduceDrinkId = 21 [(client.master.common.fk) = "ProduceDrink:id"];
 }

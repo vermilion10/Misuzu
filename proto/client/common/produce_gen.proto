@@ -31,7 +31,7 @@ message ProduceTriggerOrigin {
 
 message ProduceEffectResult {
   .client.enums.ProduceEffectType effectType = 1;
-  string produceEffectId = 2;
+  string produceEffectId = 2 [(client.master.common.fk) = "ProduceEffect:id"];
   .client.common.ProduceTriggerOrigin origin = 3;
   int32 effectValue = 4;
   string effectTargetId = 5;
@@ -83,7 +83,7 @@ message ProduceConsumptionResult {
 
 message ProduceExamEndResult {
   .client.enums.ProduceStepType stepType = 1;
-  repeated string produceDrinkIds = 2;
+  repeated string produceDrinkIds = 2 [(client.master.common.fk) = "ProduceDrink:id"];
   repeated .client.common.ProduceItem produceItems = 3;
   int32 producePoint = 4;
   int32 stamina = 5;
@@ -111,13 +111,13 @@ message ProduceDescriptionSegment {
   int32 effectCount = 105;
   int32 turn = 106;
   int32 costValue = 107;
-  string produceDescriptionSwapId = 200;
-  string originProduceExamTriggerId = 201;
-  string originProduceExamEffectId = 202;
-  string originProduceCardStatusEnchantId = 203;
+  string produceDescriptionSwapId = 200 [(client.master.common.fk) = "ProduceDescriptionSwap:id"];
+  string originProduceExamTriggerId = 201 [(client.master.common.fk) = "ProduceExamTrigger:id"];
+  string originProduceExamEffectId = 202 [(client.master.common.fk) = "ProduceExamEffect:id"];
+  string originProduceCardStatusEnchantId = 203 [(client.master.common.fk) = "ProduceCardStatusEnchant:id"];
   .client.enums.ProduceCardMoveEffectTriggerType originProduceCardMoveEffectTriggerType = 204;
-  string originMoveProduceExamTriggerId = 205;
-  string originMoveProduceExamEffectId = 206;
+  string originMoveProduceExamTriggerId = 205 [(client.master.common.fk) = "ProduceExamTrigger:id"];
+  string originMoveProduceExamEffectId = 206 [(client.master.common.fk) = "ProduceExamEffect:id"];
   bool isCost = 210;
   bool isOnlyOutGame = 1000;
   bool changeColor = 1001;
@@ -143,8 +143,8 @@ message ProduceCampaign {
   string name = 2;
   string description = 3;
   string assetId = 4;
-  string produceGroupId = 5;
-  string produceId = 6;
+  string produceGroupId = 5 [(client.master.common.fk) = "ProduceGroup:id"];
+  string produceId = 6 [(client.master.common.fk) = "Produce:id"];
   int32 dailyCount = 7;
   int32 termCount = 8;
   int32 remainingCount = 9;

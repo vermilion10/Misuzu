@@ -7,7 +7,8 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message ShopProduct {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   string appStoreProductId = 2;
   string googlePlayStoreProductId = 3;
   string dmmGamesProductId = 4;

@@ -9,7 +9,7 @@ import "client/options/check_option.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Api";
 
 message MediaPlayRequest {
-  string mediaId = 1;
+  string mediaId = 1 [(client.master.common.fk) = "Media:id"];
   bool isFirst = 2;
 }
 

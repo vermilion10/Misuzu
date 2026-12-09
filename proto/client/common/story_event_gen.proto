@@ -27,16 +27,16 @@ message StoryEventProduceResult {
   repeated .client.common.RewardResult rewardResults = 3;
   .client.enums.StoryEventType storyEventType = 10;
   string titleAssetId = 11;
-  string storyGroupId = 12;
+  string storyGroupId = 12 [(client.master.common.fk) = "StoryGroup:id"];
   string gradationColor1 = 13;
   string gradationColor2 = 14;
   string backgroundAssetId = 15;
   string bgmAssetId = 16;
   string sceneLayoutId = 17;
   string sceneLayoutCollectionId = 18;
-  string consumptionItemId = 19;
+  string consumptionItemId = 19 [(client.master.common.fk) = "Item:id"];
   message PointResult {
-    string storyEventId = 1;
+    string storyEventId = 1 [(client.master.common.fk) = "StoryEvent:id"];
     int32 bonusPermil = 2;
     int32 beforePoint = 3;
     int32 afterPoint = 4;
@@ -44,7 +44,7 @@ message StoryEventProduceResult {
     repeated .client.common.StoryEventPointReward provideRewards = 6;
   }
   message CoinResult {
-    string storyEventId = 1;
+    string storyEventId = 1 [(client.master.common.fk) = "StoryEvent:id"];
     .client.enums.ResourceType resourceType = 2;
     string resourceId = 3;
     int32 baseCoinQuantity = 4;
@@ -58,7 +58,7 @@ message StoryEventBonus {
   repeated .client.common.StoryEventBonus.IdolCardBonus idolCardBonuses = 2;
   repeated .client.common.StoryEventBonus.SupportCardBonus supportCardBonuses = 3;
   message CharacterBonus {
-    repeated string characterIds = 1;
+    repeated string characterIds = 1 [(client.master.common.fk) = "Character:id"];
     int32 permil = 2;
     repeated .client.enums.IdolCardRarity idolCardRarities = 3;
     repeated .client.common.StoryEventBonus.CharacterBonus.PotentialRankBonusPermil potentialRankBonusPermils = 4;
@@ -68,7 +68,7 @@ message StoryEventBonus {
     }
   }
   message IdolCardBonus {
-    repeated string idolCardIds = 1;
+    repeated string idolCardIds = 1 [(client.master.common.fk) = "IdolCard:id"];
     repeated .client.common.StoryEventBonus.IdolCardBonus.PotentialRankBonusPermil potentialRankBonusPermils = 2;
     message PotentialRankBonusPermil {
       .client.enums.IdolCardPotentialRank potentialRank = 1;
@@ -76,7 +76,7 @@ message StoryEventBonus {
     }
   }
   message SupportCardBonus {
-    repeated string supportCardIds = 1;
+    repeated string supportCardIds = 1 [(client.master.common.fk) = "SupportCard:id"];
     repeated .client.common.StoryEventBonus.SupportCardBonus.LevelLimitRankBonusPermil levelLimitRankBonusPermils = 2;
     message LevelLimitRankBonusPermil {
       .client.enums.SupportCardLevelLimitRank levelLimitRank = 1;

@@ -15,11 +15,11 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Common";
 
 message ProduceCard {
-  string id = 1;
-  int32 upgradeCount = 2;
+  string id = 1 [(client.master.common.fk) = "ProduceCard:id"];
+  int32 upgradeCount = 2 [(client.master.common.fk) = "ProduceCard:upgradeCount:produceCardId"];
   repeated .client.common.ProduceCardCustomize customizes = 3;
   repeated .client.common.ProduceCardCustomize freeCustomizes = 4;
-  string produceCardSkinId = 100;
+  string produceCardSkinId = 100 [(client.master.common.fk) = "ProduceCardSkin:id"];
 }
 
 message ProduceCards {
@@ -27,22 +27,22 @@ message ProduceCards {
 }
 
 message ProduceCardConversion {
-  string beforeProduceCardId = 1;
-  string afterProduceCardId = 2;
+  string beforeProduceCardId = 1 [(client.master.common.fk) = "ProduceCard:id"];
+  string afterProduceCardId = 2 [(client.master.common.fk) = "ProduceCard:id"];
 }
 
 message ProduceCardCustomize {
-  string id = 1;
-  int32 customizeCount = 2;
+  string id = 1 [(client.master.common.fk) = "ProduceCardCustomize:id"];
+  int32 customizeCount = 2 [(client.master.common.fk) = "ProduceCardCustomize:customizeCount:id"];
 }
 
 message ProduceItem {
-  string produceItemId = 1;
+  string produceItemId = 1 [(client.master.common.fk) = "ProduceItem:id"];
   int32 fireCount = 2;
 }
 
 message ExamTriggerCount {
-  string produceExamTriggerId = 1;
+  string produceExamTriggerId = 1 [(client.master.common.fk) = "ProduceExamTrigger:id"];
   int32 count = 2;
 }
 
@@ -73,7 +73,7 @@ message ExamCommandLog {
   repeated int32 selectIndexes = 3;
   int32 useIndex = 4;
   .client.common.ProduceCard useProduceCard = 5;
-  string useProduceDrinkId = 6;
+  string useProduceDrinkId = 6 [(client.master.common.fk) = "ProduceDrink:id"];
 }
 
 message ExamStatusEffect {
@@ -88,16 +88,16 @@ message ExamStatusEnchant {
   string originOwnerId = 2;
   string originId = 3;
   int32 originLevel = 4;
-  string id = 5;
+  string id = 5 [(client.master.common.fk) = "ProduceExamStatusEnchant:id"];
 }
 
 message ExamSupportCard {
-  string supportCardId = 1;
+  string supportCardId = 1 [(client.master.common.fk) = "SupportCard:id"];
   int32 produceCardUpgradePermil = 2;
 }
 
 message ExamMission {
-  string produceExamTriggerId = 1;
+  string produceExamTriggerId = 1 [(client.master.common.fk) = "ProduceExamTrigger:id"];
   int32 thresholdTriggerCount = 2;
   string iconAssetId = 10;
   string backgroundColor = 11;

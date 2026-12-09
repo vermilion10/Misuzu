@@ -8,13 +8,13 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserPhoto {
-  string userPhotoId = 2;
+  string userPhotoId = 2 [(client.transaction.common.pk) = true];
   string imagePath = 3;
-  string idolCardId = 4;
+  string idolCardId = 4 [(client.master.common.fk) = "IdolCard:id"];
   string name = 5;
   int64 shotTime = 6;
   bool isProtected = 7;
-  repeated string characterIds = 8;
-  string photoBackgroundId = 9;
+  repeated string characterIds = 8 [(client.master.common.fk) = "Character:id"];
+  string photoBackgroundId = 9 [(client.master.common.fk) = "PhotoBackground:id"];
   int64 reshootingCount = 10;
 }

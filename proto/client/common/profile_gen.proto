@@ -17,13 +17,13 @@ message SimpleProfile {
   int64 lastLoginTime = 4;
   string comment = 6;
   .client.common.Meishi meishi = 7;
-  string badgeId = 8;
+  string badgeId = 8 [(client.master.common.fk) = "Badge:id"];
   bool isBlocked = 9;
 }
 
 message Achievement {
-  string achievementId = 1;
-  int32 threshold = 2;
+  string achievementId = 1 [(client.master.common.fk) = "AchievementProgress:achievementId"];
+  int32 threshold = 2 [(client.master.common.fk) = "AchievementProgress:threshold:achievementId"];
 }
 
 message Meishi {
@@ -37,19 +37,19 @@ message Meishi {
 message MeishiBase {
   int32 layoutNumber = 1;
   bool vertical = 2;
-  string beforeIdolCardId = 10;
-  string afterIdolCardId = 11;
-  string supportCardId = 12;
-  string meishiBaseAssetId = 13;
+  string beforeIdolCardId = 10 [(client.master.common.fk) = "IdolCard:id"];
+  string afterIdolCardId = 11 [(client.master.common.fk) = "IdolCard:id"];
+  string supportCardId = 12 [(client.master.common.fk) = "SupportCard:id"];
+  string meishiBaseAssetId = 13 [(client.master.common.fk) = "MeishiBaseAsset:id"];
   string memoryAssetId = 14;
   string imagePath = 15;
   string moviePath = 16;
   string userMemoryId = 17;
   string userPhotoId = 18;
   string userMovieId = 19;
-  string meishiBaseColorId = 20;
-  string beforeIdolCardSkinId = 21;
-  string afterIdolCardSkinId = 22;
+  string meishiBaseColorId = 20 [(client.master.common.fk) = "MeishiBaseColor:id"];
+  string beforeIdolCardSkinId = 21 [(client.master.common.fk) = "IdolCardSkin:id"];
+  string afterIdolCardSkinId = 22 [(client.master.common.fk) = "IdolCardSkin:id"];
 }
 
 message MeishiObject {
@@ -66,9 +66,9 @@ message MeishiObject {
   int64 fanCount = 27;
   bool displayComment = 28;
   string comment = 29;
-  string achievementId = 40;
+  string achievementId = 40 [(client.master.common.fk) = "Achievement:id"];
   .client.common.Achievement achievement = 41;
-  string meishiIllustrationAssetId = 50;
+  string meishiIllustrationAssetId = 50 [(client.master.common.fk) = "MeishiIllustrationAsset:id"];
   string idolCardSkinId = 60;
   string supportCardId = 61;
   string produceCardId = 62;
@@ -81,7 +81,7 @@ message MeishiObject {
   string userMovieId = 69;
   string meishiBaseAssetId = 70;
   string memoryAssetId = 71;
-  string meishiTextColorId = 100;
+  string meishiTextColorId = 100 [(client.master.common.fk) = "MeishiTextColor:id"];
   int32 positionX = 101;
   int32 positionY = 102;
   int32 size = 103;

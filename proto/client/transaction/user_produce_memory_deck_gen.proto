@@ -8,8 +8,8 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserProduceMemoryDeck {
-  .client.enums.ProduceType produceType = 2;
-  int32 number = 3;
+  .client.enums.ProduceType produceType = 2 [(client.transaction.common.pk) = true];
+  int32 number = 3 [(client.transaction.common.pk) = true];
   repeated string userMemoryIds = 4;
   string name = 5;
 }

@@ -14,7 +14,7 @@ Server-side tooling for a certain anime game's PC client: protocol definitions, 
 | `Misuzu.Protocol` | C# message types generated from `proto/` (744 files, 412 RPCs), the payload codec (AES-128-CBC, optional GZip, per-message header), gRPC framing helpers, and a lookup from RPC path to message types |
 | `Misuzu.MetadataPatcher` | Points the client at another API host by rewriting the host string in `global-metadata.dat` |
 | `Misuzu.CaptureProxy` | Accepts the client's HTTP/2 cleartext connection, forwards each call to the official API over TLS, and writes every call as decoded JSON |
-| `Misuzu.Server` | Local server: answers the client's gRPC calls and the Firebase token exchange, replaying recorded responses for calls it does not implement yet |
+| `Misuzu.Server` | Local server: answers the client's gRPC calls and the Firebase token exchange, keeps account state in SQLite, and replays recorded responses for calls it does not implement yet |
 
 ## Build
 
@@ -78,9 +78,34 @@ The server listens on two ports: gRPC over HTTP/2 cleartext on `50051`, and the 
 | `GrpcPort` | `50051` |
 | `AuthPort` | `50052` |
 | `ReplayDirectory` | `../Misuzu.CaptureProxy/captures`, relative to the project folder |
-| `CompressResponses` | `false` (the official server never compresses) |
+| `DatabasePath` | `data/misuzu.db`, relative to the project folder |
+| `LocalUserId` | `misuzu-local-user` |
+| `CompressResponses` | `false` (the official server compresses only very large responses) |
 
 The capture proxy and the server both use port `50051`, so run one at a time, and switch the client's mode to match.
+
+### Account state
+
+The server keeps one local account in a SQLite database at `DatabasePath`. On first start it creates the account from the most recent recorded `User.Get` response, so the client sees the same account that was captured. `User.Get` is then answered from the database.
+
+Each user table is stored row by row, keyed by the primary-key fields the game's own schema declares. Calls the server implements change rows inside one transaction and return the changed rows in `commonResponse`, as the official server does: full rows under `updatedData`, key fields only under `deletedData`. A rejected call changes nothing and answers with the game's error headers (`x-error-code`, `x-error-action`, `x-error-message-bin`).
+
+Calls that change the account:
+
+| Service | Calls |
+|---|---|
+| `Profile` | `UpdateName`, `UpdateComment`, `UpdateBirthday`, `UpdateSupportCard`, `UpdateMemory`, `UpdateBadge` |
+| `Meishi` | `Set`, `Delete` |
+| `Home` | `SetCharacters` |
+| `Costume` | `Set` |
+| `Memory` | `UpdateProtection`, `UpdateTagSetting` |
+| `Tutorial` | `Progress` |
+| `Story` | `Read`, `ReadProduceStory` |
+| `Produce` | `UpdateMemoryDeck`, `UpdateSupportCardDeck` |
+
+Replayed responses still carry the `commonResponse` recorded from the official server. The client applies those rows for the session, but they are not saved to the database.
+
+To start over from the recorded account, stop the server and delete the database file.
 
 ## Patcher commands
 

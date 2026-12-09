@@ -11,25 +11,26 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message ProduceItem {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   string assetId = 2;
   .client.enums.ProduceItemRarity rarity = 3;
   string name = 4;
   .client.enums.ProducePlanType planType = 6;
   int32 fireLimit = 7;
   int32 fireInterval = 24;
-  string produceTriggerId = 8;
-  repeated string produceTriggerIds = 9;
-  repeated string produceItemEffectIds = 10;
+  string produceTriggerId = 8 [(client.master.common.fk) = "ProduceTrigger:id"];
+  repeated string produceTriggerIds = 9 [(client.master.common.fk) = "ProduceTrigger:id"];
+  repeated string produceItemEffectIds = 10 [(client.master.common.fk) = "ProduceItemEffect:id"];
   repeated .client.master.ProduceItem.Skill skills = 11;
   bool libraryHidden = 12;
   repeated .client.common.ProduceDescriptionSegment produceDescriptions = 14;
   int32 evaluation = 16;
   bool isExamEffect = 17;
-  string originIdolCardId = 18;
-  string originSupportCardId = 19;
+  string originIdolCardId = 18 [(client.master.common.fk) = "IdolCard:id"];
+  string originSupportCardId = 19 [(client.master.common.fk) = "SupportCard:id"];
   bool isUpgraded = 20;
-  repeated string effectGroupIds = 21;
+  repeated string effectGroupIds = 21 [(client.master.common.fk) = "EffectGroup:id"];
   bool isChallenge = 22;
   bool isHighScoreRush = 23;
   bool isResearch = 25;
@@ -40,8 +41,8 @@ message ProduceItem {
   bool isLimited = 99;
   int64 order = 100;
   message Skill {
-    string produceTriggerId = 1;
-    string produceItemEffectId = 2;
+    string produceTriggerId = 1 [(client.master.common.fk) = "ProduceTrigger:id"];
+    string produceItemEffectId = 2 [(client.master.common.fk) = "ProduceItemEffect:id"];
   }
   message SkillList {
     repeated .client.master.ProduceItem.Skill list = 1;

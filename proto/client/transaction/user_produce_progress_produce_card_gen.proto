@@ -10,12 +10,12 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserProduceProgressProduceCard {
-  int32 number = 2;
-  string produceCardId = 3;
-  int32 upgradeCount = 4;
+  int32 number = 2 [(client.transaction.common.pk) = true];
+  string produceCardId = 3 [(client.master.common.fk) = "ProduceCard:id"];
+  int32 upgradeCount = 4 [(client.master.common.fk) = "ProduceCard:upgradeCount:produceCardId"];
   bool deleted = 6;
   .client.enums.ProduceResourceOriginType originType = 7;
   repeated .client.common.ProduceCardCustomize customizes = 10;
   bool customizing = 11;
-  string produceCardSkinId = 20;
+  string produceCardSkinId = 20 [(client.master.common.fk) = "ProduceCardSkin:id"];
 }

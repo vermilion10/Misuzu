@@ -9,14 +9,15 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message Tips {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   .client.enums.TipsType type = 2;
   string title = 3;
   string description = 4;
-  string characterId = 5;
-  string mediaId = 6;
+  string characterId = 5 [(client.master.common.fk) = "Character:id"];
+  string mediaId = 6 [(client.master.common.fk) = "Media:id"];
   .client.enums.ViewAreaType viewAreaType = 7;
-  string viewConditionSetId = 8;
+  string viewConditionSetId = 8 [(client.master.common.fk) = "ConditionSet:id"];
   int64 startTime = 9;
   int64 endTime = 10;
 }

@@ -7,7 +7,8 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message ProducerRankingCharacter {
-  string characterId = 1;
+  option (client.master.common.table) = true;
+  string characterId = 1 [(client.master.common.pk) = true, (client.master.common.fk) = "Character:id"];
   float characterTopPositionX = 2;
   float characterTopPositionY = 3;
 }

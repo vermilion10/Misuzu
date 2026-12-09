@@ -11,7 +11,7 @@ message ExamBattleResult {
   int32 rank = 1;
   int32 score = 2;
   int32 stamina = 3;
-  repeated string produceDrinkIds = 5;
+  repeated string produceDrinkIds = 5 [(client.master.common.fk) = "ProduceDrink:id"];
   repeated .client.common.ProduceItem produceItems = 6;
   repeated .client.common.ExamTriggerCount examTriggerCounts = 7;
   int32 vocalScore = 8;

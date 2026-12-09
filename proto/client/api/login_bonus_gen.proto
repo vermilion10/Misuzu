@@ -13,12 +13,12 @@ import "google/protobuf/empty.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Api";
 
 message LoginBonusReceiveSelectRequest {
-  string loginBonusSelectId = 1;
+  string loginBonusSelectId = 1 [(client.master.common.fk) = "LoginBonusSelect:id"];
   int32 number = 2;
 }
 
 message LoginBonusSelect {
-  string loginBonusSelectId = 1;
+  string loginBonusSelectId = 1 [(client.master.common.fk) = "LoginBonusSelect:id"];
   string name = 2;
   string titleAssetId = 3;
   string backgroundAssetId = 4;
@@ -43,8 +43,8 @@ message LoginBonusCheckResponse {
     string description = 3;
     string titleAssetId = 4;
     string backgroundAssetId = 5;
-    string startLoginBonusMotionId = 6;
-    string endLoginBonusMotionId = 7;
+    string startLoginBonusMotionId = 6 [(client.master.common.fk) = "LoginBonusMotion:id"];
+    string endLoginBonusMotionId = 7 [(client.master.common.fk) = "LoginBonusMotion:id"];
     string openConditionSetId = 8;
     repeated .client.common.Reward rewards = 9;
     int32 days = 10;
@@ -52,8 +52,8 @@ message LoginBonusCheckResponse {
   message TotalInfo {
     int32 days = 1;
     int32 nextDays = 2;
-    string startLoginBonusMotionId = 3;
-    string endLoginBonusMotionId = 4;
+    string startLoginBonusMotionId = 3 [(client.master.common.fk) = "LoginBonusMotion:id"];
+    string endLoginBonusMotionId = 4 [(client.master.common.fk) = "LoginBonusMotion:id"];
     .client.common.Reward reward = 5;
     .client.common.Reward nextReward = 6;
   }

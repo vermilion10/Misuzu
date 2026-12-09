@@ -17,15 +17,15 @@ message Event {
   string homeIconAssetId = 3;
   string bannerAssetId = 4;
   bool noti = 5;
-  string dailyMissionGroupId = 6;
-  string missionGroupId = 7;
-  string missionDailyReleaseGroupId = 8;
-  string missionPanelSheetGroupId = 9;
-  string storyGroupId = 10;
-  string itemId = 11;
-  string playItemId = 15;
-  repeated string characterIds = 12;
-  repeated string dearnessMissionPanelSheetGroupIds = 13;
+  string dailyMissionGroupId = 6 [(client.master.common.fk) = "MissionGroup:id"];
+  string missionGroupId = 7 [(client.master.common.fk) = "MissionGroup:id"];
+  string missionDailyReleaseGroupId = 8 [(client.master.common.fk) = "MissionDailyReleaseGroup:id"];
+  string missionPanelSheetGroupId = 9 [(client.master.common.fk) = "MissionPanelSheetGroup:id"];
+  string storyGroupId = 10 [(client.master.common.fk) = "StoryGroup:id"];
+  string itemId = 11 [(client.master.common.fk) = "Item:id"];
+  string playItemId = 15 [(client.master.common.fk) = "Item:id"];
+  repeated string characterIds = 12 [(client.master.common.fk) = "Character:id"];
+  repeated string dearnessMissionPanelSheetGroupIds = 13 [(client.master.common.fk) = "MissionPanelSheetGroup:id"];
   int64 startTime = 100;
   int64 endTime = 101;
   int64 fixRankTime = 99;
@@ -42,13 +42,13 @@ message EventBonus {
     int32 permil = 2;
   }
   message EventCharacterBonus {
-    repeated string characterIds = 1;
+    repeated string characterIds = 1 [(client.master.common.fk) = "Character:id"];
     int32 permil = 2;
     repeated .client.enums.IdolCardRarity idolCardRarities = 3;
     repeated .client.common.EventBonus.EventPotentialRankBonusPermil potentialRankBonusPermils = 4;
   }
   message EventIdolCardBonus {
-    repeated string idolCardIds = 1;
+    repeated string idolCardIds = 1 [(client.master.common.fk) = "IdolCard:id"];
     repeated .client.common.EventBonus.EventPotentialRankBonusPermil potentialRankBonusPermils = 2;
   }
   message EventLevelLimitRankBonusPermil {
@@ -56,7 +56,7 @@ message EventBonus {
     int32 permil = 2;
   }
   message EventSupportCardBonus {
-    repeated string supportCardIds = 1;
+    repeated string supportCardIds = 1 [(client.master.common.fk) = "SupportCard:id"];
     repeated .client.common.EventBonus.EventLevelLimitRankBonusPermil levelLimitRankBonusPermils = 2;
   }
 }

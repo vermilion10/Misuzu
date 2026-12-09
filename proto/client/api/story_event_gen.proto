@@ -17,7 +17,7 @@ import "client/options/check_option.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Api";
 
 message StoryEventTopRequest {
-  string storyEventId = 1;
+  string storyEventId = 1 [(client.master.common.fk) = "StoryEvent:id"];
 }
 
 message StoryEventTopResponse {
@@ -33,18 +33,18 @@ message StoryEventTopResponse {
   repeated .client.api.StoryEventTopResponse.Motion motions = 9;
   .client.enums.StoryEventType storyEventType = 10;
   .client.common.StoryEventBonus storyEventBonus = 11;
-  string storyGroupId = 12;
-  string missionGroupId = 13;
-  string dailyMissionGroupId = 14;
-  string missionDailyReleaseGroupId = 15;
+  string storyGroupId = 12 [(client.master.common.fk) = "StoryGroup:id"];
+  string missionGroupId = 13 [(client.master.common.fk) = "MissionGroup:id"];
+  string dailyMissionGroupId = 14 [(client.master.common.fk) = "MissionGroup:id"];
+  string missionDailyReleaseGroupId = 15 [(client.master.common.fk) = "MissionDailyReleaseGroup:id"];
   string storySynopsis = 24;
-  string exchangeId = 16;
+  string exchangeId = 16 [(client.master.common.fk) = "Exchange:id"];
   .client.common.CoinGasha boxGasha = 17;
   string idolCardSkinBeforeAssetId = 18;
   string idolCardSkinAfterAssetId = 19;
   .client.enums.IdolCardPotentialRank maxIdolCardPotentialRank = 25;
   string appealImageAssetId = 26;
-  string consumptionItemId = 20;
+  string consumptionItemId = 20 [(client.master.common.fk) = "Item:id"];
   repeated .client.common.StoryEventPointReward storyEventPointRewards = 21;
   int64 currentPoint = 22;
   repeated .client.common.StartupNotification startupNotifications = 50;
@@ -55,11 +55,11 @@ message StoryEventTopResponse {
   int64 closeTime = 103;
   .client.api.common.Response commonResponse = 9999;
   message Motion {
-    string characterId = 1;
-    string conditionSetId = 2;
+    string characterId = 1 [(client.master.common.fk) = "Character:id"];
+    string conditionSetId = 2 [(client.master.common.fk) = "ConditionSet:id"];
     .client.enums.StoryEventMotionType motionType = 3;
-    string costumeId = 4;
-    string costumeHeadId = 5;
+    string costumeId = 4 [(client.master.common.fk) = "Costume:id"];
+    string costumeHeadId = 5 [(client.master.common.fk) = "CostumeHead:id"];
     string facialAssetId = 6;
     string bodyAssetId = 7;
     string voiceAssetId = 8;
@@ -69,7 +69,7 @@ message StoryEventTopResponse {
 }
 
 message StoryEventListGuildMissionRequest {
-  string storyEventId = 1;
+  string storyEventId = 1 [(client.master.common.fk) = "StoryEvent:id"];
 }
 
 message StoryEventListGuildMissionResponse {
@@ -80,8 +80,8 @@ message StoryEventListGuildMissionResponse {
 }
 
 message StoryEventReceiveGuildMissionRequest {
-  string storyEventId = 1;
-  repeated string storyEventGuildMissionIds = 2;
+  string storyEventId = 1 [(client.master.common.fk) = "StoryEvent:id"];
+  repeated string storyEventGuildMissionIds = 2 [(client.master.common.fk) = "StoryEventGuildMission:id"];
 }
 
 message StoryEventReceiveGuildMissionResponse {
@@ -94,7 +94,7 @@ message StoryEventReceiveGuildMissionResponse {
 }
 
 message StoryEventUnlockUnitStoryRequest {
-  string storyId = 1;
+  string storyId = 1 [(client.master.common.fk) = "Story:id"];
 }
 
 message StoryEventUnlockUnitStoryResponse {

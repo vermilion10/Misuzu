@@ -10,8 +10,9 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message MainTask {
-  string mainTaskGroupId = 1;
-  int32 number = 2;
+  option (client.master.common.table) = true;
+  string mainTaskGroupId = 1 [(client.master.common.pk) = true, (client.master.common.fk) = "MainTaskGroup:id"];
+  int32 number = 2 [(client.master.common.pk) = true];
   string title = 4;
   string description = 5;
   string homeDescription = 6;
@@ -20,10 +21,10 @@ message MainTask {
   repeated string targetIds2 = 10;
   repeated string targetIds3 = 11;
   int32 targetValue = 12;
-  string missionId = 13;
+  string missionId = 13 [(client.master.common.fk) = "Mission:id"];
   int32 threshold = 14;
-  string viewConditionSetId = 15;
-  string unlockConditionSetId = 16;
+  string viewConditionSetId = 15 [(client.master.common.fk) = "ConditionSet:id"];
+  string unlockConditionSetId = 16 [(client.master.common.fk) = "ConditionSet:id"];
   repeated .client.common.Reward rewards = 20;
   repeated .client.common.Reward additionalRewards = 24;
   .client.enums.TutorialType unlockFeatureTutorialType = 25;

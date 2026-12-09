@@ -8,6 +8,6 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserTime {
-  .client.enums.TimeType timeType = 2;
+  .client.enums.TimeType timeType = 2 [(client.transaction.common.pk) = true];
   int64 dataOfTime = 3;
 }

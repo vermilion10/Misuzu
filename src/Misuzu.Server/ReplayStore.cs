@@ -25,7 +25,8 @@ public sealed class ReplayStore
                 var path = root?["path"]?.GetValue<string>();
                 var method = path is null ? null : catalog.FindMethod(path);
                 var status = root?["response"]?["trailers"]?["grpc-status"]?.GetValue<string>();
-                var body = root?["response"]?["messages"]?[0]?["body"];
+                var messages = root?["response"]?["messages"] as JsonArray;
+                var body = messages is { Count: > 0 } ? messages[0]?["body"] : null;
                 if (method is null || status != "0" || body is null)
                 {
                     continue;

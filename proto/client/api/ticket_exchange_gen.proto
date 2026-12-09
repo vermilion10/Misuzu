@@ -14,12 +14,12 @@ message TicketExchangeItem {
   repeated .client.common.Reward rewards = 2;
   int32 exchangedCount = 3;
   bool unlocked = 4;
-  string unlockConditionSetId = 5;
+  string unlockConditionSetId = 5 [(client.master.common.fk) = "ConditionSet:id"];
   int32 order = 99;
 }
 
 message TicketExchangeListItemsRequest {
-  string ticketItemId = 1;
+  string ticketItemId = 1 [(client.master.common.fk) = "Item:id"];
 }
 
 message TicketExchangeListItemsResponse {
@@ -28,7 +28,7 @@ message TicketExchangeListItemsResponse {
 }
 
 message TicketExchangeExecuteRequest {
-  string ticketExchangeItemId = 1;
+  string ticketExchangeItemId = 1 [(client.master.common.fk) = "TicketExchangeItem:id"];
 }
 
 message TicketExchangeExecuteResponse {

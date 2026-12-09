@@ -26,18 +26,18 @@ message TourTopRequest {
 }
 
 message TourTopResponse {
-  string tourId = 1;
+  string tourId = 1 [(client.master.common.fk) = "Tour:id"];
   string name = 2;
   string titleAssetId = 3;
   string rewardAssetId = 4;
   string colorCode = 5;
   string bgmAssetId = 6;
   string backgroundAssetId = 7;
-  string storyGroupId = 8;
-  string missionGroupId = 9;
-  string exchangeId = 10;
-  string exchangeConsumptionItemId = 11;
-  string playItemId = 12;
+  string storyGroupId = 8 [(client.master.common.fk) = "StoryGroup:id"];
+  string missionGroupId = 9 [(client.master.common.fk) = "MissionGroup:id"];
+  string exchangeId = 10 [(client.master.common.fk) = "Exchange:id"];
+  string exchangeConsumptionItemId = 11 [(client.master.common.fk) = "Item:id"];
+  string playItemId = 12 [(client.master.common.fk) = "Item:id"];
   repeated .client.api.TourTotalPointReward totalPointRewards = 13;
   int32 currentTotalPoint = 14;
   repeated .client.api.TourTopResponse.Stage stages = 15;
@@ -46,7 +46,7 @@ message TourTopResponse {
   int32 minStageScoreThreshold = 18;
   int32 maxStageScoreThreshold = 19;
   .client.enums.IdolCardPotentialRank maxIdolCardPotentialRank = 20;
-  string idolCardPieceItemId = 21;
+  string idolCardPieceItemId = 21 [(client.master.common.fk) = "Item:id"];
   int32 maxContinueCount = 22;
   string gradationColor1 = 23;
   string gradationColor2 = 24;
@@ -55,7 +55,7 @@ message TourTopResponse {
   int32 dailyPlayItemCount = 27;
   .client.common.EventBonus eventBonus = 28;
   string appealRewardAssetId = 29;
-  string aprilFoolOverrideCharacterId = 50;
+  string aprilFoolOverrideCharacterId = 50 [(client.master.common.fk) = "Character:id"];
   repeated string aprilFoolAssetIds = 51;
   int64 startTime = 100;
   int64 endTime = 101;
@@ -69,10 +69,10 @@ message TourTopResponse {
     int32 dance = 5;
     int32 visual = 6;
     .client.enums.ProducePlanType planType = 7;
-    repeated string characterIds = 8;
-    string produceExamBattleScoreConfigId = 9;
-    repeated string produceItemIds = 10;
-    string produceExamGimmickEffectGroupId = 11;
+    repeated string characterIds = 8 [(client.master.common.fk) = "Character:id"];
+    string produceExamBattleScoreConfigId = 9 [(client.master.common.fk) = "ProduceExamBattleScoreConfig:id"];
+    repeated string produceItemIds = 10 [(client.master.common.fk) = "ProduceItem:id"];
+    string produceExamGimmickEffectGroupId = 11 [(client.master.common.fk) = "ProduceExamGimmickEffectGroup:id"];
     int32 maxSubMemoryCount = 12;
     .client.api.TourSetUpDeck deck = 13;
     int32 currentTotalScore = 14;

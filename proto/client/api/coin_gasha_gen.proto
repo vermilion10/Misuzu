@@ -12,7 +12,7 @@ import "google/protobuf/empty.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Api";
 
 message CoinGashaGetRequest {
-  string coinGashaId = 1;
+  string coinGashaId = 1 [(client.master.common.fk) = "CoinGasha:id"];
 }
 
 message CoinGashaGetResponse {
@@ -26,7 +26,7 @@ message CoinGashaListResponse {
 }
 
 message CoinGashaDrawRequest {
-  string coinGashaId = 1;
+  string coinGashaId = 1 [(client.master.common.fk) = "CoinGasha:id"];
   int32 drawCount = 2;
 }
 
@@ -46,7 +46,7 @@ message CoinGashaDrawResponse {
 }
 
 message CoinGashaResetBoxRequest {
-  string coinGashaId = 1;
+  string coinGashaId = 1 [(client.master.common.fk) = "CoinGasha:id"];
 }
 
 message CoinGashaResetBoxResponse {

@@ -9,7 +9,8 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message ProducerLevel {
-  int32 level = 1;
+  option (client.master.common.table) = true;
+  int32 level = 1 [(client.master.common.pk) = true];
   int32 totalExp = 2;
   repeated .client.master.ProducerLevel.UnlockTarget unlockTargets = 9;
   .client.common.Reward reward = 13;

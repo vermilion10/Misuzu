@@ -9,11 +9,12 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message PhotoPose {
-  string id = 1;
-  string photoBackgroundId = 2;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
+  string photoBackgroundId = 2 [(client.master.common.fk) = "PhotoBackground:id"];
   repeated int32 cameraNumbers = 3;
   repeated int32 positionNumbers = 4;
-  string characterId = 5;
+  string characterId = 5 [(client.master.common.fk) = "Character:id"];
   .client.enums.PhotoPoseMotionType motionType = 6;
   string name = 7;
   .client.enums.PhotoLookTargetType lookTargetType = 8;
@@ -21,11 +22,11 @@ message PhotoPose {
   repeated string motionAssetIds = 9;
   repeated string facialAssetIds = 10;
   repeated string propAssetIds = 11;
-  string photoReactionVoiceGroupId = 12;
-  string photoWaitVoiceGroupId = 13;
-  string photoFacialMotionGroupId = 17;
-  string viewConditionSetId = 14;
-  string unlockConditionSetId = 15;
+  string photoReactionVoiceGroupId = 12 [(client.master.common.fk) = "PhotoReactionVoiceGroup:id"];
+  string photoWaitVoiceGroupId = 13 [(client.master.common.fk) = "PhotoWaitVoiceGroup:id"];
+  string photoFacialMotionGroupId = 17 [(client.master.common.fk) = "PhotoFacialMotionGroup:id"];
+  string viewConditionSetId = 14 [(client.master.common.fk) = "ConditionSet:id"];
+  string unlockConditionSetId = 15 [(client.master.common.fk) = "ConditionSet:id"];
   int32 order = 99;
 }
 

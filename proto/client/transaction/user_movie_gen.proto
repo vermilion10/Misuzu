@@ -7,7 +7,7 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserMovie {
-  string userMovieId = 2;
+  string userMovieId = 2 [(client.transaction.common.pk) = true];
   string moviePath = 3;
   int32 retakeCount = 4;
   int32 meishiNumber = 5;

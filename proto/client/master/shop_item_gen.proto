@@ -12,17 +12,18 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message ShopItem {
-  string id = 1;
-  string shopId = 2;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
+  string shopId = 2 [(client.master.common.fk) = "Shop:id"];
   string name = 3;
   repeated .client.enums.ShopItemLabelType labelTypes = 4;
   string assetId = 7;
-  string shopProductId = 8;
+  string shopProductId = 8 [(client.master.common.fk) = "ShopProduct:id"];
   int32 totalJewelQuantity = 10;
   int32 paidOnlyJewelQuantity = 11;
   repeated .client.common.Reward rewards = 15;
-  string viewConditionSetId = 16;
-  string unlockConditionSetId = 17;
+  string viewConditionSetId = 16 [(client.master.common.fk) = "ConditionSet:id"];
+  string unlockConditionSetId = 17 [(client.master.common.fk) = "ConditionSet:id"];
   .client.enums.ResetTimingType resetTimingType = 18;
   int32 resetHour = 19;
   int32 resetMinute = 20;
@@ -33,8 +34,8 @@ message ShopItem {
   .client.enums.ResourceType consumptionResourceType = 30;
   string consumptionResourceId = 31;
   int32 consumptionResourceQuantity = 32;
-  string costumeHeadId = 33;
-  string costumeId = 34;
+  string costumeHeadId = 33 [(client.master.common.fk) = "CostumeHead:id"];
+  string costumeId = 34 [(client.master.common.fk) = "Costume:id"];
   int64 startTime = 97;
   int64 endTime = 98;
   int32 order = 99;

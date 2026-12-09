@@ -7,7 +7,8 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message TitleVoice {
-  string voiceAssetId = 1;
+  option (client.master.common.table) = true;
+  string voiceAssetId = 1 [(client.master.common.pk) = true];
   int64 startTime = 2;
   int64 endTime = 3;
 }

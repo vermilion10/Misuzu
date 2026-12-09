@@ -14,8 +14,8 @@ import "google/protobuf/empty.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Api";
 
 message ShopItem {
-  string shopId = 1;
-  string id = 2;
+  string shopId = 1 [(client.master.common.fk) = "Shop:id"];
+  string id = 2 [(client.master.common.fk) = "ShopItem:id"];
   int32 purchasedCount = 3;
   bool unlocked = 4;
   bool noti = 5;
@@ -35,7 +35,7 @@ message ShopTopResponse {
   repeated .client.common.StartupNotification startupNotifications = 6;
   .client.api.common.Response commonResponse = 9999;
   message Shop {
-    string id = 1;
+    string id = 1 [(client.master.common.fk) = "Shop:id"];
     int64 endTime = 2;
     int64 nextResetTime = 3;
     repeated .client.api.ShopItem shopItems = 4;
@@ -43,7 +43,7 @@ message ShopTopResponse {
 }
 
 message ShopListItemsRequest {
-  string shopId = 1;
+  string shopId = 1 [(client.master.common.fk) = "Shop:id"];
 }
 
 message ShopListItemsResponse {
@@ -52,7 +52,7 @@ message ShopListItemsResponse {
 }
 
 message ShopPurchaseRequest {
-  string shopItemId = 1;
+  string shopItemId = 1 [(client.master.common.fk) = "ShopItem:id"];
   int32 freeBalance = 50;
   int32 paidBalance = 51;
 }
@@ -63,7 +63,7 @@ message ShopPurchaseResponse {
 }
 
 message ShopCheckPurchaseJewelRequest {
-  string shopItemId = 1;
+  string shopItemId = 1 [(client.master.common.fk) = "ShopItem:id"];
 }
 
 message ShopCheckPurchaseJewelResponse {
@@ -101,7 +101,7 @@ message ShopCancelPurchaseTransactionRequest {
 }
 
 message ShopPurchaseJewelRequest {
-  string productId = 1;
+  string productId = 1 [(client.master.common.fk) = "ShopProduct:id"];
   string transactionId = 2;
   string receipt = 3;
   string signature = 4;
@@ -118,7 +118,7 @@ message ShopPurchaseJewelResponse {
 }
 
 message ShopRecoverPurchaseJewelRequest {
-  string productId = 1;
+  string productId = 1 [(client.master.common.fk) = "ShopProduct:id"];
   string receipt = 2;
   string signature = 3;
   string currencyCode = 4;

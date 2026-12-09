@@ -7,16 +7,16 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Common";
 
 message ProducerRankingResult {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
   repeated .client.common.ProducerRankingResult.ProduceResult produceResults = 2;
   repeated .client.common.ProducerRankingResult.TowerResult towerResults = 3;
   message ProduceResult {
-    string produceGroupId = 1;
+    string produceGroupId = 1 [(client.master.common.fk) = "ProduceGroup:id"];
     int64 point = 2;
     int64 diff = 3;
   }
   message TowerResult {
-    string towerId = 1;
+    string towerId = 1 [(client.master.common.fk) = "Tower:id"];
     int64 layerNumber = 2;
     int64 point = 3;
     int64 diff = 4;

@@ -16,15 +16,15 @@ option csharp_namespace = "Campus.Common.Proto.Client.Common";
 
 message SelectionMemory {
   string userSelectionMemoryId = 1;
-  string memoryTagId = 2;
+  string memoryTagId = 2 [(client.master.common.fk) = "MemoryTag:id"];
   bool isProtected = 3;
   .client.enums.ResultGrade grade = 4;
   string assetId = 5;
   string imagePath = 6;
-  string produceId = 7;
-  string characterId = 8;
-  string idolCardId = 9;
-  string idolCardSkinId = 10;
+  string produceId = 7 [(client.master.common.fk) = "Produce:id"];
+  string characterId = 8 [(client.master.common.fk) = "Characeter:id"];
+  string idolCardId = 9 [(client.master.common.fk) = "IdolCard:id"];
+  string idolCardSkinId = 10 [(client.master.common.fk) = "IdolCardSkin:id"];
   .client.enums.ProducePlanType planType = 11;
   .client.enums.IdolCardLevelLimitRank idolCardLevelLimitRank = 12;
   .client.enums.IdolCardPotentialRank idolCardPotentialRank = 13;
@@ -88,26 +88,26 @@ message SelectionProduceCard {
 }
 
 message SelectionProduceItem {
-  string id = 1;
+  string id = 1 [(client.master.common.fk) = "ProduceItem:id"];
   int32 triggerCount = 2;
   int32 reactionCount = 3;
 }
 
 message SelectionProduceCustomizeItem {
-  string produceCustomizeItemId = 1;
+  string produceCustomizeItemId = 1 [(client.master.common.fk) = "ProduceCustomizeItem:id"];
   int32 triggerCount = 2;
   int32 reactionCount = 3;
 }
 
 message SelectionProduceSkill {
-  string id = 1;
+  string id = 1 [(client.master.common.fk) = "ProduceSkill:id"];
   int32 level = 2;
   int32 triggerCount = 3;
 }
 
 message SelectionSupportCard {
   int32 number = 1;
-  string supportCardId = 2;
+  string supportCardId = 2 [(client.master.common.fk) = "SupportCard:id"];
   int32 level = 3;
   .client.enums.SupportCardLevelLimitRank levelLimitRank = 4;
   bool isRental = 5;
@@ -116,7 +116,7 @@ message SelectionSupportCard {
 }
 
 message SelectionMemoryAbility {
-  string id = 1;
+  string id = 1 [(client.master.common.fk) = "MemoryAbility:id"];
   int32 level = 2;
   int32 triggerCount = 3;
 }

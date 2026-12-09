@@ -18,13 +18,13 @@ message ExamBattleAutoRequest {
   int32 vocal = 4;
   int32 dance = 5;
   int32 visual = 6;
-  string examSettingId = 7;
+  string examSettingId = 7 [(client.master.common.fk) = "ExamSetting:id"];
   repeated .client.common.ExamBattleAutoStage stages = 8;
 }
 
 message ExamBattleAutoStage {
   int32 limitTurn = 1;
-  string produceExamGimmickEffectGroupId = 2;
+  string produceExamGimmickEffectGroupId = 2 [(client.master.common.fk) = "ProduceExamGimmickEffectGroup:id"];
   repeated .client.common.ExamBattleAutoPlayer selfPlayers = 3;
   repeated .client.common.ExamBattleAutoPlayer rivalPlayers = 4;
   int32 vocal = 5;
@@ -33,8 +33,8 @@ message ExamBattleAutoStage {
 }
 
 message ExamBattleAutoPlayer {
-  string characterId = 1;
-  string idolCardId = 2;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
+  string idolCardId = 2 [(client.master.common.fk) = "IdolCard:id"];
   .client.enums.ProducePlanType planType = 3;
   .client.enums.ProduceExamEffectType examEffectType = 4;
   .client.enums.IdolCardLevelLimitRank idolCardLevelLimitRank = 5;
@@ -50,8 +50,8 @@ message ExamBattleAutoPlayer {
   int32 visualBonusPermil = 56;
   int32 maxStamina = 57;
   repeated .client.common.ProduceCard produceCards = 58;
-  repeated string produceItemIds = 59;
-  repeated string produceCustomizeItemIds = 60;
+  repeated string produceItemIds = 59 [(client.master.common.fk) = "ProduceItem:id"];
+  repeated string produceCustomizeItemIds = 60 [(client.master.common.fk) = "ProduceCustomizeItem:id"];
   int32 rank = 100;
   int32 score = 101;
   int32 vocalScore = 102;

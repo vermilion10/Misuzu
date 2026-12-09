@@ -36,7 +36,7 @@ message GuildMemberInfo {
 }
 
 message GuildReactionInfo {
-  string reactionId = 1;
+  string reactionId = 1 [(client.master.common.fk) = "GuildReaction:id"];
   repeated string publicUserIds = 2;
   bool isReacted = 3;
 }
@@ -65,7 +65,7 @@ message GuildTopResponse {
     .client.api.GuildTopResponse.HomeInfo.ReceivedDonationInfo receivedDonationInfo = 15;
     bool isInEvent = 16;
     message ReceivedDonationInfo {
-      string guildDonationItemId = 1;
+      string guildDonationItemId = 1 [(client.master.common.fk) = "GuildDonationItem:id"];
       repeated .client.api.GuildDonationInfo donationList = 2;
       int32 totalDonationCount = 3;
     }
@@ -98,7 +98,7 @@ message GuildEstablishRequest {
   string description = 2;
   bool isAutoApproveJoinRequest = 3;
   .client.enums.GuildActivityPolicyType activityPolicyType = 4;
-  string achievementId = 5;
+  string achievementId = 5 [(client.master.common.fk) = "Achievement:id"];
 }
 
 message GuildEditDetailRequest {
@@ -106,7 +106,7 @@ message GuildEditDetailRequest {
   string description = 2;
   bool isAutoApproveJoinRequest = 3;
   .client.enums.GuildActivityPolicyType activityPolicyType = 4;
-  string achievementId = 5;
+  string achievementId = 5 [(client.master.common.fk) = "Achievement:id"];
 }
 
 message GuildEditLeaderMessageRequest {
@@ -157,7 +157,7 @@ message GuildDonationInfo {
 
 message DonationRequest {
   string publicUserId = 1;
-  string guildDonationItemId = 2;
+  string guildDonationItemId = 2 [(client.master.common.fk) = "GuildDonationItem:id"];
   int64 endTime = 3;
   repeated .client.api.GuildDonationInfo donationList = 4;
   int32 receivableCount = 5;
@@ -170,7 +170,7 @@ message GuildListDonationRequestResponse {
 }
 
 message GuildRequestDonationRequest {
-  string guildDonationItemId = 1;
+  string guildDonationItemId = 1 [(client.master.common.fk) = "GuildDonationItem:id"];
 }
 
 message GuildDonateRequest {
@@ -183,14 +183,14 @@ message GuildDonateResponse {
 }
 
 message GuildReceiveDonationResponse {
-  string guildDonationItemId = 1;
+  string guildDonationItemId = 1 [(client.master.common.fk) = "GuildDonationItem:id"];
   repeated .client.api.GuildDonationInfo list = 2;
   int32 totalDonationCount = 3;
   .client.api.common.Response commonResponse = 9999;
 }
 
 message GuildUpdateLeaderMessageReactionRequest {
-  repeated string guildReactionIds = 1;
+  repeated string guildReactionIds = 1 [(client.master.common.fk) = "GuildReaction:id"];
 }
 
 message GuildUpdateLeaderMessageReactionResponse {

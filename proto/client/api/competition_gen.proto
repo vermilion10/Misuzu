@@ -57,8 +57,8 @@ message CompetitionWinCountReward {
 message CompetitionGetResponse {
   int64 startTime = 1;
   int64 endTime = 2;
-  string examSettingId = 3;
-  string examContestEmbedProduceCardId = 4;
+  string examSettingId = 3 [(client.master.common.fk) = "ExamSetting:id"];
+  string examContestEmbedProduceCardId = 4 [(client.master.common.fk) = "ExamContestEmbedProduceCard:id"];
   int32 maxGroupMemberCount = 5;
   bool isPreSeason = 6;
   int32 rank = 100;
@@ -93,9 +93,9 @@ message CompetitionGetResponse {
     .client.enums.CompetitionStageType stageType = 1;
     .client.enums.ProducePlanType planType = 2;
     int32 turn = 3;
-    repeated string produceItemIds = 4;
-    string produceExamGimmickEffectGroupId = 5;
-    string produceExamBattleConfigId = 6;
+    repeated string produceItemIds = 4 [(client.master.common.fk) = "ProduceItem:id"];
+    string produceExamGimmickEffectGroupId = 5 [(client.master.common.fk) = "ProduceExamGimmickEffectGroup:id"];
+    string produceExamBattleConfigId = 6 [(client.master.common.fk) = "ProduceExamBattleConfig:id"];
     .client.enums.ProduceExamEffectType examEffectType = 7;
     int32 highScore = 8;
     .client.common.SimpleProfile rivalProfile = 100;
@@ -237,7 +237,7 @@ message CompetitionListDeckProduceCardRankingResponse {
   repeated .client.api.CompetitionListDeckProduceCardRankingResponse.Ranking rankings = 1;
   .client.api.common.Response commonResponse = 9999;
   message ProduceCardRank {
-    string produceCardId = 1;
+    string produceCardId = 1 [(client.master.common.fk) = "ProduceCard:id"];
     int32 rank = 2;
   }
   message Ranking {

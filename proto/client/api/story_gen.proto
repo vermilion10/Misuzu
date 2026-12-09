@@ -10,7 +10,7 @@ import "client/options/check_option.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Api";
 
 message StoryReadRequest {
-  string storyId = 1;
+  string storyId = 1 [(client.master.common.fk) = "Story:id"];
   bool isAuto = 2;
   bool isSkip = 3;
 }
@@ -21,20 +21,20 @@ message StoryReadResponse {
 }
 
 message StoryReadProduceStoryRequest {
-  string produceStoryId = 1;
+  string produceStoryId = 1 [(client.master.common.fk) = "ProduceStory:id"];
   bool isAuto = 2;
   bool isSkip = 3;
 }
 
 message StoryReadDearnessStoryRequest {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
   int32 dearnessLevel = 2;
   bool isAuto = 3;
   bool isSkip = 4;
 }
 
 message StoryReadDearnessStoryResponse {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
   int32 beforeDearnessLevel = 2;
   int32 afterDearnessLevel = 3;
   repeated .client.common.RewardResult rewardResults = 4;
@@ -42,15 +42,15 @@ message StoryReadDearnessStoryResponse {
 }
 
 message StoryUnlockRequest {
-  string storyId = 1;
+  string storyId = 1 [(client.master.common.fk) = "Story:id"];
 }
 
 message StoryUnlockProduceStoryRequest {
-  string produceStoryId = 1;
+  string produceStoryId = 1 [(client.master.common.fk) = "ProduceStory:id"];
 }
 
 message StoryUnlockDearnessStoryRequest {
-  string characterId = 1;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
   int32 dearnessLevel = 2;
 }
 

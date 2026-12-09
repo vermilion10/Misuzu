@@ -8,8 +8,8 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserGashaButton {
-  string gashaId = 2;
-  string gashaButtonId = 3;
+  string gashaId = 2 [(client.master.common.fk) = "Gasha:id", (client.transaction.common.pk) = true];
+  string gashaButtonId = 3 [(client.master.common.fk) = "GashaButton:id", (client.transaction.common.pk) = true];
   int64 lastDrawnTime = 4;
   int32 todayDrawCount = 5;
   int32 totalDrawCount = 6;

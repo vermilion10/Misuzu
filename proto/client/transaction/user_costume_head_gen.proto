@@ -8,6 +8,6 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserCostumeHead {
-  string costumeHeadId = 2;
+  string costumeHeadId = 2 [(client.master.common.fk) = "CostumeHead:id", (client.transaction.common.pk) = true];
   bool checked = 3;
 }

@@ -8,11 +8,12 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message ProduceScheduleBackground {
-  .client.enums.ProduceScheduleLocationType locationType = 1;
+  option (client.master.common.table) = true;
+  .client.enums.ProduceScheduleLocationType locationType = 1 [(client.master.common.pk) = true];
   string backgroundAssetId = 2;
   string sceneLayoutId = 3;
   string monitorMovieId = 4;
-  repeated string produceGroupIds = 5;
+  repeated string produceGroupIds = 5 [(client.master.common.fk) = "ProduceGroup:id"];
 }
 
 message ProduceScheduleBackgroundList {

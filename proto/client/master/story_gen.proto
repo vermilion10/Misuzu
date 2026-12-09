@@ -9,16 +9,17 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message Story {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   .client.enums.StoryType type = 2;
-  string characterId = 3;
+  string characterId = 3 [(client.master.common.fk) = "Character:id"];
   string title = 4;
   string thumbnailAssetId = 5;
   string advAssetId = 6;
-  string viewConditionSetId = 7;
-  string unlockConditionSetId = 8;
+  string viewConditionSetId = 7 [(client.master.common.fk) = "ConditionSet:id"];
+  string unlockConditionSetId = 8 [(client.master.common.fk) = "ConditionSet:id"];
   .client.common.Reward reward = 12;
-  string previousStoryId = 13;
+  string previousStoryId = 13 [(client.master.common.fk) = "Story:id"];
   string dearnessStoryTitle = 14;
   int32 order = 99;
 }

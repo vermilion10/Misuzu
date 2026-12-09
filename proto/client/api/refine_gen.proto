@@ -24,10 +24,10 @@ message RefineTopResponse {
   .client.api.common.Response commonResponse = 9999;
   message Section {
     int32 sectionNumber = 1;
-    string refineStepAuditionId = 2;
+    string refineStepAuditionId = 2 [(client.master.common.fk) = "RefineStepAudition:id"];
   }
   message Character {
-    string characterId = 1;
+    string characterId = 1 [(client.master.common.fk) = "Character:id"];
     .client.enums.RefineGradeType refineGradeType = 2;
     int32 gradeNumber = 3;
     int64 refineScore = 4;
@@ -37,17 +37,17 @@ message RefineTopResponse {
     string name = 2;
     .client.enums.ProducePlanType planType = 5;
     .client.enums.ProduceExamEffectType examEffectType = 6;
-    string refineSettingId = 11;
-    string produceExamBattleScoreConfigId = 12;
-    repeated string excludeProduceCardIds = 13;
-    repeated string refineProduceCardIds = 14;
-    repeated string refineProduceItemIds = 15;
-    repeated string refineProduceDrinkIds = 16;
-    repeated string refineParkIds = 17;
+    string refineSettingId = 11 [(client.master.common.fk) = "RefineSetting:id"];
+    string produceExamBattleScoreConfigId = 12 [(client.master.common.fk) = "ProduceExamBattleScoreConfig:id"];
+    repeated string excludeProduceCardIds = 13 [(client.master.common.fk) = "ProduceCard:id"];
+    repeated string refineProduceCardIds = 14 [(client.master.common.fk) = "ProduceCard:id"];
+    repeated string refineProduceItemIds = 15 [(client.master.common.fk) = "ProduceItem:id"];
+    repeated string refineProduceDrinkIds = 16 [(client.master.common.fk) = "ProduceDrink:id"];
+    repeated string refineParkIds = 17 [(client.master.common.fk) = "RefinePark:id"];
     repeated .client.api.RefineTopResponse.Section sections = 20;
     repeated .client.api.RefineTopResponse.Character characters = 30;
-    string missionGroupId = 80;
-    string unlockConditionSetId = 91;
+    string missionGroupId = 80 [(client.master.common.fk) = "MissionGroup:id"];
+    string unlockConditionSetId = 91 [(client.master.common.fk) = "ConditionSet:id"];
     int64 startTime = 100;
     int64 endTime = 101;
     int64 closeTime = 102;
@@ -80,8 +80,8 @@ message RefineCheckProgressResponse {
 
 message RefineStartRequest {
   string clientRefineUuid = 1;
-  string refineId = 2;
-  string idolCardId = 3;
+  string refineId = 2 [(client.master.common.fk) = "Refine:id"];
+  string idolCardId = 3 [(client.master.common.fk) = "IdolCard:id"];
   string mainUserMemoryId = 10;
   .client.enums.ProducePlanType memoryDeckPlanType = 11;
   int32 memoryDeckNumber = 12;
@@ -248,7 +248,7 @@ message RefineStepSetupCustomizeRequest {
   string deviceRefineUuid = 1;
   int32 number = 2;
   int32 deckProduceCardIndex = 3;
-  string produceCardCustomizeId = 4;
+  string produceCardCustomizeId = 4 [(client.master.common.fk) = "ProduceCardCustomize:id"];
 }
 
 message RefineStepSetupCustomizeResponse {
@@ -413,7 +413,7 @@ message RefineResultResponse {
 
 message RefineRankingRequest {
   string refineId = 1;
-  string characterId = 2;
+  string characterId = 2 [(client.master.common.fk) = "Character:id"];
 }
 
 message RefineRankingResponse {
@@ -425,15 +425,15 @@ message RefineRankingResponse {
     .client.enums.RefineGradeType refineGradeType = 2;
     int32 gradeNumber = 3;
     int64 refineScore = 4;
-    string idolCardId = 10;
-    string idolCardSkinId = 11;
+    string idolCardId = 10 [(client.master.common.fk) = "IdolCard:id"];
+    string idolCardSkinId = 11 [(client.master.common.fk) = "IdolCardSkin:id"];
     .client.common.SimpleProfile profile = 99;
   }
 }
 
 message RefineHistoryRequest {
   string refineId = 1;
-  string characterId = 2;
+  string characterId = 2 [(client.master.common.fk) = "Character:id"];
   string publicUserId = 3;
   bool isSelf = 4;
 }

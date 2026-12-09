@@ -9,6 +9,6 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserCompetitionSeasonDeck {
-  .client.enums.CompetitionStageType stageType = 2;
+  .client.enums.CompetitionStageType stageType = 2 [(client.transaction.common.pk) = true];
   repeated .client.common.CompetitionDeckSetupMemorySlot slots = 100;
 }

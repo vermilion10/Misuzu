@@ -10,10 +10,10 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserIdolCard {
-  string idolCardId = 2;
+  string idolCardId = 2 [(client.master.common.fk) = "IdolCard:id", (client.transaction.common.pk) = true];
   .client.enums.IdolCardLevelLimitRank levelLimitRank = 3;
   .client.enums.IdolCardPotentialRank potentialRank = 4;
-  string idolCardSkinId = 5;
+  string idolCardSkinId = 5 [(client.master.common.fk) = "IdolCardSkin:id"];
   int64 primaStellaUpgradedTime = 10;
   int64 createdTime = 999;
 }

@@ -8,10 +8,11 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message MainTaskGroup {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   string title = 2;
   .client.enums.MainTaskType mainTaskType = 3;
-  string viewConditionSetId = 4;
+  string viewConditionSetId = 4 [(client.master.common.fk) = "ConditionSet:id"];
   string backgroundAssetId = 5;
   int32 order = 99;
 }

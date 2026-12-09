@@ -7,8 +7,9 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message ProduceGuideProduceCardSampleDeckCategoryGroup {
-  string id = 1;
-  repeated string produceGuideProduceCardSampleDeckCategoryIds = 3;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
+  repeated string produceGuideProduceCardSampleDeckCategoryIds = 3 [(client.master.common.fk) = "ProduceGuideProduceCardSampleDeckCategory:id"];
 }
 
 message ProduceGuideProduceCardSampleDeckCategoryGroupList {

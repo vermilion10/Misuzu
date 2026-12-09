@@ -7,13 +7,14 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message DearnessBackground {
-  string characterId = 1;
-  int32 dearnessLevel = 2;
-  int32 number = 3;
+  option (client.master.common.table) = true;
+  string characterId = 1 [(client.master.common.pk) = true, (client.master.common.fk) = "Character:id"];
+  int32 dearnessLevel = 2 [(client.master.common.pk) = true];
+  int32 number = 3 [(client.master.common.pk) = true];
   string backgroundAssetId = 4;
   string sceneLayoutCollectionId = 5;
   string sceneLayoutId = 6;
-  string conditionSetId = 7;
+  string conditionSetId = 7 [(client.master.common.fk) = "ConditionSet:id"];
   bool isDearnessBoost = 8;
 }
 

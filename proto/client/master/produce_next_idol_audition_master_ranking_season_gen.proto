@@ -7,8 +7,9 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message ProduceNextIdolAuditionMasterRankingSeason {
-  string id = 1;
-  string produceId = 3;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
+  string produceId = 3 [(client.master.common.fk) = "Produce:id"];
   int64 startTime = 100;
   int64 endTime = 101;
   int64 fixRankTime = 102;

@@ -8,6 +8,6 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserProduceCard {
-  string produceCardId = 2;
-  int32 produceCardUpgradeCount = 3;
+  string produceCardId = 2 [(client.master.common.fk) = "ProduceCard:id", (client.transaction.common.pk) = true];
+  int32 produceCardUpgradeCount = 3 [(client.master.common.fk) = "ProduceCard:upgradeCount:id", (client.transaction.common.pk) = true];
 }

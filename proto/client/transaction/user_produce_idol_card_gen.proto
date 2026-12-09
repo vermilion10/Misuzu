@@ -9,12 +9,12 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserProduceIdolCard {
-  string produceId = 2;
-  string idolCardId = 3;
+  string produceId = 2 [(client.master.common.fk) = "Produce:id", (client.transaction.common.pk) = true];
+  string idolCardId = 3 [(client.master.common.fk) = "IdolCard:id", (client.transaction.common.pk) = true];
   int32 clearCount = 5;
   int32 highestScore = 6;
   int32 seasonHighestScore = 7;
-  repeated string challengeProduceItemIds = 10;
+  repeated string challengeProduceItemIds = 10 [(client.master.common.fk) = "ProduceItem:id"];
   .client.enums.ProduceLiveType liveType = 11;
   int32 eventHighestScore = 12;
 }

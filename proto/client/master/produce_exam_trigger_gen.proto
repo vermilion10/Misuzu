@@ -14,14 +14,15 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message ProduceExamTrigger {
-  string id = 1;
+  option (client.master.common.table) = true;
+  string id = 1 [(client.master.common.pk) = true];
   repeated .client.enums.ProduceExamPhaseType phaseTypes = 2;
   repeated int32 phaseValues = 4;
   repeated .client.enums.ProduceExamTriggerCheckType fieldStatusCheckTypes = 5;
   repeated .client.enums.ProduceExamFieldStatusType fieldStatusTypes = 6;
   repeated int32 fieldStatusValues = 7;
-  repeated string fieldStatusProduceCardSearchIds = 8;
-  string produceCardSearchId = 9;
+  repeated string fieldStatusProduceCardSearchIds = 8 [(client.master.common.fk) = "ProduceCardSearch:id"];
+  string produceCardSearchId = 9 [(client.master.common.fk) = "ProduceCardSearch:id"];
   int32 upperSearchCount = 10;
   int32 lowerSearchCount = 11;
   .client.enums.ProduceCardMovePositionType cardMovePositionType = 12;

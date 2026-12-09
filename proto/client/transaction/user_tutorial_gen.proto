@@ -8,6 +8,6 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserTutorial {
-  .client.enums.TutorialType type = 2;
+  .client.enums.TutorialType type = 2 [(client.transaction.common.pk) = true];
   int32 step = 3;
 }

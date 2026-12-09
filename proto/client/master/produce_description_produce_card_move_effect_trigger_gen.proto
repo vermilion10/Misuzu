@@ -9,7 +9,8 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message ProduceDescriptionProduceCardMoveEffectTrigger {
-  .client.enums.ProduceCardMoveEffectTriggerType type = 1;
+  option (client.master.common.table) = true;
+  .client.enums.ProduceCardMoveEffectTriggerType type = 1 [(client.master.common.pk) = true];
   repeated .client.common.ProduceDescriptionSegment customizeProduceDescriptions = 99;
 }
 

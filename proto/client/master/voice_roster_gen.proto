@@ -8,12 +8,13 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message VoiceRoster {
-  string characterId = 1;
-  string assetId = 21;
+  option (client.master.common.table) = true;
+  string characterId = 1 [(client.master.common.fk) = "Character:id"];
+  string assetId = 21 [(client.master.common.pk) = true];
   string title = 3;
   .client.enums.VoicePlayScreenType type = 4;
-  string conditionSetId = 5;
-  string produceGroupId = 6;
+  string conditionSetId = 5 [(client.master.common.fk) = "ConditionSet:id"];
+  string produceGroupId = 6 [(client.master.common.fk) = "ProduceGroup:id"];
   int32 order = 99;
 }
 

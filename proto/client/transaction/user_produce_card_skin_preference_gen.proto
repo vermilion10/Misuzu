@@ -8,11 +8,11 @@ import "client/transaction/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
 
 message UserProduceCardSkinPreference {
-  string produceCardId = 2;
-  string produceCardSkinId = 3;
+  string produceCardId = 2 [(client.master.common.fk) = "ProduceCard:id", (client.transaction.common.pk) = true];
+  string produceCardSkinId = 3 [(client.master.common.fk) = "ProduceCardSkin:id"];
   repeated .client.transaction.UserProduceCardSkinPreference.CharacterProduceCardSkin characterProduceCardSkins = 5;
   message CharacterProduceCardSkin {
-    string characterId = 1;
-    string produceCardSkinId = 2;
+    string characterId = 1 [(client.master.common.fk) = "Character:id"];
+    string produceCardSkinId = 2 [(client.master.common.fk) = "ProduceCardSkin:id"];
   }
 }

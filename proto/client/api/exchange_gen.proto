@@ -21,11 +21,11 @@ message ExchangeInfo {
   string thumbnailIconAssetId = 6;
   .client.enums.ResourceType consumptionResourceType = 7;
   string consumptionResourceId = 8;
-  string jewelConsumptionCountId = 9;
+  string jewelConsumptionCountId = 9 [(client.master.common.fk) = "JewelConsumptionCount:id"];
   int32 resetJewelQuantity = 10;
   bool manualResettable = 11;
   int32 resetCount = 12;
-  string unlockConditionSetId = 13;
+  string unlockConditionSetId = 13 [(client.master.common.fk) = "ConditionSet:id"];
   bool unlocked = 14;
   bool noti = 15;
   int64 startTime = 16;
@@ -46,8 +46,8 @@ message ExchangeItem {
   int32 exchangedCount = 7;
   int64 nextResetTime = 8;
   .client.enums.ResetTimingType resetTimingType = 15;
-  string viewConditionSetId = 14;
-  string unlockConditionSetId = 9;
+  string viewConditionSetId = 14 [(client.master.common.fk) = "ConditionSet:id"];
+  string unlockConditionSetId = 9 [(client.master.common.fk) = "ConditionSet:id"];
   bool unlocked = 10;
   bool noti = 11;
   .client.common.Reward reward = 12;

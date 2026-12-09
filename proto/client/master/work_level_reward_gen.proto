@@ -8,10 +8,11 @@ import "client/master/common/options.proto";
 option csharp_namespace = "Campus.Common.Proto.Client.Master";
 
 message WorkLevelReward {
-  .client.enums.WorkType type = 1;
-  int32 durationMinutes = 2;
-  int32 level = 3;
-  int32 dearnessLevel = 4;
+  option (client.master.common.table) = true;
+  .client.enums.WorkType type = 1 [(client.master.common.pk) = true, (client.master.common.fk) = "WorkTime:type"];
+  int32 durationMinutes = 2 [(client.master.common.pk) = true, (client.master.common.fk) = "WorkTime:durationMinutes:type"];
+  int32 level = 3 [(client.master.common.pk) = true, (client.master.common.fk) = "WorkLevel:level:type"];
+  int32 dearnessLevel = 4 [(client.master.common.pk) = true];
   int32 rewardQuantity = 5;
   int32 moneyRewardQuantity = 6;
   int32 fanRewardQuantity = 7;
