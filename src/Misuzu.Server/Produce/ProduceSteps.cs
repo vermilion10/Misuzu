@@ -1,0 +1,447 @@
+using Campus.Common.Proto.Client.Api;
+using Campus.Common.Proto.Client.Common;
+using Campus.Common.Proto.Client.Enums;
+using Campus.Common.Proto.Client.Transaction;
+using Misuzu.Server.State;
+using Master = Campus.Common.Proto.Client.Master;
+
+namespace Misuzu.Server.Produce;
+
+public sealed class ProduceSteps(MasterStore master, Random random, ILogger logger)
+{
+    private ProduceRun Load(UserTransaction tx)
+    {
+        var run = new ProduceRun(tx, master, random) { Logger = logger };
+        if (!run.IsActive)
+        {
+            throw GameErrorException.Invalid("no produce is in progress");
+        }
+        return run;
+    }
+
+    public ProduceReadAdvResponse ReadAdv(UserTransaction tx, ProduceReadAdvRequest request)
+    {
+        var run = Load(tx);
+        if (run.Progress.Status == ProduceProgressStatus.OpeningAdv)
+        {
+            var opening = EventEngine.OpeningEvent(run);
+            if (opening is null)
+            {
+                logger.LogWarning("No opening event for {Character} in {Produce}", run.Progress.CharacterId, run.Progress.ProduceId);
+                run.SelectNextStep();
+            }
+            else
+            {
+                EventEngine.Begin(run, opening, ProduceProgressStatus.CharacterEventOpening);
+            }
+        }
+        run.SaveProgress();
+        return new ProduceReadAdvResponse();
+    }
+
+    public ProduceStepEventResponse StepEvent(UserTransaction tx, ProduceStepEventRequest request)
+    {
+        var run = Load(tx);
+        if (run.Progress.Status == ProduceProgressStatus.StepAction && run.Progress.StepType == ProduceStepType.EventActivity && run.Progress.EffectStepId.Length == 0)
+        {
+            EventEngine.Begin(run, run.Progress.StepId, ProduceProgressStatus.StepAction, ProduceStepType.EventActivity);
+        }
+        var status = run.Progress.Status;
+        var success = EventEngine.Resolve(run, request.SuggestionIndex, logger);
+        switch (status)
+        {
+            case ProduceProgressStatus.CharacterEventOpening:
+                SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.EndStepEventCharacterOpening), logger);
+                run.SelectNextStep();
+                break;
+            case ProduceProgressStatus.BeforeStepSupportCardEvent:
+            case ProduceProgressStatus.BeforeStepCharacterEvent:
+                run.Progress.Status = ProduceProgressStatus.StepAction;
+                break;
+            case ProduceProgressStatus.StepAction:
+                EndStep(run);
+                break;
+            default:
+                run.SelectNextStep();
+                break;
+        }
+        run.SaveProgress();
+        var response = new ProduceStepEventResponse { Success = success };
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceActivateEffectResponse ActivateEffect(UserTransaction tx, ProduceActivateEffectRequest request)
+    {
+        var run = Load(tx);
+        var results = Choices.Activate(run, request.PickIndexes, logger);
+        run.SaveProgress();
+        var response = new ProduceActivateEffectResponse();
+        response.EffectResults.AddRange(results);
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceRerollSelectProduceCardResponse RerollSelectProduceCard(UserTransaction tx, ProduceRerollSelectProduceCardRequest request)
+    {
+        var run = Load(tx);
+        Choices.Reroll(run);
+        run.SaveProgress();
+        return new ProduceRerollSelectProduceCardResponse();
+    }
+
+    public ProduceStepBusinessStartResponse StepBusinessStart(UserTransaction tx, ProduceStepBusinessStartRequest request)
+    {
+        var run = Load(tx);
+        RequireStep(run, ProduceStepType.Business);
+        Business.Start(run);
+        run.SaveProgress();
+        var response = new ProduceStepBusinessStartResponse();
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceStepBusinessSelectResponse StepBusinessSelect(UserTransaction tx, ProduceStepBusinessSelectRequest request)
+    {
+        var run = Load(tx);
+        RequireStep(run, ProduceStepType.Business);
+        var consumption = Business.Select(run, request.BusinessType);
+        run.Progress.InProgressStep = false;
+        run.SaveProgress();
+        var response = new ProduceStepBusinessSelectResponse();
+        response.ConsumptionResults.Add(consumption);
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceDiscardDrinkResponse DiscardDrink(UserTransaction tx, ProduceDiscardDrinkRequest request)
+    {
+        var run = Load(tx);
+        foreach (var index in request.DrinkIndexes.Distinct().OrderByDescending(i => i))
+        {
+            if (index >= 0 && index < run.Progress.ProduceDrinkIds.Count)
+            {
+                run.Progress.ProduceDrinkIds.RemoveAt(index);
+            }
+        }
+        run.SaveProgress();
+        return new ProduceDiscardDrinkResponse();
+    }
+
+    public ProduceNextResponse Next(UserTransaction tx, ProduceNextRequest request)
+    {
+        var run = Load(tx);
+        var p = run.Progress;
+        if (p.Status != ProduceProgressStatus.SelectNextStep)
+        {
+            throw GameErrorException.Invalid($"next step while {p.Status}");
+        }
+        var stepNumber = p.StepNumber + 1;
+        var schedule = run.Transaction.All<UserProduceProgressSchedule>().FirstOrDefault(s => s.StepNumber == stepNumber)
+            ?? throw GameErrorException.Invalid($"no step {stepNumber}");
+        if (!schedule.StepTypes.Contains(request.StepType))
+        {
+            throw GameErrorException.Invalid($"{request.StepType} is not offered at step {stepNumber}");
+        }
+        schedule.SelectedStepType = request.StepType;
+        if (request.SelectNumber > 0)
+        {
+            schedule.StepSelectNumber = request.SelectNumber;
+        }
+        run.Transaction.Put(schedule);
+        p.StepNumber = stepNumber;
+        p.StepType = request.StepType;
+        p.StepId = SelfLesson(request.StepType) is { } lesson ? LessonId(schedule, lesson.Parameter, lesson.Sp) : "";
+        p.InProgressStep = false;
+        p.Status = ProduceProgressStatus.StepAction;
+        p.ProduceNavigationNormalNumber = 1;
+        if (request.StepType == ProduceStepType.Business)
+        {
+            Business.Offer(run);
+        }
+        else if (request.StepType == ProduceStepType.FanPresent)
+        {
+            Present.Prepare(run);
+        }
+        else if (request.StepType == ProduceStepType.Shop)
+        {
+            Shop.Prepare(run);
+        }
+        else if (request.StepType == ProduceStepType.Customize)
+        {
+            p.StepId = "customize";
+        }
+        else if (request.StepType == ProduceStepType.EventActivity)
+        {
+            p.StepId = ActivityEvent(run) ?? "";
+        }
+        SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.StartStep), logger);
+        if (SupportCardEventStep(request.StepType) && EventEngine.NextSupportCardEvent(run, false) is { } supportEvent)
+        {
+            EventEngine.Begin(run, supportEvent, ProduceProgressStatus.BeforeStepSupportCardEvent);
+        }
+        run.SaveProgress();
+        var response = new ProduceNextResponse();
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceStepSelfLessonStartResponse StepSelfLessonStart(UserTransaction tx, ProduceStepSelfLessonStartRequest request)
+    {
+        var run = Load(tx);
+        var lesson = CurrentSelfLesson(run);
+        var before = run.Progress.Stamina;
+        if (before < lesson.Stamina)
+        {
+            throw GameErrorException.Invalid($"stamina {before} is below {lesson.Stamina}");
+        }
+        run.ChangeStamina(-lesson.Stamina);
+        run.Progress.InProgressStep = true;
+        var kind = SelfLesson(run.Progress.StepType)!.Value;
+        SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.StartLesson, kind.Parameter, kind.Sp ? "sp" : "normal"), logger);
+        run.SaveProgress();
+        var response = new ProduceStepSelfLessonStartResponse { BeforeStamina = before, AfterStamina = run.Progress.Stamina };
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceStepSelfLessonEndResponse StepSelfLessonEnd(UserTransaction tx, ProduceStepSelfLessonEndRequest request)
+    {
+        var run = Load(tx);
+        var p = run.Progress;
+        var lesson = CurrentSelfLesson(run);
+        var kind = SelfLesson(p.StepType)!.Value;
+        var bonus = lesson.Parameter * run.GrowthRate(kind.Parameter) / 1000;
+        run.AddParameter(kind.Parameter, lesson.Parameter + bonus);
+        var growth = new ProduceLessonGrowthResult();
+        switch (kind.Parameter)
+        {
+            case ProduceParameterType.Vocal:
+                growth.Vocal = lesson.Parameter;
+                growth.GrowthRateBonusVocal = bonus;
+                break;
+            case ProduceParameterType.Dance:
+                growth.Dance = lesson.Parameter;
+                growth.GrowthRateBonusDance = bonus;
+                break;
+            case ProduceParameterType.Visual:
+                growth.Visual = lesson.Parameter;
+                growth.GrowthRateBonusVisual = bonus;
+                break;
+        }
+        p.LessonGrowthResult = growth;
+        var points = ProduceLayouts.SelfLessonProducePoint(lesson.ProgressLevel);
+        p.ProducePoint += points;
+        p.InProgressStep = false;
+        SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.EndLesson, kind.Parameter, kind.Sp ? "sp" : "normal"), logger);
+        EndStep(run);
+        run.SaveProgress();
+        var response = new ProduceStepSelfLessonEndResponse();
+        response.RewardResults.Add(new ProduceRewardResult { ResourceType = ProduceResourceType.ProducePoint, Quantity = points });
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceStepPresentStartResponse StepPresentStart(UserTransaction tx, ProduceStepPresentStartRequest request)
+    {
+        var run = Load(tx);
+        RequireStep(run, ProduceStepType.FanPresent);
+        SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.StartPresent), logger);
+        Present.Start(run);
+        run.SaveProgress();
+        var response = new ProduceStepPresentStartResponse();
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceStepPresentReceiveResponse StepPresentReceive(UserTransaction tx, ProduceStepPresentReceiveRequest request)
+    {
+        var run = Load(tx);
+        RequireStep(run, ProduceStepType.FanPresent);
+        var provided = Present.Receive(run, request.PositionNumber, request.RewardIndexes);
+        run.SaveProgress();
+        var response = new ProduceStepPresentReceiveResponse();
+        response.ProvidedRewards.AddRange(provided);
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceStepPresentEndResponse StepPresentEnd(UserTransaction tx, ProduceStepPresentEndRequest request)
+    {
+        var run = Load(tx);
+        RequireStep(run, ProduceStepType.FanPresent);
+        SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.EndPresent), logger);
+        EndStep(run);
+        run.SaveProgress();
+        var response = new ProduceStepPresentEndResponse();
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceStepShopStartResponse StepShopStart(UserTransaction tx, ProduceStepShopStartRequest request)
+    {
+        var run = Load(tx);
+        RequireStep(run, ProduceStepType.Shop);
+        SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.StartShop), logger);
+        Shop.Start(run);
+        run.SaveProgress();
+        var response = new ProduceStepShopStartResponse();
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceStepShopBuyResponse StepShopBuy(UserTransaction tx, ProduceStepShopBuyRequest request)
+    {
+        var run = Load(tx);
+        RequireStep(run, ProduceStepType.Shop);
+        var (provided, before, after) = Shop.Buy(run, request.PositionNumber, request.DeckProduceCardIndex);
+        SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.BuyShopItem), logger);
+        run.SaveProgress();
+        var response = new ProduceStepShopBuyResponse { BeforeProducePoint = before, AfterProducePoint = after };
+        if (provided is not null)
+        {
+            response.ProvidedRewards.Add(provided);
+        }
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceStepShopEndResponse StepShopEnd(UserTransaction tx, ProduceStepShopEndRequest request)
+    {
+        var run = Load(tx);
+        RequireStep(run, ProduceStepType.Shop);
+        SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.EndShop), logger);
+        EndStep(run);
+        run.SaveProgress();
+        var response = new ProduceStepShopEndResponse();
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceStepCustomizeStartResponse StepCustomizeStart(UserTransaction tx, ProduceStepCustomizeStartRequest request)
+    {
+        var run = Load(tx);
+        RequireStep(run, ProduceStepType.Customize);
+        SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.StartCustomize), logger);
+        Customize.Start(run);
+        run.SaveProgress();
+        var response = new ProduceStepCustomizeStartResponse();
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceStepCustomizeSelectResponse StepCustomizeSelect(UserTransaction tx, ProduceStepCustomizeSelectRequest request)
+    {
+        var run = Load(tx);
+        RequireStep(run, ProduceStepType.Customize);
+        var (before, after) = Customize.Select(run, request.DeckProduceCardIndex, request.ProduceCardCustomizeId);
+        run.SaveProgress();
+        var response = new ProduceStepCustomizeSelectResponse { BeforeProducePoint = before, AfterProducePoint = after };
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceStepCustomizeEndResponse StepCustomizeEnd(UserTransaction tx, ProduceStepCustomizeEndRequest request)
+    {
+        var run = Load(tx);
+        RequireStep(run, ProduceStepType.Customize);
+        EndStep(run);
+        run.SaveProgress();
+        var response = new ProduceStepCustomizeEndResponse();
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    private string? ActivityEvent(ProduceRun run)
+    {
+        var layout = ProduceLayouts.For(run.Progress.ProduceId);
+        var slot = layout is null ? 1 : layout.Take(run.Progress.StepNumber).Count(w => w.Steps.Contains(ProduceStepType.EventActivity));
+        var produce = run.Progress.ProduceId.Replace('-', '_');
+        var prefix = $"event-detail-activity-{produce}-{slot:00}-";
+        var plan = Business.PlanToken(run);
+        var pool = master.All<Master.ProduceStepEventDetail>()
+            .Select(d => d.Id)
+            .Where(id => id.StartsWith(prefix, StringComparison.Ordinal))
+            .Where(id => !id.Contains("-plan", StringComparison.Ordinal) || id.EndsWith("-" + plan, StringComparison.Ordinal))
+            .ToList();
+        if (pool.Count == 0)
+        {
+            logger.LogWarning("No activity events for {Prefix}", prefix);
+            return null;
+        }
+        return pool[run.Random.Next(pool.Count)];
+    }
+
+    public ProduceStepRefreshResponse StepRefresh(UserTransaction tx, ProduceStepRefreshRequest request)
+    {
+        var run = Load(tx);
+        var before = run.Progress.Stamina;
+        SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.StartRefresh), logger);
+        var recovery = run.Progress.MaxStamina * run.Setting.RefreshStaminaRecoveryPermil / 1000;
+        run.ChangeStamina(recovery);
+        EndStep(run);
+        run.SaveProgress();
+        var response = new ProduceStepRefreshResponse { BeforeStamina = before, AfterStamina = run.Progress.Stamina };
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    private static void RequireStep(ProduceRun run, ProduceStepType type)
+    {
+        if (run.Progress.Status != ProduceProgressStatus.StepAction || run.Progress.StepType != type)
+        {
+            throw GameErrorException.Invalid($"{type} action while {run.Progress.Status} {run.Progress.StepType}");
+        }
+    }
+
+    private void EndStep(ProduceRun run)
+    {
+        var p = run.Progress;
+        p.InProgressStep = false;
+        p.ProduceNavigationAuditionNumber = ProduceStarter.NavigationNumber(master, run.Produce.ProduceNavigationAuditionId, run.Random);
+        if (SupportCardEventStep(p.StepType) && EventEngine.NextSupportCardEvent(run, false) is { } supportEvent)
+        {
+            EventEngine.Begin(run, supportEvent, ProduceProgressStatus.AfterStepSupportCardEvent);
+            return;
+        }
+        p.Status = ProduceProgressStatus.SelectNextStep;
+        p.EffectStepType = ProduceStepType.Unknown;
+        p.EffectStepId = "";
+    }
+
+    private static bool SupportCardEventStep(ProduceStepType type)
+    {
+        return type is not (ProduceStepType.Refresh or ProduceStepType.AuditionMid1 or ProduceStepType.AuditionMid2 or ProduceStepType.AuditionFinal or ProduceStepType.Shop);
+    }
+
+    private Master.ProduceStepSelfLesson CurrentSelfLesson(ProduceRun run)
+    {
+        if (SelfLesson(run.Progress.StepType) is null)
+        {
+            throw GameErrorException.Invalid($"{run.Progress.StepType} is not a self lesson");
+        }
+        return master.All<Master.ProduceStepSelfLesson>().FirstOrDefault(l => l.Id == run.Progress.StepId)
+            ?? throw GameErrorException.NotFound(run.Progress.StepId);
+    }
+
+    private static (ProduceParameterType Parameter, bool Sp)? SelfLesson(ProduceStepType type) => type switch
+    {
+        ProduceStepType.SelfLessonVocalNormal => (ProduceParameterType.Vocal, false),
+        ProduceStepType.SelfLessonVocalSp => (ProduceParameterType.Vocal, true),
+        ProduceStepType.SelfLessonDanceNormal => (ProduceParameterType.Dance, false),
+        ProduceStepType.SelfLessonDanceSp => (ProduceParameterType.Dance, true),
+        ProduceStepType.SelfLessonVisualNormal => (ProduceParameterType.Visual, false),
+        ProduceStepType.SelfLessonVisualSp => (ProduceParameterType.Visual, true),
+        _ => null,
+    };
+
+    private static string LessonId(UserProduceProgressSchedule schedule, ProduceParameterType parameter, bool sp) => (parameter, sp) switch
+    {
+        (ProduceParameterType.Vocal, false) => schedule.VocalProduceStepSelfLessonId,
+        (ProduceParameterType.Vocal, true) => schedule.VocalSpProduceStepSelfLessonId,
+        (ProduceParameterType.Dance, false) => schedule.DanceProduceStepSelfLessonId,
+        (ProduceParameterType.Dance, true) => schedule.DanceSpProduceStepSelfLessonId,
+        (ProduceParameterType.Visual, false) => schedule.VisualProduceStepSelfLessonId,
+        _ => schedule.VisualSpProduceStepSelfLessonId,
+    };
+}

@@ -12,6 +12,11 @@ public sealed class ProduceRun
     private List<UserProduceProgressMemory>? _memories;
     private List<UserProduceProgressProduceCard>? _deck;
     private int _effectNumber;
+    private bool _numberBaseLoaded;
+    private bool _grouping;
+    private int? _groupStart;
+
+    public ILogger? Logger { get; init; }
 
     public ProduceRun(UserTransaction transaction, MasterStore master, Random random, UserProduceProgress? progress = null)
     {
@@ -43,6 +48,28 @@ public sealed class ProduceRun
 
     public List<UserProduceProgressProduceCard> Deck => _deck ??= Transaction.All<UserProduceProgressProduceCard>().OrderBy(r => r.Number).ToList();
 
+    public List<UserProduceProgressProduceCard> ActiveDeck() => Deck.Where(c => !c.Deleted).OrderBy(c => c.Number).ToList();
+
+    public int DrinkLimit => Setting.ProduceDrinkPossessLimit + Progress.ProduceDrinkPossessAdditionalCount;
+
+    public UserProduceProgressProduceCard AddCard(string produceCardId, int upgradeCount, ProduceResourceOriginType origin)
+    {
+        var card = new UserProduceProgressProduceCard
+        {
+            Number = Deck.Count == 0 ? 1 : Deck.Max(c => c.Number) + 1,
+            ProduceCardId = produceCardId,
+            UpgradeCount = upgradeCount,
+            OriginType = origin,
+        };
+        Deck.Add(card);
+        Transaction.Put(card);
+        if (Master.Find<Master.ProduceCard>(produceCardId, upgradeCount) is { } master)
+        {
+            SkillEngine.Fire(this, new TriggerContext(ProducePhaseType.GetProduceCard, Card: master), Logger);
+        }
+        return card;
+    }
+
     public void SetSupportCards(IEnumerable<UserProduceProgressSupportCard> rows) => _supportCards = rows.ToList();
 
     public void SetMemories(IEnumerable<UserProduceProgressMemory> rows) => _memories = rows.ToList();
@@ -61,7 +88,17 @@ public sealed class ProduceRun
 
     public ProduceEffectResult AddEffectResult(Master.ProduceEffect effect, ProduceTriggerOrigin origin, int value)
     {
+        if (!_numberBaseLoaded)
+        {
+            _numberBaseLoaded = true;
+            var pending = Transaction.All<UserProduceProgressEffect>();
+            _effectNumber = pending.Count == 0 ? 0 : pending.Max(e => e.Number);
+        }
         _effectNumber++;
+        if (_grouping)
+        {
+            _groupStart ??= _effectNumber;
+        }
         var result = new ProduceEffectResult
         {
             EffectType = effect.ProduceEffectType,
@@ -69,10 +106,29 @@ public sealed class ProduceRun
             Origin = origin,
             EffectValue = value,
         };
-        result.EffectNumbers.Add(_effectNumber);
+        result.EffectNumbers.Add(_groupStart ?? _effectNumber);
         result.EffectNumbers.Add(_effectNumber);
         EffectResults.Add(result);
         return result;
+    }
+
+    public void BeginGroup()
+    {
+        _grouping = true;
+        _groupStart = null;
+    }
+
+    public void EndGroup()
+    {
+        _grouping = false;
+        _groupStart = null;
+    }
+
+    public bool ResolvingQueue { get; set; }
+
+    public void DiscardEffectResult(ProduceEffectResult result)
+    {
+        EffectResults.Remove(result);
     }
 
     public int ParameterLimit => Produce.IdolCardParameterGrowthLimit;
@@ -113,6 +169,14 @@ public sealed class ProduceRun
     public void ChangeStamina(int amount)
     {
         Progress.Stamina = Math.Clamp(Progress.Stamina + amount, 0, Progress.MaxStamina);
+    }
+
+    public void SelectNextStep()
+    {
+        Progress.Status = ProduceProgressStatus.SelectNextStep;
+        Progress.EffectStepType = ProduceStepType.Unknown;
+        Progress.EffectStepId = "";
+        Progress.ProduceNavigationNormalNumber = ProduceStarter.NavigationNumber(Master, Produce.ProduceNavigationNormalId, Random);
     }
 
     public void SaveProgress()

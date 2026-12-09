@@ -21,4 +21,6 @@ public sealed class ServerOptions
     public bool CompressResponses { get; set; }
 
     public bool ProduceEnabled { get; set; }
+
+    public int? ProduceRandomSeed { get; set; }
 }

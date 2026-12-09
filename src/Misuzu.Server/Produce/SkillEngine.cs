@@ -5,7 +5,7 @@ using Master = Campus.Common.Proto.Client.Master;
 
 namespace Misuzu.Server.Produce;
 
-public sealed record TriggerContext(ProducePhaseType Phase, ProduceParameterType LessonParameter = ProduceParameterType.Unknown, string LessonKind = "");
+public sealed record TriggerContext(ProducePhaseType Phase, ProduceParameterType LessonParameter = ProduceParameterType.Unknown, string LessonKind = "", Master.ProduceCard? Card = null);
 
 public static class SkillEngine
 {
@@ -37,6 +37,10 @@ public static class SkillEngine
                 {
                     continue;
                 }
+                if (context.Card is not null && CardSearch.FromTriggerId(triggerId) is { } search && !CardSearch.Matches(run, search, context.Card))
+                {
+                    continue;
+                }
                 if (ratePermil > 0 && !run.Chance(ratePermil))
                 {
                     continue;
@@ -47,12 +51,14 @@ public static class SkillEngine
                     logger?.LogWarning("Produce effect {Effect} is not in the master data", effectId);
                     continue;
                 }
-                Effects.Apply(run, effect, skill.Origin(master.Level), skill.Owner, logger);
-                fired = true;
+                if (Effects.Apply(run, effect, skill.Origin(master.Level), skill.Owner, logger, triggerId))
+                {
+                    fired = true;
+                }
             }
             if (fired)
             {
-                skill.Increment();
+                Count(run, skill);
             }
         }
     }
@@ -110,6 +116,29 @@ public static class SkillEngine
             }
         }
         return true;
+    }
+
+    public static void CountQueued(ProduceRun run, ProduceTriggerOriginType originType, string ownerId, string skillId)
+    {
+        var skill = Skills(run).FirstOrDefault(s => s.OriginType == originType && s.OwnerId == ownerId && s.Id == skillId);
+        if (skill is not null)
+        {
+            Count(run, skill);
+        }
+    }
+
+    private static void Count(ProduceRun run, SkillHandle skill)
+    {
+        skill.Increment();
+        switch (skill.Owner)
+        {
+            case UserProduceProgressSupportCard card:
+                run.Transaction.Put(card);
+                break;
+            case UserProduceProgressMemory memory:
+                run.Transaction.Put(memory);
+                break;
+        }
     }
 
     private static IEnumerable<(string Trigger, string Effect, int Rate)> Slots(Master.ProduceSkill skill)

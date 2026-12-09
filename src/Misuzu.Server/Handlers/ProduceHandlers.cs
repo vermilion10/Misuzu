@@ -6,9 +6,30 @@ namespace Misuzu.Server.Handlers;
 
 public static class ProduceHandlers
 {
-    public static void Register(GrpcDispatcher dispatcher, MasterStore master, ReplayStore replay, ILogger logger)
+    public static void Register(GrpcDispatcher dispatcher, MasterStore master, ReplayStore replay, Random random, ILogger logger)
     {
         dispatcher.Map<ProduceStartRequest>("/client.api.Produce/Start", (request, tx) =>
-            ProduceStarter.Start(tx, master, replay, request, Random.Shared, logger));
+            ProduceStarter.Start(tx, master, replay, request, random, logger));
+        var steps = new ProduceSteps(master, random, logger);
+        dispatcher.Map<ProduceReadAdvRequest>("/client.api.Produce/ReadAdv", (request, tx) => steps.ReadAdv(tx, request));
+        dispatcher.Map<ProduceStepEventRequest>("/client.api.Produce/StepEvent", (request, tx) => steps.StepEvent(tx, request));
+        dispatcher.Map<ProduceActivateEffectRequest>("/client.api.Produce/ActivateEffect", (request, tx) => steps.ActivateEffect(tx, request));
+        dispatcher.Map<ProduceDiscardDrinkRequest>("/client.api.Produce/DiscardDrink", (request, tx) => steps.DiscardDrink(tx, request));
+        dispatcher.Map<ProduceNextRequest>("/client.api.Produce/Next", (request, tx) => steps.Next(tx, request));
+        dispatcher.Map<ProduceStepSelfLessonStartRequest>("/client.api.Produce/StepSelfLessonStart", (request, tx) => steps.StepSelfLessonStart(tx, request));
+        dispatcher.Map<ProduceStepSelfLessonEndRequest>("/client.api.Produce/StepSelfLessonEnd", (request, tx) => steps.StepSelfLessonEnd(tx, request));
+        dispatcher.Map<ProduceRerollSelectProduceCardRequest>("/client.api.Produce/RerollSelectProduceCard", (request, tx) => steps.RerollSelectProduceCard(tx, request));
+        dispatcher.Map<ProduceStepBusinessStartRequest>("/client.api.Produce/StepBusinessStart", (request, tx) => steps.StepBusinessStart(tx, request));
+        dispatcher.Map<ProduceStepBusinessSelectRequest>("/client.api.Produce/StepBusinessSelect", (request, tx) => steps.StepBusinessSelect(tx, request));
+        dispatcher.Map<ProduceStepPresentStartRequest>("/client.api.Produce/StepPresentStart", (request, tx) => steps.StepPresentStart(tx, request));
+        dispatcher.Map<ProduceStepPresentReceiveRequest>("/client.api.Produce/StepPresentReceive", (request, tx) => steps.StepPresentReceive(tx, request));
+        dispatcher.Map<ProduceStepPresentEndRequest>("/client.api.Produce/StepPresentEnd", (request, tx) => steps.StepPresentEnd(tx, request));
+        dispatcher.Map<ProduceStepShopStartRequest>("/client.api.Produce/StepShopStart", (request, tx) => steps.StepShopStart(tx, request));
+        dispatcher.Map<ProduceStepShopBuyRequest>("/client.api.Produce/StepShopBuy", (request, tx) => steps.StepShopBuy(tx, request));
+        dispatcher.Map<ProduceStepShopEndRequest>("/client.api.Produce/StepShopEnd", (request, tx) => steps.StepShopEnd(tx, request));
+        dispatcher.Map<ProduceStepCustomizeStartRequest>("/client.api.Produce/StepCustomizeStart", (request, tx) => steps.StepCustomizeStart(tx, request));
+        dispatcher.Map<ProduceStepCustomizeSelectRequest>("/client.api.Produce/StepCustomizeSelect", (request, tx) => steps.StepCustomizeSelect(tx, request));
+        dispatcher.Map<ProduceStepCustomizeEndRequest>("/client.api.Produce/StepCustomizeEnd", (request, tx) => steps.StepCustomizeEnd(tx, request));
+        dispatcher.Map<ProduceStepRefreshRequest>("/client.api.Produce/StepRefresh", (request, tx) => steps.StepRefresh(tx, request));
     }
 }

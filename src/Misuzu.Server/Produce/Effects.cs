@@ -7,12 +7,25 @@ namespace Misuzu.Server.Produce;
 
 public static class Effects
 {
-    public static void Apply(ProduceRun run, Master.ProduceEffect effect, ProduceTriggerOrigin origin, object? owner, ILogger? logger = null)
+    public static bool Apply(ProduceRun run, Master.ProduceEffect effect, ProduceTriggerOrigin origin, object? owner, ILogger? logger = null, string? triggerId = null)
     {
+        if (effect.ProduceEffectType is ProduceEffectType.ExamStatusEnchant)
+        {
+            return false;
+        }
         var p = run.Progress;
         var value = run.Roll(effect.EffectValueMin, effect.EffectValueMax);
         var result = run.AddEffectResult(effect, origin, value);
         var support = owner as UserProduceProgressSupportCard;
+        if (!run.ResolvingQueue && !Choices.IsChoice(effect) && Choices.HasPendingChoice(run))
+        {
+            Choices.QueueAuto(run, effect, origin, result, triggerId);
+            return false;
+        }
+        if (Choices.TryHandle(run, effect, origin, result))
+        {
+            return true;
+        }
         switch (effect.ProduceEffectType)
         {
             case ProduceEffectType.VocalAddition: ChangeParameter(run, result, ProduceParameterType.Vocal, value); break;
@@ -40,6 +53,11 @@ public static class Effects
                 p.Stamina += value;
                 result.AfterMaxStamina = p.MaxStamina;
                 result.AfterStamina = p.Stamina;
+                break;
+            case ProduceEffectType.VoteCountAddition:
+                result.BeforeVoteCount = p.VoteCount;
+                p.VoteCount += value * (1000 + p.EventBusinessVoteCountPermil) / 1000;
+                result.AfterVoteCount = p.VoteCount;
                 break;
             case ProduceEffectType.ProducePointAddition:
                 result.BeforeProducePoint = p.ProducePoint;
@@ -121,6 +139,7 @@ public static class Effects
                 logger?.LogWarning("Produce effect type {Type} ({Effect}) is not implemented yet", effect.ProduceEffectType, effect.Id);
                 break;
         }
+        return true;
     }
 
     public static void ChangeParameter(ProduceRun run, ProduceEffectResult result, ProduceParameterType type, int amount)

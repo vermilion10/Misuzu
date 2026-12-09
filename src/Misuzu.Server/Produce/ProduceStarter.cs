@@ -28,7 +28,7 @@ public static class ProduceStarter
         var userCharacter = tx.Find<UserCharacter>(idolCard.CharacterId) ?? new UserCharacter { CharacterId = idolCard.CharacterId };
         var profile = tx.Single<UserProfile>();
 
-        foreach (var table in UserTables.All.Where(t => t.IsList && (t.Name.StartsWith("UserProduceProgress", StringComparison.Ordinal) || t.Name == "UserProduceRerollMemory")))
+        foreach (var table in UserTables.All.Where(t => t.IsList && (t.RowType.Name.StartsWith("UserProduceProgress", StringComparison.Ordinal) || t.RowType.Name == "UserProduceRerollMemory")))
         {
             tx.DeleteAll(table);
         }
@@ -325,7 +325,7 @@ public static class ProduceStarter
         return row;
     }
 
-    private static int NavigationNumber(MasterStore master, string navigationId, Random random)
+    public static int NavigationNumber(MasterStore master, string navigationId, Random random)
     {
         var numbers = master.All<Master.ProduceNavigation>().Where(n => n.Id == navigationId).Select(n => n.Number).ToList();
         return numbers.Count == 0 ? 1 : numbers[random.Next(numbers.Count)];

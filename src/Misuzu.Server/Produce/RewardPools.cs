@@ -1,0 +1,187 @@
+using Campus.Common.Proto.Client.Enums;
+using Campus.Common.Proto.Client.Transaction;
+using Master = Campus.Common.Proto.Client.Master;
+
+namespace Misuzu.Server.Produce;
+
+public static class RewardPools
+{
+    private const int OfferCount = 3;
+
+    public static List<UserProduceProgressEffect.Types.Reward> Offer(ProduceRun run, Master.ProduceEffect effect)
+    {
+        var setId = SetId(effect.Id);
+        var tokens = setId.Split('-', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
+        var random = effect.PickRangeType == ProducePickRangeType.Random || tokens.Contains("random");
+        var count = random ? Math.Max(1, effect.PickCountMax) : Math.Max(OfferCount, effect.PickCountMax);
+        var type = effect.ProduceResourceType;
+        if (type == ProduceResourceType.Unknown)
+        {
+            type = tokens.Contains("drink_set") || tokens.Contains("drink") ? ProduceResourceType.ProduceDrink
+                : tokens.Contains("item_set") ? ProduceResourceType.ProduceItem
+                : ProduceResourceType.ProduceCard;
+        }
+        return type switch
+        {
+            ProduceResourceType.ProduceDrink => Drinks(run, tokens, count),
+            ProduceResourceType.ProduceItem => Items(run, tokens, count),
+            _ => Cards(run, tokens, count),
+        };
+    }
+
+    public static string SetId(string effectId)
+    {
+        var start = effectId.IndexOf("p_rd-", StringComparison.Ordinal);
+        if (start < 0)
+        {
+            return effectId;
+        }
+        var body = effectId[start..];
+        foreach (var suffix in new[] { "-select-", "-random-", "-all-" })
+        {
+            var at = body.LastIndexOf(suffix, StringComparison.Ordinal);
+            if (at > 0)
+            {
+                return body[..at];
+            }
+        }
+        return body;
+    }
+
+    private static List<UserProduceProgressEffect.Types.Reward> Drinks(ProduceRun run, HashSet<string> tokens, int count)
+    {
+        var plan = PlanType(run);
+        var rarity = tokens.Contains("ssr") ? ProduceDrinkRarity.Ssr : tokens.Contains("sr") ? ProduceDrinkRarity.Sr : tokens.Contains("r") ? ProduceDrinkRarity.R : ProduceDrinkRarity.Unknown;
+        var pool = run.Master.All<Master.ProduceDrink>()
+            .Where(d => !d.LibraryHidden && d.OriginSupportCardId.Length == 0 && (d.PlanType == ProducePlanType.Common || d.PlanType == plan))
+            .Where(d => d.UnlockProducerLevel <= run.Progress.ProducerLevel)
+            .Where(d => rarity == ProduceDrinkRarity.Unknown || d.Rarity == rarity)
+            .Select(d => d.Id)
+            .ToList();
+        return Sample(run, pool, count).Select(id => Reward(ProduceResourceType.ProduceDrink, id)).ToList();
+    }
+
+    private static List<UserProduceProgressEffect.Types.Reward> Items(ProduceRun run, HashSet<string> tokens, int count)
+    {
+        var plan = PlanType(run);
+        var owned = run.Progress.ProduceItems.Select(i => i.ProduceItemId).ToHashSet(StringComparer.Ordinal);
+        var pool = run.Master.All<Master.ProduceItem>()
+            .Where(i => !i.LibraryHidden && !i.IsChallenge && !i.IsHighScoreRush && !i.IsResearch && !i.IsEasy && !i.IsRefine && !i.IsUpgraded)
+            .Where(i => i.OriginIdolCardId.Length == 0 && i.OriginSupportCardId.Length == 0)
+            .Where(i => i.Rarity == ProduceItemRarity.Ssr && (i.PlanType == ProducePlanType.Common || i.PlanType == plan))
+            .Where(i => !owned.Contains(i.Id))
+            .Select(i => i.Id)
+            .ToList();
+        return Sample(run, pool, count).Select(id => Reward(ProduceResourceType.ProduceItem, id)).ToList();
+    }
+
+    private static List<UserProduceProgressEffect.Types.Reward> Cards(ProduceRun run, HashSet<string> tokens, int count)
+    {
+        var plan = PlanType(run);
+        var upgrade = tokens.Contains("upgrade_1") ? 1 : 0;
+        var category = tokens.Contains("active_skill") ? ProduceCardCategory.ActiveSkill : tokens.Contains("mental_skill") ? ProduceCardCategory.MentalSkill : ProduceCardCategory.Unknown;
+        var examGroup = tokens.FirstOrDefault(t => t.StartsWith("exam_", StringComparison.Ordinal) && t != "exam_effect_type");
+        if (tokens.Contains("lottery_by_exam_effect_type"))
+        {
+            examGroup = ExamEffectGroup(run);
+        }
+        var fixedRarity = tokens.Contains("ssr") ? ProduceCardRarity.Ssr : tokens.Contains("sr") ? ProduceCardRarity.Sr : tokens.Contains("r") ? ProduceCardRarity.R : ProduceCardRarity.Unknown;
+        var conversions = run.Transaction.All<UserProduceCardConversion>().Where(c => c.Enable).ToDictionary(c => c.BeforeProduceCardId, c => c.AfterProduceCardId, StringComparer.Ordinal);
+        var cards = run.Master.All<Master.ProduceCard>()
+            .Where(c => c.UpgradeCount == upgrade && !c.LibraryHidden && !c.IsLimited && !c.IsConversion && !c.IsInitial && !c.IsRestrict)
+            .Where(c => c.Category is ProduceCardCategory.ActiveSkill or ProduceCardCategory.MentalSkill)
+            .Where(c => c.OriginIdolCardId.Length == 0 && c.OriginSupportCardId.Length == 0 && c.OriginCharacterId.Length == 0)
+            .Where(c => c.PlanType == ProducePlanType.Common || c.PlanType == plan)
+            .Where(c => c.UnlockProducerLevel <= run.Progress.ProducerLevel)
+            .Where(c => category == ProduceCardCategory.Unknown || c.Category == category)
+            .Where(c => examGroup is null || c.EffectGroupIds.Any(g => g.EndsWith(examGroup, StringComparison.Ordinal) || g.Contains(examGroup + "-", StringComparison.Ordinal)))
+            .ToList();
+        var picked = new List<UserProduceProgressEffect.Types.Reward>();
+        var used = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < count; i++)
+        {
+            var rarity = fixedRarity != ProduceCardRarity.Unknown ? fixedRarity : RollRarity(run, tokens);
+            var candidates = cards.Where(c => c.Rarity == rarity && !used.Contains(c.Id)).ToList();
+            if (candidates.Count == 0)
+            {
+                candidates = cards.Where(c => !used.Contains(c.Id)).ToList();
+            }
+            if (candidates.Count == 0)
+            {
+                break;
+            }
+            var card = candidates[run.Random.Next(candidates.Count)];
+            used.Add(card.Id);
+            var id = conversions.GetValueOrDefault(card.Id, card.Id);
+            var reward = Reward(ProduceResourceType.ProduceCard, id);
+            reward.ResourceLevel = upgrade;
+            picked.Add(reward);
+        }
+        return picked;
+    }
+
+    public static List<UserProduceProgressEffect.Types.Reward> RandomDrinks(ProduceRun run, int count)
+    {
+        return Drinks(run, [], count);
+    }
+
+    public static List<UserProduceProgressEffect.Types.Reward> RandomCards(ProduceRun run, int count, int period, int upgradePermil)
+    {
+        var tokens = new HashSet<string>(StringComparer.Ordinal) { period switch { 1 => "before_1st", 2 => "before_2nd", _ => "before_3rd" } };
+        var cards = Cards(run, tokens, count);
+        foreach (var card in cards)
+        {
+            if (run.Chance(upgradePermil) && run.Master.Find<Master.ProduceCard>(card.ResourceId, 1) is not null)
+            {
+                card.ResourceLevel = 1;
+            }
+        }
+        return cards;
+    }
+
+    private static ProduceCardRarity RollRarity(ProduceRun run, HashSet<string> tokens)
+    {
+        var (r, sr) = tokens.Contains("before_3rd") || tokens.Contains("late") ? (150, 500)
+            : tokens.Contains("before_2nd") ? (300, 500)
+            : (450, 450);
+        var roll = run.Random.Next(1000);
+        return roll < r ? ProduceCardRarity.R : roll < r + sr ? ProduceCardRarity.Sr : ProduceCardRarity.Ssr;
+    }
+
+    public static ProducePlanType PlanType(ProduceRun run)
+    {
+        return run.Master.Find<Master.IdolCard>(run.Progress.IdolCardId)?.PlanType ?? ProducePlanType.Common;
+    }
+
+    private static string? ExamEffectGroup(ProduceRun run)
+    {
+        var type = run.Master.Find<Master.IdolCard>(run.Progress.IdolCardId)?.ExamEffectType ?? ProduceExamEffectType.Unknown;
+        return type == ProduceExamEffectType.Unknown ? null : SnakeCase(type.ToString());
+    }
+
+    private static string SnakeCase(string name)
+    {
+        var builder = new System.Text.StringBuilder();
+        foreach (var ch in name)
+        {
+            if (char.IsUpper(ch) && builder.Length > 0)
+            {
+                builder.Append('_');
+            }
+            builder.Append(char.ToLowerInvariant(ch));
+        }
+        return builder.ToString();
+    }
+
+    private static List<string> Sample(ProduceRun run, List<string> pool, int count)
+    {
+        return pool.OrderBy(_ => run.Random.Next()).Take(count).ToList();
+    }
+
+    private static UserProduceProgressEffect.Types.Reward Reward(ProduceResourceType type, string id) => new()
+    {
+        ResourceType = type,
+        ResourceId = id,
+        Quantity = 1,
+    };
+}

@@ -90,7 +90,7 @@ var master = app.Services.GetRequiredService<MasterStore>();
 ProfileHandlers.Register(dispatcher, replay, master);
 if (options.ProduceEnabled)
 {
-    ProduceHandlers.Register(dispatcher, master, replay, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Produce"));
+    ProduceHandlers.Register(dispatcher, master, replay, options.ProduceRandomSeed is { } seed ? new Random(seed) : Random.Shared, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Produce"));
 }
 
 using (var seed = await app.Services.GetRequiredService<LocalAccount>().BeginAsync())

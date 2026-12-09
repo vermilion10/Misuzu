@@ -42,6 +42,8 @@ public static class ProduceLayouts
         return Layouts.GetValueOrDefault(produceId);
     }
 
+    public static int SelfLessonProducePoint(int progressLevel) => 15 + 5 * Math.Max(1, progressLevel);
+
     public static string SelfLessonId(string produceId, int period, bool sp)
     {
         return $"self_lesson-{produceId.Replace('-', '_')}-{period:00}-{(sp ? "sp" : "normal")}";
