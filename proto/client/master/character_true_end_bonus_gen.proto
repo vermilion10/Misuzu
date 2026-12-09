@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CharacterTrueEndBonus {
+  string id = 1;
+  .client.enums.ProduceType produceType = 2;
+  int32 produceVocal = 3;
+  int32 produceDance = 4;
+  int32 produceVisual = 5;
+  int32 produceVocalGrowthRatePermil = 6;
+  int32 produceDanceGrowthRatePermil = 7;
+  int32 produceVisualGrowthRatePermil = 8;
+  int32 produceStamina = 9;
+}
+
+message CharacterTrueEndBonusList {
+  repeated .client.master.CharacterTrueEndBonus list = 1;
+}

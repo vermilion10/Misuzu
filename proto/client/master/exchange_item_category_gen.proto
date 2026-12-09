@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/exchange_item_category_type_gen.proto";
+import "client/enums/item_type_gen.proto";
+import "client/enums/resource_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ExchangeItemCategory {
+  string exchangeId = 1;
+  int32 number = 2;
+  string name = 3;
+  .client.enums.ExchangeItemCategoryType categoryType = 100;
+  .client.enums.ResourceType resourceType = 101;
+  .client.enums.ItemType itemType = 102;
+}
+
+message ExchangeItemCategoryList {
+  repeated .client.master.ExchangeItemCategory list = 1;
+}

@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/time_type_gen.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserTime {
+  .client.enums.TimeType timeType = 2;
+  int64 dataOfTime = 3;
+}

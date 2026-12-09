@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_adv_type_gen.proto";
+import "client/enums/produce_split_type_gen.proto";
+import "client/enums/produce_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceSplitAdv {
+  .client.enums.ProduceType produceType = 1;
+  .client.enums.ProduceAdvType type = 2;
+  .client.enums.ProduceSplitType produceSplitTypes = 3;
+  string targetCharacterId = 4;
+  string title = 5;
+  string assetId = 6;
+}
+
+message ProduceSplitAdvList {
+  repeated .client.master.ProduceSplitAdv list = 1;
+}

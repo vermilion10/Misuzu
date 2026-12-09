@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/competition_grade_gen.proto";
+import "client/enums/competition_stage_type_gen.proto";
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/enums/produce_plan_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CompetitionSeason {
+  string id = 1;
+  string name = 2;
+  string competitionGradeLineId = 10;
+  string competitionStaticGradeId = 12;
+  string competitionPlayRewardSetId = 13;
+  string competitionWinCountRewardSetId = 14;
+  string competitionRankRewardSetId = 15;
+  string examSettingId = 16;
+  string examContestEmbedProduceCardId = 17;
+  repeated .client.master.CompetitionSeason.GradeConfig gradeConfigs = 99;
+  int64 prepareStartTime = 100;
+  int64 startTime = 101;
+  int64 endTime = 102;
+  int32 maxGroupMemberCount = 103;
+  bool isPreSeason = 500;
+  message Stage {
+    .client.enums.CompetitionStageType stageType = 1;
+    .client.enums.ProducePlanType planType = 2;
+    repeated string produceItemIds = 3;
+    string produceExamGimmickEffectGroupId = 4;
+    string produceExamBattleConfigId = 5;
+    .client.enums.ProduceExamEffectType examEffectType = 6;
+  }
+  message StageList {
+    repeated .client.master.CompetitionSeason.Stage list = 1;
+  }
+  message GradeConfig {
+    .client.enums.CompetitionGrade grade = 1;
+    repeated .client.master.CompetitionSeason.Stage stages = 2;
+  }
+  message GradeConfigList {
+    repeated .client.master.CompetitionSeason.GradeConfig list = 1;
+  }
+}
+
+message CompetitionSeasonList {
+  repeated .client.master.CompetitionSeason list = 1;
+}

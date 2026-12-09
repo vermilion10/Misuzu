@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserMission {
+  string missionId = 2;
+  int64 progress = 3;
+  repeated int64 receivedThresholds = 4;
+  bool isUnlock = 5;
+  int64 firstThresholdClearTime = 6;
+}

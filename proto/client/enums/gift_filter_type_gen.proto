@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum GiftFilterType {
+  GiftFilterType_Unknown = 0;
+  GiftFilterType_Jewel = 1;
+  GiftFilterType_IdolCard = 2;
+  GiftFilterType_SupportCard = 3;
+  GiftFilterType_Memory = 4;
+  GiftFilterType_Item = 5;
+  GiftFilterType_Costume = 6;
+  GiftFilterType_Other = 99;
+}

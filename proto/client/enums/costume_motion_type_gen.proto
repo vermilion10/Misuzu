@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum CostumeMotionType {
+  CostumeMotionType_Unknown = 0;
+  CostumeMotionType_Wait = 1;
+  CostumeMotionType_Start = 2;
+  CostumeMotionType_Finish = 3;
+  CostumeMotionType_TapReaction = 4;
+}

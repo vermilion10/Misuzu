@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum HomeType {
+  HomeType_Unknown = 0;
+  HomeType_Home = 1;
+  HomeType_Idol = 2;
+  HomeType_Contest = 3;
+  HomeType_Story = 4;
+}

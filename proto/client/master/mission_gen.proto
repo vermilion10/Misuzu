@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/mission_category_gen.proto";
+import "client/enums/mission_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Mission {
+  string id = 1;
+  string missionGroupId = 2;
+  string name = 3;
+  .client.enums.MissionCategory category = 4;
+  .client.enums.MissionType type = 5;
+  repeated string targetIds1 = 6;
+  repeated string targetIds2 = 7;
+  repeated string targetIds3 = 8;
+  int32 targetValue = 9;
+  bool isLessThanTargetValue = 13;
+  bool isEventMission = 14;
+  string missionDailyReleaseGroupId = 17;
+  int32 missionDailyReleaseDay = 18;
+  string viewConditionSetId = 50;
+  string unlockConditionSetId = 51;
+  int32 order = 99;
+}
+
+message MissionList {
+  repeated .client.master.Mission list = 1;
+}

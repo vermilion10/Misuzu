@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/enums/gift_filter_type_gen.proto";
+import "client/enums/resource_type_gen.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message GiftListRequest {
+  int32 offset = 1;
+}
+
+message GiftListResponse {
+  repeated .client.api.GiftListResponse.UserGift userGifts = 1;
+  int32 count = 2;
+  int32 offset = 3;
+  bool hasNext = 4;
+  .client.api.common.Response commonResponse = 9999;
+  message UserGift {
+    string userGiftId = 1;
+    .client.enums.ResourceType resourceType = 2;
+    string resourceId = 3;
+    int32 quantity = 4;
+    string message = 5;
+    int64 limitTime = 6;
+    int64 createdAt = 7;
+    bool isUnreceivable = 8;
+  }
+}
+
+message GiftCountResponse {
+  int32 count = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GiftListHistoryRequest {
+  repeated .client.enums.GiftFilterType filters = 1;
+  bool isDesc = 2;
+}
+
+message GiftListHistoryResponse {
+  repeated .client.api.GiftListHistoryResponse.UserGiftHistory userGiftHistories = 1;
+  .client.api.common.Response commonResponse = 9999;
+  message UserGiftHistory {
+    string userGiftId = 1;
+    .client.enums.ResourceType resourceType = 2;
+    string resourceId = 3;
+    int32 quantity = 4;
+    string message = 5;
+    int64 sentTime = 7;
+    int64 receivedTime = 6;
+  }
+}
+
+message GiftOpenRequest {
+  repeated string userGiftIds = 1;
+}
+
+message GiftOpenResponse {
+  repeated .client.common.RewardResult rewardResults = 1;
+  repeated string openedUserGiftIds = 2;
+  repeated string unopenedUserGiftIds = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Gift {
+  rpc List(.client.api.GiftListRequest) returns (.client.api.GiftListResponse);
+  rpc Count(.google.protobuf.Empty) returns (.client.api.GiftCountResponse);
+  rpc ListHistory(.client.api.GiftListHistoryRequest) returns (.client.api.GiftListHistoryResponse);
+  rpc Open(.client.api.GiftOpenRequest) returns (.client.api.GiftOpenResponse);
+}

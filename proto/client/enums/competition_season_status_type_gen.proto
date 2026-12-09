@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum CompetitionSeasonStatusType {
+  CompetitionSeasonStatusType_Unknown = 0;
+  CompetitionSeasonStatusType_OutOfTerm = 1;
+  CompetitionSeasonStatusType_PrepareStartTerm = 2;
+  CompetitionSeasonStatusType_InPlayable = 3;
+  CompetitionSeasonStatusType_NotAttended = 4;
+}

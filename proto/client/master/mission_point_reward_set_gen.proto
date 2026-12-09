@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/reward_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MissionPointRewardSet {
+  string missionPointId = 1;
+  int32 point = 2;
+  bool isFeature = 3;
+  repeated .client.common.Reward rewards = 8;
+}
+
+message MissionPointRewardSetList {
+  repeated .client.master.MissionPointRewardSet list = 1;
+}

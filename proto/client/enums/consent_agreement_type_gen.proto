@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ConsentAgreementType {
+  ConsentAgreementType_Unknown = 0;
+  ConsentAgreementType_Unanswered = 1;
+  ConsentAgreementType_Disagreement = 2;
+  ConsentAgreementType_Agreement = 3;
+}

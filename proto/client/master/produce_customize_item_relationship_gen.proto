@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceCustomizeItemRelationship {
+  string parentProduceCustomizeItemId = 1;
+  string childProduceCustomizeItemId = 2;
+}
+
+message ProduceCustomizeItemRelationshipList {
+  repeated .client.master.ProduceCustomizeItemRelationship list = 1;
+}

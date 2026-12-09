@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ConditionMinMaxType {
+  ConditionMinMaxType_Unknown = 0;
+  ConditionMinMaxType_MIN_MAX = 1;
+  ConditionMinMaxType_MIN = 2;
+  ConditionMinMaxType_MAX = 3;
+}

@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ExamAiModelType {
+  ExamAiModelType_Unknown = 0;
+  ExamAiModelType_Audition = 1;
+  ExamAiModelType_Competition = 2;
+  ExamAiModelType_Refine = 3;
+}

@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/mission_gen.proto";
+import "client/api/common/response_gen.proto";
+import "client/common/event_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message MissionListEventResponse {
+  repeated .client.common.Event events = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MissionReceiveRequest {
+  repeated .client.api.MissionReceiveRequest.Mission missions = 1;
+  repeated .client.api.MissionReceiveRequest.MissionPoint missionPoints = 2;
+  message Mission {
+    string missionId = 1;
+    int32 threshold = 2;
+  }
+  message MissionPoint {
+    string missionPointId = 1;
+    repeated int32 points = 2;
+  }
+}
+
+message MissionReceiveResponse {
+  repeated .client.common.RewardResult results = 1;
+  repeated .client.common.RewardResult missionPointResults = 2;
+  repeated .client.api.MissionReceiveResponse.MasterAchievementProgressResult masterAchievementProgressResults = 3;
+  repeated .client.api.common.Mission mainTaskResults = 4;
+  .client.api.common.Response commonResponse = 9999;
+  message MasterAchievementProgress {
+    string achievementId = 1;
+    int32 beforeThreshold = 2;
+    int32 afterThreshold = 3;
+    int32 progress = 4;
+  }
+  message MasterAchievementProgressResult {
+    string masterAchievementId = 1;
+    int32 beforeProgress = 2;
+    int32 afterProgress = 3;
+    repeated .client.api.MissionReceiveResponse.MasterAchievementProgress masterAchievementProgresses = 4;
+  }
+}
+
+message MissionReceiveGroupRequest {
+  string missionGroupId = 1;
+}
+
+message MissionReceiveGroupResponse {
+  repeated .client.common.RewardResult results = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MissionReceiveGroupAllRequest {
+  string missionGroupId = 1;
+}
+
+message MissionReceiveGroupAllResponse {
+  repeated .client.common.RewardResult groupResults = 1;
+  repeated .client.common.RewardResult results = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MissionReceivePassRequest {
+  string missionPassId = 1;
+  repeated int32 normalThresholds = 2;
+  repeated int32 premiumThresholds = 3;
+}
+
+message MissionExchangePassPointRequest {
+  string missionPassId = 1;
+  int32 threshold = 2;
+}
+
+message MissionUrlTransitionRequest {
+  string url = 1;
+}
+
+message MissionReceivePassResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MissionExchangePassPointResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MissionUrlTransitionResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Mission {
+  rpc ListEvent(.google.protobuf.Empty) returns (.client.api.MissionListEventResponse);
+  rpc Receive(.client.api.MissionReceiveRequest) returns (.client.api.MissionReceiveResponse);
+  rpc ReceiveGroup(.client.api.MissionReceiveGroupRequest) returns (.client.api.MissionReceiveGroupResponse);
+  rpc ReceiveGroupAll(.client.api.MissionReceiveGroupAllRequest) returns (.client.api.MissionReceiveGroupAllResponse);
+  rpc ReceivePass(.client.api.MissionReceivePassRequest) returns (.client.api.MissionReceivePassResponse);
+  rpc ExchangePassPoint(.client.api.MissionExchangePassPointRequest) returns (.client.api.MissionExchangePassPointResponse);
+  rpc UrlTransition(.client.api.MissionUrlTransitionRequest) returns (.client.api.MissionUrlTransitionResponse);
+}

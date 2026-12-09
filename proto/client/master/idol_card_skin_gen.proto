@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message IdolCardSkin {
+  string id = 1;
+  string idolCardId = 2;
+  string name = 3;
+  string assetId = 5;
+  string costumeHeadId = 8;
+  string costumeId = 9;
+  string musicId = 10;
+  int32 idolCardSsrAnimationStartMilliseconds = 11;
+  repeated string additionalCostumeHeadIds = 13;
+  repeated string additionalCostumeIds = 14;
+  string homeVoiceGroupId = 50;
+  string detailVoiceGroupId = 51;
+  string beforeLevelLimitRankVoiceAssetId = 52;
+  string afterLevelLimitRankVoiceAssetId = 53;
+  string produceSelectVoiceAssetId = 54;
+  string produceSelectFacialAssetId = 55;
+  string produceSelectBodyAssetId = 56;
+  string produceScheduleVoiceGroupId = 57;
+  string levelLimitRank7VoiceAssetId = 58;
+  bool hasProduceIdolAnimation = 70;
+  bool hasGashaAnimation = 71;
+  bool isProduceIdolAnimationStillCard = 72;
+  float beforeListPositionX = 100;
+  float beforeListPositionY = 101;
+  float beforeListScale = 102;
+  float afterListPositionX = 103;
+  float afterListPositionY = 104;
+  float afterListScale = 105;
+  float beforeDetailPositionX = 106;
+  float beforeDetailPositionY = 107;
+  float beforeDetailScale = 108;
+  float afterDetailPositionX = 109;
+  float afterDetailPositionY = 110;
+  float afterDetailScale = 111;
+  int32 beforeLevelLimitRankPositionPattern = 112;
+  int32 afterLevelLimitRankPositionPattern = 113;
+  float primaStellaListPositionX = 114;
+  float primaStellaListPositionY = 115;
+  float primaStellaListScale = 116;
+  float primaStellaDetailPositionX = 117;
+  float primaStellaDetailPositionY = 118;
+  float primaStellaDetailScale = 119;
+  int32 primaStellaPositionPattern = 120;
+  int64 viewStartTime = 999;
+  int64 order = 1000;
+}
+
+message IdolCardSkinList {
+  repeated .client.master.IdolCardSkin list = 1;
+}

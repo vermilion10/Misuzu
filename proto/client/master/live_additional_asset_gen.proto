@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/live_additional_asset_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message LiveAdditionalAsset {
+  string id = 1;
+  int32 number = 2;
+  string description = 3;
+  string liveAdditionalAssetConditionSetId = 4;
+  bool isReplace = 5;
+  .client.enums.LiveAdditionalAssetType liveAdditionalAssetType = 6;
+  string assetId = 21;
+  bool isUserSelectable = 22;
+  bool initialSelectableValue = 23;
+}
+
+message LiveAdditionalAssetList {
+  repeated .client.master.LiveAdditionalAsset list = 1;
+}

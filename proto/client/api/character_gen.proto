@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message CharacterCheckRosterRequest {
+  string characterId = 1;
+}
+
+message CharacterCheckRosterResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Character {
+  rpc CheckRoster(.client.api.CharacterCheckRosterRequest) returns (.client.api.CharacterCheckRosterResponse);
+}

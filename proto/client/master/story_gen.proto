@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/reward_gen.proto";
+import "client/enums/story_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Story {
+  string id = 1;
+  .client.enums.StoryType type = 2;
+  string characterId = 3;
+  string title = 4;
+  string thumbnailAssetId = 5;
+  string advAssetId = 6;
+  string viewConditionSetId = 7;
+  string unlockConditionSetId = 8;
+  .client.common.Reward reward = 12;
+  string previousStoryId = 13;
+  string dearnessStoryTitle = 14;
+  int32 order = 99;
+}
+
+message StoryList {
+  repeated .client.master.Story list = 1;
+}

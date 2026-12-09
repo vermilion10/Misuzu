@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum MusicWishListRequesterType {
+  MusicWishListRequesterType_Unknown = 0;
+  MusicWishListRequesterType_Self = 1;
+  MusicWishListRequesterType_OtherUser = 2;
+  MusicWishListRequesterType_Character = 3;
+}

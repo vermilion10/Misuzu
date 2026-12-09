@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProducerRankingTower {
+  string id = 1;
+  string towerId = 2;
+  repeated int32 layerNumbers = 4;
+}
+
+message ProducerRankingTowerList {
+  repeated .client.master.ProducerRankingTower list = 1;
+}

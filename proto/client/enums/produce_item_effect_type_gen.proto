@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceItemEffectType {
+  ProduceItemEffectType_Unknown = 0;
+  ProduceItemEffectType_ProduceEffect = 1;
+  ProduceItemEffectType_ExamStatusEnchant = 2;
+}

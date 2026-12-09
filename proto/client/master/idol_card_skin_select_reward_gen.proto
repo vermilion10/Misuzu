@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/idol_card_difficulty_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message IdolCardSkinSelectReward {
+  string id = 1;
+  string idolCardSkinId = 2;
+  string movieAssetId = 3;
+  .client.enums.IdolCardDifficultyType difficultyType = 4;
+  int32 order = 5;
+}
+
+message IdolCardSkinSelectRewardList {
+  repeated .client.master.IdolCardSkinSelectReward list = 1;
+}

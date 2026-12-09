@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceStepPhaseType {
+  ProduceStepPhaseType_Unknown = 0;
+  ProduceStepPhaseType_Before = 1;
+  ProduceStepPhaseType_After = 2;
+}

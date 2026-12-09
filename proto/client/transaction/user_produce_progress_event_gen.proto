@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceProgressEvent {
+  string produceStepEventDetailId = 2;
+  int32 number = 3;
+  int64 suggestionIndex = 4;
+  bool success = 5;
+}

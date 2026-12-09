@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package client.api.common;
+
+import "client/common/reward_gen.proto";
+import "client/enums/competition_grade_gen.proto";
+import "client/enums/competition_season_status_type_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api.Common";
+
+message CompetitionSeasonTop {
+  .client.enums.CompetitionSeasonStatusType statusType = 1;
+  int32 rank = 2;
+  int64 highScore = 4;
+  int32 remainingDailyPlayCount = 6;
+  int64 startTime = 100;
+  int64 endTime = 101;
+  bool isPreSeason = 199;
+}
+
+message CompetitionPreSeasonResult {
+  int64 seasonStartTime = 1;
+  int64 seasonEndTime = 2;
+  .client.enums.CompetitionGrade beforeGrade = 3;
+  int64 rank = 4;
+  int64 totalHighScore = 5;
+  repeated .client.common.Reward rewards = 6;
+}

@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_step_type_gen.proto";
+import "client/enums/tutorial_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message TutorialProduceStep {
+  .client.enums.TutorialType tutorialType = 1;
+  string idolCardId = 2;
+  int32 stepNumber = 3;
+  int32 tutorialStep = 4;
+  .client.enums.ProduceStepType stepType = 5;
+  string name = 6;
+  bool produceStepRefresh = 8;
+  string produceStepLessonId = 9;
+  int32 progressLevel = 10;
+  int32 produceNavigationNumber = 11;
+  int32 rankThreshold = 200;
+  int32 parameterBaseLine = 201;
+  int32 baseScore = 202;
+  int32 forceEndScore = 203;
+  string produceExamBattleNpcGroupId = 204;
+  string produceExamBattleConfigId = 206;
+  string produceExamGimmickEffectGroupId = 207;
+}
+
+message TutorialProduceStepList {
+  repeated .client.master.TutorialProduceStep list = 1;
+}

@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.options.check_option;
+
+import "google/protobuf/descriptor.proto";
+import "client/enums/error_code_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api.Options";
+
+message CheckOption {
+  bool disableGameAuthToken = 1;
+  bool disableMasterVersion = 2;
+  bool enableResponseCache = 3;
+  bool enableRequestSignature = 4;
+}
+
+message ErrorOption {
+  repeated .client.enums.ErrorCode errorCodes = 1;
+}

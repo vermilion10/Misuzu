@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/push_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CharacterPushMessage {
+  string characterId = 1;
+  .client.enums.PushType type = 2;
+  int32 number = 3;
+  string title = 4;
+  string message = 5;
+}
+
+message CharacterPushMessageList {
+  repeated .client.master.CharacterPushMessage list = 1;
+}

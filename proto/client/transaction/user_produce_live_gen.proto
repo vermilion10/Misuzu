@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/produce_live_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceLive {
+  string musicId = 2;
+  .client.enums.ProduceLiveType liveType = 3;
+  bool viewed = 4;
+  repeated string unlockCharacterIds = 5;
+  repeated string viewedCharacterIds = 6;
+}

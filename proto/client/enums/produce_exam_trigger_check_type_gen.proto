@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceExamTriggerCheckType {
+  ProduceExamTriggerCheckType_Unknown = 0;
+  ProduceExamTriggerCheckType_Not = 1;
+}

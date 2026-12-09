@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/enums/mission_type_gen.proto";
+import "client/enums/trail_square_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message TrailTopRequest {
+  string trailId = 1;
+}
+
+message TrailTopResponse {
+  string trailId = 1;
+  string name = 2;
+  string characterId = 3;
+  string titleAssetId = 10;
+  string bgmAssetId = 11;
+  repeated .client.api.TrailTopResponse.Square squares = 21;
+  repeated .client.api.TrailTopResponse.Mission missions = 22;
+  int32 squareNumber = 23;
+  int32 beforeSquareNumber = 30;
+  int32 afterSquareNumber = 31;
+  repeated .client.api.TrailTopResponse.MissionResult missionResults = 32;
+  repeated .client.common.RewardResult squareRewards = 33;
+  bool isFirstView = 34;
+  int32 overflowSquareCount = 35;
+  int64 startTime = 100;
+  int64 endTime = 101;
+  int64 closeTime = 102;
+  .client.api.common.Response commonResponse = 9999;
+  message Square {
+    int32 number = 1;
+    .client.enums.TrailSquareType squareType = 2;
+    repeated .client.common.Reward rewards = 3;
+    string relatedStoryEventId = 20;
+  }
+  message Mission {
+    int32 trailMissionNumber = 1;
+    string name = 2;
+    int32 threshold = 3;
+    int32 advanceCount = 4;
+    int64 progress = 5;
+    .client.enums.MissionType missionType = 6;
+    repeated string targetIds1 = 7;
+    repeated string targetIds2 = 8;
+    repeated string targetIds3 = 9;
+  }
+  message MissionResult {
+    int32 trailMissionNumber = 1;
+    int32 completionCount = 2;
+  }
+}
+
+service Trail {
+  rpc Top(.client.api.TrailTopRequest) returns (.client.api.TrailTopResponse);
+}

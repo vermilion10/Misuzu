@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum RefineActionStatusType {
+  RefineActionStatusType_Unknown = 0;
+  RefineActionStatusType_Start = 1;
+  RefineActionStatusType_End = 2;
+}

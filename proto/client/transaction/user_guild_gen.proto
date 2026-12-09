@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/guild_join_type_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserGuild {
+  .client.enums.GuildJoinType joinType = 999;
+}

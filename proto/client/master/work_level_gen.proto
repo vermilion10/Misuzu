@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/work_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message WorkLevel {
+  .client.enums.WorkType type = 1;
+  int32 level = 2;
+  string unlockConditionSetId = 3;
+}
+
+message WorkLevelList {
+  repeated .client.master.WorkLevel list = 1;
+}

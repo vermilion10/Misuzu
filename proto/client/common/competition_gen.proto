@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/common/exam_contest_gen.proto";
+import "client/common/memory_gen.proto";
+import "client/enums/competition_stage_section_type_gen.proto";
+import "client/enums/competition_stage_type_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message CompetitionDeckSetupMemorySlot {
+  .client.enums.CompetitionStageSectionType sectionType = 1;
+  .client.common.ContestDeckMemorySetup mainMemory = 2;
+  .client.common.ContestDeckMemorySetup subMemory = 3;
+}
+
+message CompetitionDeckSetup {
+  repeated .client.common.CompetitionDeckSetup.Stage stages = 1;
+  message Stage {
+    .client.enums.CompetitionStageType stageType = 1;
+    repeated .client.common.CompetitionDeckSetupMemorySlot slots = 2;
+  }
+}
+
+message CompetitionDeck {
+  repeated .client.common.CompetitionStage stages = 1;
+}
+
+message CompetitionStage {
+  .client.enums.CompetitionStageType stageType = 1;
+  repeated .client.common.ExamContestSection sections = 2;
+}

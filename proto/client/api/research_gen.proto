@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/event_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/common/research_gen.proto";
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/enums/skill_rarity_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message ResearchGetResponse {
+  string researchId = 1;
+  string titleAssetId = 2;
+  string bgmAssetId = 3;
+  string missionGroupId = 4;
+  string rerollItemId = 5;
+  .client.enums.SkillRarity ignoreMemoryAbilityRarity = 6;
+  int32 maxMemoryAbilityLockCount = 7;
+  repeated string produceGroupIds = 8;
+  repeated .client.enums.ProduceExamEffectType playableExamEffectTypes = 9;
+  repeated string externalProduceCardIds = 10;
+  repeated string memoryPickupProduceCardIds = 11;
+  repeated string produceItemIds = 12;
+  .client.common.EventBonus eventBonus = 13;
+  string exchangeId = 14;
+  string exchangeConsumptionItemId = 15;
+  repeated .client.common.ResearchPointReward pointRewards = 16;
+  bool isMemoryProduceCardPickupDisable = 17;
+  int32 currentPoint = 18;
+  repeated string excludeRerollMemoryAbilityProduceGroupIds = 19;
+  int64 startTime = 100;
+  int64 endTime = 101;
+  int64 closeTime = 102;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ResearchRankingRequest {
+  string characterId = 1;
+}
+
+message ResearchRankingResponse {
+  .client.api.ResearchRankingResponse.Rank selfRank = 1;
+  repeated .client.api.ResearchRankingResponse.Rank ranks = 2;
+  .client.api.common.Response commonResponse = 9999;
+  message Rank {
+    int32 rank = 1;
+    int32 auditionScore = 2;
+    string produceGroupId = 3;
+    string idolCardId = 6;
+    string idolCardSkinId = 4;
+    string userMemoryId = 5;
+    .client.common.SimpleProfile profile = 99;
+  }
+}
+
+message ResearchRerollMemoryRequest {
+  string userMemoryId = 1;
+  repeated bool memoryAbilityRerollLocks = 2;
+}
+
+message ResearchChangeMemoryProduceCardPickupRequest {
+  bool disable = 1;
+}
+
+message ResearchChangeMemoryProduceCardPickupResponse {
+  bool disable = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ResearchRerollMemoryResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Research {
+  rpc Get(.google.protobuf.Empty) returns (.client.api.ResearchGetResponse);
+  rpc Ranking(.client.api.ResearchRankingRequest) returns (.client.api.ResearchRankingResponse);
+  rpc RerollMemory(.client.api.ResearchRerollMemoryRequest) returns (.client.api.ResearchRerollMemoryResponse);
+  rpc ChangeMemoryProduceCardPickup(.client.api.ResearchChangeMemoryProduceCardPickupRequest) returns (.client.api.ResearchChangeMemoryProduceCardPickupResponse);
+}

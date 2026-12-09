@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserDearnessStory {
+  string characterId = 2;
+  int32 dearnessLevel = 3;
+  bool satisfyDearnessProduceConditionSet = 4;
+  int64 readTime = 5;
+  bool read = 6;
+  bool itemUnlocked = 7;
+  bool itemRead = 9;
+}

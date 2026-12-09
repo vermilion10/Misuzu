@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceGuideProduceCardSampleDeckCategory {
+  string id = 1;
+  string label = 2;
+  repeated string produceCardIds = 3;
+}
+
+message ProduceGuideProduceCardSampleDeckCategoryList {
+  repeated .client.master.ProduceGuideProduceCardSampleDeckCategory list = 1;
+}

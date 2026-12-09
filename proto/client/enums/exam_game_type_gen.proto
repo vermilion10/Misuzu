@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ExamGameType {
+  ExamGameType_Unknown = 0;
+  ExamGameType_ProduceLesson = 1;
+  ExamGameType_ProduceAudition = 2;
+  ExamGameType_PvpRate = 3;
+  ExamGameType_Tower = 4;
+  ExamGameType_GvgRaid = 5;
+  ExamGameType_Tour = 6;
+}

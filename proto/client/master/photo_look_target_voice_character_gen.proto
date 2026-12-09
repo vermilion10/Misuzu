@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message PhotoLookTargetVoiceCharacter {
+  string characterId = 1;
+  int32 number = 2;
+  string voiceAssetId = 3;
+}
+
+message PhotoLookTargetVoiceCharacterList {
+  repeated .client.master.PhotoLookTargetVoiceCharacter list = 1;
+}

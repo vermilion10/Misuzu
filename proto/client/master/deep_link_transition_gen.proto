@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message DeepLinkTransition {
+  string type = 2;
+}
+
+message DeepLinkTransitionList {
+  repeated .client.master.DeepLinkTransition list = 1;
+}

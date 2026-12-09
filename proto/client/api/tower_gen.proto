@@ -1,0 +1,287 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/exam_battle_gen.proto";
+import "client/common/exam_gen.proto";
+import "client/common/memory_gen.proto";
+import "client/common/producer_ranking_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/common/startup_notification_gen.proto";
+import "client/common/tower_gen.proto";
+import "client/enums/deck_recommend_type_gen.proto";
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message TowerRankingSeason {
+  int64 startTime = 1;
+  int64 endTime = 2;
+  int64 aggregationEndTime = 3;
+  bool inAggregation = 4;
+}
+
+message TowerTopResponse {
+  repeated .client.api.TowerTopResponse.Tower towers = 1;
+  int32 previousTotalClearRank = 2;
+  int32 nextTotalClearRank = 3;
+  .client.common.Reward nextReward = 4;
+  repeated .client.common.StartupNotification startupNotifications = 5;
+  repeated .client.api.TowerRankingSeason towerRankingSeasons = 6;
+  .client.api.common.Response commonResponse = 9999;
+  message Tower {
+    string id = 1;
+    int32 layerCount = 2;
+    bool hasLayerCountReward = 3;
+  }
+}
+
+message TowerListLayersRequest {
+  string towerId = 1;
+}
+
+message TowerListLayersResponse {
+  repeated .client.api.TowerListLayersResponse.TowerLayer layers = 1;
+  repeated .client.api.TowerRankingSeason towerRankingSeasons = 2;
+  .client.api.common.Response commonResponse = 9999;
+  message TowerLayer {
+    int32 number = 1;
+    string unlockConditionSetId = 2;
+    int32 clearRank = 3;
+    repeated .client.api.TowerListLayersResponse.TowerLayerRank ranks = 4;
+    repeated .client.common.Reward rewards = 5;
+  }
+  message TowerLayerRank {
+    int32 rank = 1;
+    int32 examBattleRank = 2;
+    repeated .client.common.ExamTriggerCount examTriggerCounts = 3;
+    .client.common.Reward reward = 4;
+  }
+}
+
+message TowerGetLayerRequest {
+  string towerId = 1;
+  int32 number = 2;
+}
+
+message TowerGetLayerResponse {
+  int32 maxSubMemoryCount = 1;
+  repeated .client.api.TowerGetLayerResponse.Exam exams = 2;
+  string bgmAssetId = 3;
+  string winTimelineAssetId = 4;
+  string loseTimelineAssetId = 5;
+  string examTimelineAssetId = 6;
+  int64 rankingHighestScore = 7;
+  .client.api.common.Response commonResponse = 9999;
+  message Exam {
+    .client.enums.ProduceExamEffectType examEffectType = 1;
+    int32 parameterBaseLine = 2;
+    int32 baseScore = 3;
+    repeated string produceItemIds = 4;
+    string produceExamGimmickEffectGroupId = 5;
+    string produceExamBattleConfigId = 6;
+    string produceExamBattleNpcGroupId = 7;
+  }
+}
+
+message TowerStartRequest {
+  string towerId = 1;
+  int32 number = 2;
+}
+
+message TowerStartResponse {
+  int64 seed = 1;
+  string idolCardId = 100;
+  int32 maxStamina = 101;
+  int32 vocalPermil = 102;
+  int32 dancePermil = 103;
+  int32 visualPermil = 104;
+  repeated .client.common.ProduceCard produceCards = 105;
+  repeated string produceItemIds = 106;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TowerEndRequest {
+  int64 seed = 1;
+  .client.common.ExamBattleResult result = 2;
+  repeated .client.common.ExamTurnEndLog turnEndLogs = 3;
+}
+
+message TowerEndResponse {
+  repeated .client.common.RewardResult results = 1;
+  .client.common.ProducerRankingResult producerRankingResult = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TowerCheckRequest {
+  int64 seed = 1;
+}
+
+message TowerCheckResponse {
+  bool isCurrentTower = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TowerUpdateMemoryDeckRequest {
+  string towerId = 1;
+  repeated string memoryIds = 2;
+  .client.enums.DeckRecommendType recommendType = 3;
+}
+
+message TowerReceiveLayerCountRewardRequest {
+  string targetTowerId = 1;
+  int32 targetNumber = 2;
+}
+
+message TowerReceiveLayerCountRewardResponse {
+  repeated .client.common.RewardResult result = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TowerReceiveTotalClearRankRewardRequest {
+  int32 targetRank = 1;
+}
+
+message TowerReceiveTotalClearRankRewardResponse {
+  repeated .client.common.RewardResult result = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TowerListLayerPlayerHistoriesRequest {
+  string towerId = 1;
+  int32 number = 2;
+}
+
+message TowerListLayerPlayerHistoriesResponse {
+  repeated .client.common.TowerLayerHistory histories = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TowerRank {
+  .client.common.SimpleProfile profile = 1;
+  int32 rank = 2;
+  int64 score = 3;
+}
+
+message TowerRankingResult {
+  repeated .client.api.TowerRank towerRanks = 1;
+  int32 selfRank = 2;
+  int32 selfHighestRank = 3;
+  int64 selfHighestScore = 4;
+}
+
+message TowerGetRankingRequest {
+  string towerId = 1;
+}
+
+message TowerGetRankingResponse {
+  .client.api.TowerRankingResult towerRankingResult = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TowerGetPastSeasonRankingRequest {
+  int64 seasonStartYear = 1;
+  int64 seasonStartMonth = 2;
+  string towerId = 3;
+}
+
+message TowerGetPastSeasonRankingResponse {
+  .client.api.TowerRankingResult towerRankingResult = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TowerGetLayerIdolCardRankingRequest {
+  string towerId = 1;
+  int32 number = 2;
+  string idolCardId = 3;
+}
+
+message TowerGetLayerIdolCardRankingResponse {
+  .client.api.TowerRankingResult towerRankingResult = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TowerGetPastSeasonLayerIdolCardRankingRequest {
+  int64 seasonStartYear = 1;
+  int64 seasonStartMonth = 2;
+  string towerId = 3;
+  int32 number = 4;
+  string idolCardId = 5;
+}
+
+message TowerGetPastSeasonLayerIdolCardRankingResponse {
+  .client.api.TowerRankingResult towerRankingResult = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TowerRankingCache {
+  string idolCardId = 1;
+  repeated .client.api.TowerRank ranks = 2;
+  int64 selfHighestScore = 3;
+  int32 selfHighestRank = 4;
+}
+
+message TowerGetLayerIdolCardRankingTopRequest {
+  string towerId = 1;
+  int32 number = 2;
+}
+
+message TowerGetLayerIdolCardRankingTopResponse {
+  repeated .client.api.TowerRankingCache rankingCaches = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TowerGetPastSeasonLayerIdolCardRankingTopRequest {
+  int64 seasonStartYear = 1;
+  int64 seasonStartMonth = 2;
+  string towerId = 3;
+  int32 number = 4;
+}
+
+message TowerGetPastSeasonLayerIdolCardRankingTopResponse {
+  repeated .client.api.TowerRankingCache rankingCaches = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TowerGetRankingDeckRequest {
+  string towerId = 1;
+  int32 number = 2;
+  string idolCardId = 3;
+  string publicUserId = 4;
+}
+
+message TowerGetRankingDeckResponse {
+  repeated .client.common.Memory memories = 1;
+  bool isDefaultMemory = 2;
+  repeated .client.common.ProduceCardConversion produceCardConversions = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TowerUpdateMemoryDeckResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Tower {
+  rpc Top(.google.protobuf.Empty) returns (.client.api.TowerTopResponse);
+  rpc ListLayers(.client.api.TowerListLayersRequest) returns (.client.api.TowerListLayersResponse);
+  rpc GetLayer(.client.api.TowerGetLayerRequest) returns (.client.api.TowerGetLayerResponse);
+  rpc Start(.client.api.TowerStartRequest) returns (.client.api.TowerStartResponse);
+  rpc End(.client.api.TowerEndRequest) returns (.client.api.TowerEndResponse);
+  rpc Check(.client.api.TowerCheckRequest) returns (.client.api.TowerCheckResponse);
+  rpc UpdateMemoryDeck(.client.api.TowerUpdateMemoryDeckRequest) returns (.client.api.TowerUpdateMemoryDeckResponse);
+  rpc ReceiveLayerCountReward(.client.api.TowerReceiveLayerCountRewardRequest) returns (.client.api.TowerReceiveLayerCountRewardResponse);
+  rpc ReceiveTotalClearRankReward(.client.api.TowerReceiveTotalClearRankRewardRequest) returns (.client.api.TowerReceiveTotalClearRankRewardResponse);
+  rpc ListLayerPlayerHistories(.client.api.TowerListLayerPlayerHistoriesRequest) returns (.client.api.TowerListLayerPlayerHistoriesResponse);
+  rpc GetRanking(.client.api.TowerGetRankingRequest) returns (.client.api.TowerGetRankingResponse);
+  rpc GetPastSeasonRanking(.client.api.TowerGetPastSeasonRankingRequest) returns (.client.api.TowerGetPastSeasonRankingResponse);
+  rpc GetLayerIdolCardRanking(.client.api.TowerGetLayerIdolCardRankingRequest) returns (.client.api.TowerGetLayerIdolCardRankingResponse);
+  rpc GetPastSeasonLayerIdolCardRanking(.client.api.TowerGetPastSeasonLayerIdolCardRankingRequest) returns (.client.api.TowerGetPastSeasonLayerIdolCardRankingResponse);
+  rpc GetLayerIdolCardRankingTop(.client.api.TowerGetLayerIdolCardRankingTopRequest) returns (.client.api.TowerGetLayerIdolCardRankingTopResponse);
+  rpc GetPastSeasonLayerIdolCardRankingTop(.client.api.TowerGetPastSeasonLayerIdolCardRankingTopRequest) returns (.client.api.TowerGetPastSeasonLayerIdolCardRankingTopResponse);
+  rpc GetRankingDeck(.client.api.TowerGetRankingDeckRequest) returns (.client.api.TowerGetRankingDeckResponse);
+}

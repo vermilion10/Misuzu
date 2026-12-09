@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_plan_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceDescriptionProducePlan {
+  .client.enums.ProducePlanType type = 1;
+  string name = 2;
+  string produceDescriptionLabelId = 10;
+  string planDetailProduceDescriptionLabelId = 11;
+}
+
+message ProduceDescriptionProducePlanList {
+  repeated .client.master.ProduceDescriptionProducePlan list = 1;
+}

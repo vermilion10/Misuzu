@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/resource_origin_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CostumeHead {
+  string id = 1;
+  string characterId = 2;
+  string name = 3;
+  string hairAssetId = 4;
+  string faceAssetId = 5;
+  string description = 6;
+  .client.enums.ResourceOriginType resourceOriginType = 7;
+  string targetId = 8;
+  bool isTraining = 9;
+  bool noGashaAppeal = 10;
+  string viewConditionSetId = 97;
+  int64 viewStartTime = 98;
+  int32 order = 99;
+}
+
+message CostumeHeadList {
+  repeated .client.master.CostumeHead list = 1;
+}

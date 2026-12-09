@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/common/produce_gen.proto";
+import "client/enums/produce_exam_result_type_gen.proto";
+import "client/enums/produce_parameter_type_gen.proto";
+import "client/enums/produce_step_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceProgressSchedule {
+  int32 stepNumber = 2;
+  int32 addStepLevel = 3;
+  string vocalProduceStepSelfLessonId = 30;
+  string vocalSpProduceStepSelfLessonId = 31;
+  string danceProduceStepSelfLessonId = 33;
+  string danceSpProduceStepSelfLessonId = 34;
+  string visualProduceStepSelfLessonId = 36;
+  string visualSpProduceStepSelfLessonId = 37;
+  string legendVocalProduceStepLessonId = 51;
+  string legendVocalSpProduceStepLessonId = 52;
+  string legendDanceProduceStepLessonId = 54;
+  string legendDanceSpProduceStepLessonId = 55;
+  string legendVisualProduceStepLessonId = 57;
+  string legendVisualSpProduceStepLessonId = 58;
+  string vocalProduceStepOpenLessonId = 60;
+  string vocalSpProduceStepOpenLessonId = 61;
+  string vocalStarProduceStepOpenLessonId = 62;
+  string vocalSpStarProduceStepOpenLessonId = 63;
+  string danceProduceStepOpenLessonId = 65;
+  string danceSpProduceStepOpenLessonId = 66;
+  string danceStarProduceStepOpenLessonId = 67;
+  string danceSpStarProduceStepOpenLessonId = 68;
+  string visualProduceStepOpenLessonId = 70;
+  string visualSpProduceStepOpenLessonId = 71;
+  string visualStarProduceStepOpenLessonId = 72;
+  string visualSpStarProduceStepOpenLessonId = 73;
+  repeated .client.enums.ProduceStepType stepTypes = 24;
+  repeated .client.enums.ProduceParameterType stepSubParameterTypes = 23;
+  .client.enums.ProduceStepType selectedStepType = 25;
+  .client.enums.ProduceExamResultType examResultType = 26;
+  int32 refreshStamina = 27;
+  int32 auditionRank = 28;
+  repeated .client.common.AuditionNpcResult auditionNpcs = 83;
+  int32 stepSelectNumber = 41;
+  int32 maxAuditionStepSelectNumber = 42;
+}

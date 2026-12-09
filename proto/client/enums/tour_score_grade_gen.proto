@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum TourScoreGrade {
+  TourScoreGrade_Unknown = 0;
+  TourScoreGrade_F = 1;
+  TourScoreGrade_E = 2;
+  TourScoreGrade_D = 3;
+  TourScoreGrade_C = 4;
+  TourScoreGrade_C_PLUS = 5;
+  TourScoreGrade_B = 6;
+  TourScoreGrade_B_PLUS = 7;
+  TourScoreGrade_A = 8;
+  TourScoreGrade_A_PLUS = 9;
+  TourScoreGrade_S = 10;
+  TourScoreGrade_S_PLUS = 11;
+  TourScoreGrade_SS = 12;
+  TourScoreGrade_SS_PLUS = 13;
+}

@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/idol_card_level_limit_rank_gen.proto";
+import "client/enums/idol_card_rarity_gen.proto";
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/enums/produce_plan_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message IdolCard {
+  string id = 1;
+  string characterId = 2;
+  string originalIdolCardSkinId = 3;
+  string assetId = 4;
+  string name = 5;
+  .client.enums.IdolCardRarity rarity = 7;
+  bool isLimited = 8;
+  bool disableIdolCardCharacterPiece = 9;
+  string anotherCostumeHeadId = 11;
+  string anotherCostumeId = 12;
+  string idolCardPotentialId = 13;
+  string idolCardPotentialProduceSkillId = 14;
+  string idolCardLevelLimitId = 15;
+  string idolCardLevelLimitProduceSkillId = 16;
+  .client.enums.IdolCardLevelLimitRank maxIdolCardLevelLimitRank = 18;
+  repeated string additionalAnotherCostumeHeadIds = 19;
+  repeated string additionalAnotherCostumeIds = 20;
+  .client.enums.ProducePlanType planType = 30;
+  string idolCardLevelLimitStatusUpId = 31;
+  int32 produceVocal = 32;
+  int32 produceDance = 33;
+  int32 produceVisual = 34;
+  int32 produceVocalGrowthRatePermil = 35;
+  int32 produceDanceGrowthRatePermil = 36;
+  int32 produceVisualGrowthRatePermil = 37;
+  int32 produceStamina = 38;
+  string produceStepAuditionDifficultyId = 39;
+  string examInitialDeckId = 42;
+  string produceCardId = 43;
+  string beforeProduceItemId = 44;
+  string afterProduceItemId = 45;
+  .client.enums.ProduceExamEffectType examEffectType = 48;
+  string produceChallengeSlotId = 49;
+  .client.enums.ProduceExamEffectType showExamEffectType = 50;
+  string secondProduceCardId = 51;
+  string beforeLevelLimitProduceItemId = 52;
+  string afterLevelLimitProduceItemId = 53;
+  string primaStellaConsumptionSetId = 55;
+  string idolCardPrimaStellaProduceSkillId = 56;
+  string primaStellaAchievementId = 57;
+  string potentialRankVoiceAssetId = 72;
+  string produceSelectVoiceAssetId = 75;
+  string produceScheduleFrontVoiceGroupId = 76;
+  string produceScheduleBackVoiceGroupId = 77;
+  string useProduceCardVoiceAssetId = 78;
+  string useSecondProduceCardVoiceAssetId = 79;
+  string usePrimaStellaProduceCardVoiceAssetId = 80;
+  string primaStellaVoiceAssetId = 81;
+  int64 viewStartTime = 999;
+  int64 order = 1000;
+  repeated string produceStoryIds = 1005;
+  repeated string achievementIds = 1004;
+}
+
+message IdolCardList {
+  repeated .client.master.IdolCard list = 1;
+}

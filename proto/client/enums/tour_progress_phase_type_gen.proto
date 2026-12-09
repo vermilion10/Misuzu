@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum TourProgressPhaseType {
+  TourProgressPhaseType_Unknown = 0;
+  TourProgressPhaseType_Progress = 1;
+  TourProgressPhaseType_ExamEnd = 2;
+}

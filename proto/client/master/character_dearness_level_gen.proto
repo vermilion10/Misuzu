@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/reward_gen.proto";
+import "client/enums/produce_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CharacterDearnessLevel {
+  string characterId = 1;
+  int32 dearnessLevel = 2;
+  string advAssetId = 3;
+  string storyId = 4;
+  string produceConditionDescription = 6;
+  string produceConditionAchievementId = 7;
+  int32 produceConditionAchievementThreshold = 8;
+  repeated .client.master.CharacterDearnessLevel.ProduceSkill produceSkills = 13;
+  repeated .client.common.Reward rewards = 17;
+  bool ignoreReport = 18;
+  string itemUnlockConditionSetId = 19;
+  string advConditionBranchId = 20;
+  string advOverrideCostumeId = 21;
+  bool isStepThresholdLevel = 30;
+  bool isTargetLevel = 31;
+  string targetDescription = 32;
+  .client.enums.ProduceType trueEndAchievementProduceType = 33;
+  int32 dearnessPointThreshold = 34;
+  int32 storyGroupOrder = 90;
+  message ProduceSkill {
+    string id = 1;
+    int32 level = 2;
+  }
+  message ProduceSkillList {
+    repeated .client.master.CharacterDearnessLevel.ProduceSkill list = 1;
+  }
+}
+
+message CharacterDearnessLevelList {
+  repeated .client.master.CharacterDearnessLevel list = 1;
+}

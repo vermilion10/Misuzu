@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum FriendStatusType {
+  FriendStatusType_Unknown = 0;
+  FriendStatusType_None = 1;
+  FriendStatusType_MutualFollow = 2;
+  FriendStatusType_Follow = 3;
+  FriendStatusType_Follower = 4;
+}

@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/platform_type_gen.proto";
+import "client/enums/rule_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Rule {
+  .client.enums.RuleType type = 1;
+  .client.enums.PlatformType platformType = 2;
+  int32 number = 3;
+  string html = 4;
+}
+
+message RuleList {
+  repeated .client.master.Rule list = 1;
+}

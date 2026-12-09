@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/enums/result_grade_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message ProduceSeasonRankingTopRequest {
+  string produceGroupId = 1;
+  string characterId = 2;
+}
+
+message ProduceSeasonRankingTopResponse {
+  repeated .client.api.ProduceSeasonRanking rankings = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceSeasonRankingTopHistoryRequest {
+  string produceSeasonId = 1;
+  string produceGroupId = 2;
+  string characterId = 3;
+}
+
+message ProduceSeasonRankingTopHistoryResponse {
+  repeated .client.api.ProduceSeasonRanking rankings = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceSeasonRankingRequest {
+  string produceGroupId = 1;
+  string idolCardId = 2;
+}
+
+message ProduceSeasonRankingResponse {
+  .client.api.ProduceSeasonRank selfRank = 1;
+  repeated .client.api.ProduceSeasonRank ranks = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceSeasonRankingHistoryRequest {
+  string produceSeasonId = 1;
+  string produceGroupId = 2;
+  string idolCardId = 3;
+}
+
+message ProduceSeasonRankingHistoryResponse {
+  .client.api.ProduceSeasonRank selfRank = 1;
+  repeated .client.api.ProduceSeasonRank ranks = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceSeasonRank {
+  .client.common.SimpleProfile profile = 1;
+  int32 rank = 2;
+  int32 score = 3;
+  .client.enums.ResultGrade grade = 4;
+  string userMemoryId = 5;
+}
+
+message ProduceSeasonRanking {
+  string idolCardId = 1;
+  .client.api.ProduceSeasonRank selfRank = 2;
+  repeated .client.api.ProduceSeasonRank topRanks = 3;
+}
+
+service ProduceSeason {
+  rpc RankingTop(.client.api.ProduceSeasonRankingTopRequest) returns (.client.api.ProduceSeasonRankingTopResponse);
+  rpc RankingTopHistory(.client.api.ProduceSeasonRankingTopHistoryRequest) returns (.client.api.ProduceSeasonRankingTopHistoryResponse);
+  rpc Ranking(.client.api.ProduceSeasonRankingRequest) returns (.client.api.ProduceSeasonRankingResponse);
+  rpc RankingHistory(.client.api.ProduceSeasonRankingHistoryRequest) returns (.client.api.ProduceSeasonRankingHistoryResponse);
+}

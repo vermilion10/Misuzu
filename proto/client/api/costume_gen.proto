@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/enums/costume_set_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message CostumeSetRequest {
+  string characterId = 1;
+  .client.enums.CostumeSetType setType = 2;
+  string costumeHeadId = 3;
+  string costumeId = 4;
+}
+
+message CostumeCheckRequest {
+  string costumeHeadId = 1;
+  string costumeId = 2;
+}
+
+message CostumeSetRandomRequest {
+  .client.enums.CostumeSetType setType = 1;
+  repeated .client.api.CostumeSetRandomRequest.RandomCharacterCostume randomCharacterCostumes = 2;
+  message RandomCharacterCostume {
+    string characterId = 1;
+    bool useDefaultCostumeHead = 2;
+    repeated string excludeCostumeIds = 3;
+    repeated string excludeCostumeHeadIds = 4;
+  }
+}
+
+message CostumeSetResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CostumeCheckResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CostumeSetRandomResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Costume {
+  rpc Set(.client.api.CostumeSetRequest) returns (.client.api.CostumeSetResponse);
+  rpc Check(.client.api.CostumeCheckRequest) returns (.client.api.CostumeCheckResponse);
+  rpc SetRandom(.client.api.CostumeSetRandomRequest) returns (.client.api.CostumeSetRandomResponse);
+}

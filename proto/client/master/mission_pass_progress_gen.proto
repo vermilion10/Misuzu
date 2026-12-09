@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/reward_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MissionPassProgress {
+  string missionPassId = 1;
+  int32 threshold = 2;
+  .client.common.Reward normalReward = 6;
+  .client.common.Reward premiumReward = 10;
+  bool feature = 11;
+  bool repeat = 12;
+  int32 repeatPoint = 13;
+}
+
+message MissionPassProgressList {
+  repeated .client.master.MissionPassProgress list = 1;
+}

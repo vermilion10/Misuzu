@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceStepLessonLevel {
+  string id = 1;
+  int32 progressLevel = 2;
+  int32 limitTurn = 4;
+  int32 successThreshold = 5;
+  int32 resultTargetValueLimit = 6;
+}
+
+message ProduceStepLessonLevelList {
+  repeated .client.master.ProduceStepLessonLevel list = 1;
+}

@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/character_personality_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Character {
+  string id = 1;
+  string lastName = 2;
+  string firstName = 3;
+  string alphabetLastName = 4;
+  string alphabetFirstName = 5;
+  bool isPlayable = 6;
+  .client.enums.CharacterPersonalityType personalityType = 7;
+  string characterTrueEndBonusId = 8;
+  repeated string achievementIds = 12;
+  string masterAchievementId = 15;
+  repeated string idolCardIds = 16;
+  repeated string supportCardIds = 17;
+  string changeCostumeConditionSetId = 18;
+  string viewConditionSetId = 19;
+  string normalCostumeHeadId = 20;
+  string trainingCostumeHeadId = 21;
+  string liveCostumeHeadId = 22;
+  string normalCostumeId = 23;
+  string trainingCostumeId = 24;
+  string liveCostumeId = 25;
+  string dearnessMissionGroupId = 28;
+  string dearnessStoryUnlockItemId = 29;
+  repeated string produceCardIds = 30;
+  repeated string otherStoryIds = 34;
+  string potentialRank1VoiceAssetId = 40;
+  string potentialRank3VoiceAssetId = 41;
+  string potentialRank4VoiceAssetId = 42;
+  string useProduceCardVoiceAssetId = 43;
+  float standingListPositionX = 50;
+  float standingListPositionY = 51;
+  float rosterDetailPositionX = 52;
+  float rosterDetailPositionY = 53;
+  float storyPositionX = 56;
+  float storyPositionY = 57;
+  float produceHighScorePositionX = 58;
+  float produceHighScorePositionY = 59;
+  float produceHighScoreRushPositionX = 60;
+  float produceHighScoreRushPositionY = 61;
+  int32 order = 99;
+}
+
+message CharacterList {
+  repeated .client.master.Character list = 1;
+}

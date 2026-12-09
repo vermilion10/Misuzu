@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/media_movie_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MediaMovieLabel {
+  .client.enums.MediaMovieType mediaMovieType = 1;
+  string name = 2;
+  int32 order = 99;
+}
+
+message MediaMovieLabelList {
+  repeated .client.master.MediaMovieLabel list = 1;
+}

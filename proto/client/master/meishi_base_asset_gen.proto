@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/meishi_base_asset_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MeishiBaseAsset {
+  string id = 1;
+  string name = 2;
+  bool isDefault = 3;
+  .client.enums.MeishiBaseAssetType meishiBaseAssetType = 4;
+  int32 order = 99;
+}
+
+message MeishiBaseAssetList {
+  repeated .client.master.MeishiBaseAsset list = 1;
+}

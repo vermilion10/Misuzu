@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum MediaMovieType {
+  MediaMovieType_Unknown = 0;
+  MediaMovieType_Movie = 1;
+  MediaMovieType_Birthday = 2;
+  MediaMovieType_Story = 3;
+}

@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CharacterProduceStory {
+  string characterId = 1;
+  string produceGroupId = 2;
+  repeated string eventCharacterProduceStoryIds = 3;
+  repeated string eventCharacterGrowthProduceStoryIds = 4;
+  repeated string eventCampaignProduceStoryIds = 5;
+  repeated string eventActivityProduceStoryIds = 6;
+  repeated string eventSchoolProduceStoryIds = 7;
+  repeated string eventBusinessProduceStoryIds = 8;
+}
+
+message CharacterProduceStoryList {
+  repeated .client.master.CharacterProduceStory list = 1;
+}

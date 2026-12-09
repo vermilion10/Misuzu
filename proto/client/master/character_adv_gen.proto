@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CharacterAdv {
+  string characterId = 1;
+  string name = 2;
+  string regexp = 3;
+  bool notIdol = 4;
+}
+
+message CharacterAdvList {
+  repeated .client.master.CharacterAdv list = 1;
+}

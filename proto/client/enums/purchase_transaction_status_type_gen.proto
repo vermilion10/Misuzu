@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum PurchaseTransactionStatusType {
+  PurchaseTransactionStatusType_Unknown = 0;
+  PurchaseTransactionStatusType_None = 1;
+  PurchaseTransactionStatusType_Initialized = 2;
+  PurchaseTransactionStatusType_InvalidMasterData = 3;
+  PurchaseTransactionStatusType_ChargeFailed = 4;
+  PurchaseTransactionStatusType_ProvideBonusFailed = 5;
+  PurchaseTransactionStatusType_Completed = 999;
+}

@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/produce_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceExamStatusEnchant {
+  string id = 1;
+  string assetId = 3;
+  repeated .client.common.ProduceDescriptionSegment produceDescriptions = 4;
+  string produceExamTriggerId = 7;
+  repeated string produceExamEffectIds = 8;
+}
+
+message ProduceExamStatusEnchantList {
+  repeated .client.master.ProduceExamStatusEnchant list = 1;
+}

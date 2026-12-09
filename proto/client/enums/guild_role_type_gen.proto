@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum GuildRoleType {
+  GuildRoleType_Unknown = 0;
+  GuildRoleType_Member = 1;
+  GuildRoleType_Leader = 2;
+  GuildRoleType_JoinRequester = 999;
+}

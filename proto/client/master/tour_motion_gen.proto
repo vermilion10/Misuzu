@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message TourMotion {
+  string id = 1;
+  string characterId = 2;
+  int32 number = 3;
+  string facialAssetId = 4;
+  string bodyAssetId = 5;
+  string voiceAssetId = 6;
+  string sceneLayoutId = 7;
+  string cameraId = 8;
+}
+
+message TourMotionList {
+  repeated .client.master.TourMotion list = 1;
+}

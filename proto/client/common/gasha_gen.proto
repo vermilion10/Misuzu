@@ -1,0 +1,128 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/common/reward_gen.proto";
+import "client/enums/gasha_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message Gasha {
+  string id = 1;
+  .client.enums.GashaType type = 2;
+  string name = 3;
+  string description = 4;
+  repeated .client.common.GashaButton gashaButtons = 5;
+  .client.common.GashaStepUp gashaStepUp = 6;
+  .client.common.GashaSelectPickup gashaSelectPickup = 7;
+  .client.common.GashaContinuous gashaContinuous = 8;
+  .client.common.GashaStepUpSelectPickup gashaStepUpSelectPickup = 9;
+  string gashaCardBonusId = 20;
+  .client.common.GashaPoint gashaPoint = 21;
+  repeated .client.common.Reward bonusRewards = 22;
+  string bannerAssetId = 24;
+  string bannerLabelAssetId = 25;
+  string movieAssetId = 26;
+  string screenAssetId = 27;
+  string appealTextAssetId = 28;
+  string noticeId = 29;
+  string viewConditionSetId = 30;
+  string unlockConditionSetId = 31;
+  bool hasIdolCard = 32;
+  repeated string pickupIdolCardSkinIds = 40;
+  repeated string pickupSupportCardIds = 41;
+  repeated string pickupProduceCardSkinIds = 46;
+  repeated .client.common.GashaBackgroundPickup backgroundPickupIdolCardSkins = 42;
+  repeated .client.common.GashaBackgroundPickup backgroundPickupSupportCards = 43;
+  repeated .client.common.GashaBackgroundPickup backgroundPickupProduceCardSkins = 47;
+  string animationBackgroundAssetId = 44;
+  string bgmAssetId = 45;
+  int64 startTime = 100;
+  int64 endTime = 101;
+  int32 order = 102;
+}
+
+message GashaButton {
+  string id = 1;
+  int32 remainingDrawCount = 2;
+  int32 remainingDiscountDrawCount = 3;
+}
+
+message GashaPoint {
+  string gashaPointId = 1;
+  int32 point = 2;
+  bool exchangeable = 3;
+  string name = 4;
+  int32 minRequire = 5;
+  int64 endTime = 101;
+}
+
+message GashaBanner {
+  string gashaId = 1;
+  string bannerAssetId = 2;
+  string name = 3;
+  int64 endTime = 100;
+  int32 order = 101;
+}
+
+message GashaStepUp {
+  int32 number = 1;
+  bool isLimited = 2;
+  repeated .client.common.GashaStepUpStep steps = 3;
+}
+
+message GashaStepUpStep {
+  int32 number = 1;
+  string stepLabelColor = 2;
+  string appealAssetId = 3;
+  bool isFeature = 4;
+  repeated .client.common.Reward bonusRewards = 5;
+  string gashaButtonId = 6;
+}
+
+message GashaSelectPickup {
+  repeated string idolCardSkinIds = 2;
+  repeated string supportCardIds = 3;
+  repeated string produceCardSkinIds = 7;
+  repeated .client.common.Reward pickupRewards = 4;
+  int32 pickupCount = 5;
+  int32 drawCount = 6;
+}
+
+message GashaStepUpSelectPickup {
+  int32 number = 1;
+  bool isLimited = 2;
+  bool isCommon = 3;
+  repeated .client.common.GashaStepUpSelectPickupStep steps = 4;
+}
+
+message GashaStepUpSelectPickupStep {
+  int32 number = 1;
+  string gashaButtonId = 2;
+  string stepLabelColor = 3;
+  string appealAssetId = 4;
+  bool isFeature = 5;
+  repeated .client.common.Reward bonusRewards = 6;
+  repeated .client.common.Reward pickupRewards = 7;
+  int32 pickupCount = 20;
+  repeated string idolCardSkinIds = 21;
+  repeated string supportCardIds = 22;
+  repeated string produceCardSkinIds = 23;
+}
+
+message GashaContinuous {
+  bool isContinued = 1;
+  int32 sharedContinuedCount = 2;
+  int32 sharedDrawRewardCount = 3;
+  repeated .client.common.Reward sharedRewards = 4;
+}
+
+message GashaBackgroundPickup {
+  string idolCardSkinId = 1;
+  string supportCardId = 2;
+  string produceCardSkinId = 6;
+  string movieAssetId = 3;
+  string screenAssetId = 4;
+  repeated .client.common.Reward rewards = 5;
+}

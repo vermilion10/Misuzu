@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/produce_step_business_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceProgressBusiness {
+  .client.enums.ProduceStepBusinessType businessType = 2;
+  int32 number = 3;
+  string name = 4;
+  int32 destinationNumber = 5;
+  int32 producePoint = 6;
+  int32 stamina = 7;
+  int32 excellentPermil = 8;
+  string produceStepEventDetailId = 9;
+  string excellentProduceStepEventDetailId = 10;
+}

@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_adv_type_gen.proto";
+import "client/enums/produce_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceAdv {
+  .client.enums.ProduceType produceType = 1;
+  .client.enums.ProduceAdvType type = 2;
+  string title = 3;
+  string assetId = 4;
+}
+
+message ProduceAdvList {
+  repeated .client.master.ProduceAdv list = 1;
+}

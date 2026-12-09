@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceDescriptionExamEffect {
+  .client.enums.ProduceExamEffectType type = 1;
+  string name = 2;
+  string produceDescriptionSwapId = 3;
+  string produceDescriptionLabelId = 4;
+  string examProduceDescriptionLabelId = 5;
+  repeated int32 mainBuffMinThresholds = 6;
+  bool noIcon = 7;
+  bool noReference = 8;
+}
+
+message ProduceDescriptionExamEffectList {
+  repeated .client.master.ProduceDescriptionExamEffect list = 1;
+}

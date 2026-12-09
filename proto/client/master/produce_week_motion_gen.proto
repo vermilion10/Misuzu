@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceWeekMotion {
+  string characterId = 1;
+  int32 number = 2;
+  string costumeHeadId = 3;
+  string costumeId = 4;
+  string advAssetId = 5;
+  string voiceAssetId = 6;
+  repeated string produceIds = 11;
+  bool enableOpenLesson = 12;
+}
+
+message ProduceWeekMotionList {
+  repeated .client.master.ProduceWeekMotion list = 1;
+}

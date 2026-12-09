@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/idol_card_level_limit_effect_type_gen.proto";
+import "client/enums/idol_card_level_limit_rank_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message IdolCardLevelLimitStatusUp {
+  string id = 1;
+  .client.enums.IdolCardLevelLimitRank rank = 2;
+  repeated .client.enums.IdolCardLevelLimitEffectType effectTypes = 3;
+  int32 effectValue = 4;
+  int32 produceVocal = 5;
+  int32 produceDance = 6;
+  int32 produceVisual = 7;
+  bool isIllustrationChange = 8;
+}
+
+message IdolCardLevelLimitStatusUpList {
+  repeated .client.master.IdolCardLevelLimitStatusUp list = 1;
+}

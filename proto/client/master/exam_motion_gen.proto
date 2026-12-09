@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/exam_motion_target_type_gen.proto";
+import "client/enums/exam_motion_type_gen.proto";
+import "client/enums/produce_step_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ExamMotion {
+  string characterId = 1;
+  .client.enums.ExamMotionTargetType type = 2;
+  .client.enums.ExamMotionType motionType = 3;
+  int32 number = 4;
+  string facialMotionId = 5;
+  string bodyMotionId = 6;
+  string voiceAssetId = 7;
+  string sceneLayoutId = 8;
+  string cameraId = 9;
+  repeated string targetIds = 11;
+  repeated .client.enums.ProduceStepType targetStepTypes = 12;
+}
+
+message ExamMotionList {
+  repeated .client.master.ExamMotion list = 1;
+}

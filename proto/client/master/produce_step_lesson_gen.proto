@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceStepLesson {
+  string id = 1;
+  string name = 2;
+  string produceStepLessonLevelId = 4;
+}
+
+message ProduceStepLessonList {
+  repeated .client.master.ProduceStepLesson list = 1;
+}

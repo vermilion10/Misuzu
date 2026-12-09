@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message RefineStepSetupCost {
+  string id = 1;
+  int32 count = 2;
+  int32 price = 3;
+}
+
+message RefineStepSetupCostList {
+  repeated .client.master.RefineStepSetupCost list = 1;
+}

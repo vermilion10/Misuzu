@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message IdolCardSimulation {
+  string idolCardId = 1;
+  int32 number = 2;
+  string produceCardSimulationGroupId = 3;
+  string produceItemSimulationGroupId = 4;
+  string supportCardSimulationGroupId = 5;
+  string examSimulationId = 6;
+}
+
+message IdolCardSimulationList {
+  repeated .client.master.IdolCardSimulation list = 1;
+}

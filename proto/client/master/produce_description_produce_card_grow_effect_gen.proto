@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_card_grow_effect_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceDescriptionProduceCardGrowEffect {
+  .client.enums.ProduceCardGrowEffectType type = 1;
+  string name = 2;
+  bool noIcon = 3;
+  bool noReference = 4;
+  string produceDescriptionLabelId = 10;
+  string produceCardCustomizeDescription = 99;
+}
+
+message ProduceDescriptionProduceCardGrowEffectList {
+  repeated .client.master.ProduceDescriptionProduceCardGrowEffect list = 1;
+}

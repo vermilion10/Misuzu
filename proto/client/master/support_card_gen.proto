@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/produce_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/enums/produce_parameter_type_gen.proto";
+import "client/enums/produce_plan_type_gen.proto";
+import "client/enums/support_card_rarity_gen.proto";
+import "client/enums/support_card_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message SupportCard {
+  string id = 1;
+  repeated string characterIds = 2;
+  string name = 4;
+  .client.enums.SupportCardType type = 5;
+  .client.enums.ProducePlanType planType = 6;
+  .client.enums.SupportCardRarity rarity = 7;
+  string assetId = 8;
+  string supportCardLevelId = 9;
+  string supportCardLevelLimitId = 10;
+  repeated string produceStoryIds = 12;
+  float displayPositionX = 13;
+  float displayPositionY = 14;
+  float displayScale = 15;
+  .client.common.Reward exchangeReward = 19;
+  bool isLimited = 20;
+  int32 produceCardUpgradePermil = 21;
+  string upgradeProduceCardSearchId = 22;
+  .client.enums.ProduceParameterType produceCardUpgradeLessonParameterType = 23;
+  int32 gashaSupportAnimationNumber = 26;
+  repeated .client.common.ProduceDescriptionSegment upgradeProduceCardProduceDescriptions = 27;
+  bool isFree = 31;
+  int64 viewStartTime = 98;
+  int64 order = 100;
+}
+
+message SupportCardList {
+  repeated .client.master.SupportCard list = 1;
+}

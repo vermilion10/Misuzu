@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/common/competition_gen.proto";
+import "client/enums/competition_stage_type_gen.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserCompetitionSeasonDeck {
+  .client.enums.CompetitionStageType stageType = 2;
+  repeated .client.common.CompetitionDeckSetupMemorySlot slots = 100;
+}

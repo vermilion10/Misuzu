@@ -1,0 +1,13 @@
+/docs/
+/tools/
+/work/
+
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+
+captures/
+appsettings.Local.json

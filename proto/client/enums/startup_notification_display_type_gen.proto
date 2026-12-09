@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum StartupNotificationDisplayType {
+  StartupNotificationDisplayType_Unknown = 0;
+  StartupNotificationDisplayType_Home = 1;
+  StartupNotificationDisplayType_Shop = 2;
+  StartupNotificationDisplayType_StoryEvent = 3;
+  StartupNotificationDisplayType_ProduceHighScore = 4;
+  StartupNotificationDisplayType_Tower = 5;
+  StartupNotificationDisplayType_MissionPanel = 6;
+  StartupNotificationDisplayType_MissionDailyRelease = 7;
+  StartupNotificationDisplayType_StoryCampaign = 8;
+  StartupNotificationDisplayType_ProduceResult = 9;
+  StartupNotificationDisplayType_GvgRaid = 10;
+  StartupNotificationDisplayType_ProduceStart = 11;
+  StartupNotificationDisplayType_Refine = 12;
+}

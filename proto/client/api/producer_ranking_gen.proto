@@ -1,0 +1,151 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/ranking_gen.proto";
+import "client/api/common/response_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message ProducerRankingTopResponse {
+  string name = 1;
+  repeated .client.api.ProducerRankingCharacter characters = 2;
+  int64 startTime = 100;
+  int64 endTime = 101;
+  int64 fixRankTime = 102;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProducerRankingRankingRequest {
+  string characterId = 1;
+}
+
+message ProducerRankingRankingResponse {
+  string characterId = 1;
+  .client.api.ProducerRankingRank selfRank = 2;
+  repeated .client.api.ProducerRankingRank ranks = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProducerRankingCharacterRequest {
+  string characterId = 1;
+  string publicUserId = 2;
+}
+
+message ProducerRankingCharacterResponse {
+  .client.api.ProducerRankingCharacter character = 1;
+  .client.common.SimpleProfile profile = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProducerRankingListRankRewardRequest {
+  string characterId = 1;
+}
+
+message ProducerRankingListRankRewardResponse {
+  string characterId = 1;
+  int32 selfRank = 2;
+  repeated .client.api.common.RankReward rankRewards = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProducerRankingTopHistoryRequest {
+  string producerRankingId = 1;
+}
+
+message ProducerRankingTopHistoryResponse {
+  string name = 1;
+  repeated .client.api.ProducerRankingCharacter characters = 2;
+  int64 startTime = 100;
+  int64 endTime = 101;
+  int64 fixRankTime = 102;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProducerRankingRankingHistoryRequest {
+  string producerRankingId = 1;
+  string characterId = 2;
+}
+
+message ProducerRankingRankingHistoryResponse {
+  string characterId = 1;
+  .client.api.ProducerRankingRank selfRank = 2;
+  repeated .client.api.ProducerRankingRank ranks = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProducerRankingCharacterHistoryRequest {
+  string producerRankingId = 1;
+  string characterId = 2;
+  string publicUserId = 3;
+}
+
+message ProducerRankingCharacterHistoryResponse {
+  .client.api.ProducerRankingCharacter character = 1;
+  .client.common.SimpleProfile profile = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProducerRankingGetTowerLayerRequest {
+  string characterId = 1;
+  string towerId = 2;
+  int32 number = 3;
+}
+
+message ProducerRankingGetTowerLayerResponse {
+  string producerRankingId = 1;
+  string idolCardId = 2;
+  int32 highScore = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProducerRankingRank {
+  int32 rank = 1;
+  int64 point = 2;
+  .client.common.SimpleProfile profile = 99;
+}
+
+message ProducerRankingCharacter {
+  string characterId = 1;
+  int32 rank = 2;
+  int64 point = 3;
+  .client.api.ProducerRankingCharacterProduce produce = 100;
+  repeated .client.api.ProducerRankingCharacterTower towers = 101;
+}
+
+message ProducerRankingCharacterProduce {
+  string characterId = 1;
+  string idolCardId = 2;
+  string idolCardSkinId = 3;
+  string produceGroupId = 4;
+  string userMemoryId = 5;
+  int32 highScore = 6;
+  int64 point = 7;
+}
+
+message ProducerRankingCharacterTower {
+  string characterId = 1;
+  string towerId = 2;
+  repeated .client.api.ProducerRankingTowerLayer layers = 3;
+}
+
+message ProducerRankingTowerLayer {
+  int32 layerNumber = 1;
+  int32 highScore = 2;
+  int64 point = 3;
+}
+
+service ProducerRanking {
+  rpc Top(.google.protobuf.Empty) returns (.client.api.ProducerRankingTopResponse);
+  rpc Ranking(.client.api.ProducerRankingRankingRequest) returns (.client.api.ProducerRankingRankingResponse);
+  rpc Character(.client.api.ProducerRankingCharacterRequest) returns (.client.api.ProducerRankingCharacterResponse);
+  rpc ListRankReward(.client.api.ProducerRankingListRankRewardRequest) returns (.client.api.ProducerRankingListRankRewardResponse);
+  rpc TopHistory(.client.api.ProducerRankingTopHistoryRequest) returns (.client.api.ProducerRankingTopHistoryResponse);
+  rpc RankingHistory(.client.api.ProducerRankingRankingHistoryRequest) returns (.client.api.ProducerRankingRankingHistoryResponse);
+  rpc CharacterHistory(.client.api.ProducerRankingCharacterHistoryRequest) returns (.client.api.ProducerRankingCharacterHistoryResponse);
+  rpc GetTowerLayer(.client.api.ProducerRankingGetTowerLayerRequest) returns (.client.api.ProducerRankingGetTowerLayerResponse);
+}

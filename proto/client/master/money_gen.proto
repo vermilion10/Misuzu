@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Money {
+  int32 level = 1;
+  int32 makeMinutes = 2;
+  int32 makeQuantity = 3;
+  int32 makeQuantityLimit = 4;
+}
+
+message MoneyList {
+  repeated .client.master.Money list = 1;
+}

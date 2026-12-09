@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/enums/idol_card_level_limit_rank_gen.proto";
+import "client/enums/idol_card_potential_rank_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message IdolCard {
+  string idolCardId = 2;
+  .client.enums.IdolCardLevelLimitRank levelLimitRank = 4;
+  .client.enums.IdolCardPotentialRank potentialRank = 5;
+  bool isClearTrueEnd = 6;
+}

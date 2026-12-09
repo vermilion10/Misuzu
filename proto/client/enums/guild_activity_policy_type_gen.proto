@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum GuildActivityPolicyType {
+  GuildActivityPolicyType_Unknown = 0;
+  GuildActivityPolicyType_1 = 1;
+  GuildActivityPolicyType_2 = 2;
+  GuildActivityPolicyType_3 = 3;
+  GuildActivityPolicyType_4 = 4;
+  GuildActivityPolicyType_5 = 5;
+  GuildActivityPolicyType_6 = 6;
+}

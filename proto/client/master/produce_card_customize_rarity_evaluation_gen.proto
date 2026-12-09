@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_card_rarity_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceCardCustomizeRarityEvaluation {
+  .client.enums.ProduceCardRarity rarity = 1;
+  int32 evaluation = 2;
+}
+
+message ProduceCardCustomizeRarityEvaluationList {
+  repeated .client.master.ProduceCardCustomizeRarityEvaluation list = 1;
+}

@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceCardConversion {
+  string beforeProduceCardId = 1;
+  string afterProduceCardId = 2;
+  string conditionSetId = 10;
+  bool isNotReward = 11;
+  int32 order = 99;
+}
+
+message ProduceCardConversionList {
+  repeated .client.master.ProduceCardConversion list = 1;
+}

@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProducePickRangeType {
+  ProducePickRangeType_Unknown = 0;
+  ProducePickRangeType_Select = 1;
+  ProducePickRangeType_Random = 2;
+  ProducePickRangeType_All = 3;
+}

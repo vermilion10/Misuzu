@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/work_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message WorkTime {
+  .client.enums.WorkType type = 1;
+  int32 durationMinutes = 2;
+  string viewConditionSetId = 3;
+  string unlockConditionSetId = 4;
+}
+
+message WorkTimeList {
+  repeated .client.master.WorkTime list = 1;
+}

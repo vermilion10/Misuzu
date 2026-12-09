@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/exam_play_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceExamAutoTriggerEvaluation {
+  .client.enums.ExamPlayType type = 1;
+  string examStatusEnchantProduceExamTriggerId = 2;
+  int32 coefficientPermil = 3;
+  int32 count = 4;
+}
+
+message ProduceExamAutoTriggerEvaluationList {
+  repeated .client.master.ProduceExamAutoTriggerEvaluation list = 1;
+}

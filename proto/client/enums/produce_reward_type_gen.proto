@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceRewardType {
+  ProduceRewardType_Unknown = 0;
+  ProduceRewardType_Probability = 1;
+  ProduceRewardType_Ratio = 2;
+}

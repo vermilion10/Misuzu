@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message PlayGamesApplyAchievementRequest {
+  string code = 1;
+}
+
+message PlayGamesApplyAchievementResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service PlayGames {
+  rpc ApplyAchievement(.client.api.PlayGamesApplyAchievementRequest) returns (.client.api.PlayGamesApplyAchievementResponse);
+}

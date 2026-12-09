@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ShopType {
+  ShopType_Unknown = 0;
+  ShopType_Jewel = 1;
+  ShopType_Pass = 2;
+  ShopType_Pack = 3;
+  ShopType_Costume = 4;
+  ShopType_WebStore = 999;
+}

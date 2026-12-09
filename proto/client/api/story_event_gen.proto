@@ -1,0 +1,109 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/coin_gasha_gen.proto";
+import "client/common/guild_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/common/startup_notification_gen.proto";
+import "client/common/story_event_gen.proto";
+import "client/enums/idol_card_potential_rank_gen.proto";
+import "client/enums/story_event_motion_type_gen.proto";
+import "client/enums/story_event_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message StoryEventTopRequest {
+  string storyEventId = 1;
+}
+
+message StoryEventTopResponse {
+  string title = 1;
+  string titleAssetId = 2;
+  string gradationColor1 = 3;
+  string gradationColor2 = 4;
+  string backgroundAssetId = 5;
+  string sceneLayoutId = 6;
+  string sceneLayoutCollectionId = 7;
+  string bgmAssetId = 8;
+  string pointRewardBannerAssetId = 23;
+  repeated .client.api.StoryEventTopResponse.Motion motions = 9;
+  .client.enums.StoryEventType storyEventType = 10;
+  .client.common.StoryEventBonus storyEventBonus = 11;
+  string storyGroupId = 12;
+  string missionGroupId = 13;
+  string dailyMissionGroupId = 14;
+  string missionDailyReleaseGroupId = 15;
+  string storySynopsis = 24;
+  string exchangeId = 16;
+  .client.common.CoinGasha boxGasha = 17;
+  string idolCardSkinBeforeAssetId = 18;
+  string idolCardSkinAfterAssetId = 19;
+  .client.enums.IdolCardPotentialRank maxIdolCardPotentialRank = 25;
+  string appealImageAssetId = 26;
+  string consumptionItemId = 20;
+  repeated .client.common.StoryEventPointReward storyEventPointRewards = 21;
+  int64 currentPoint = 22;
+  repeated .client.common.StartupNotification startupNotifications = 50;
+  bool isJoinedGuild = 51;
+  bool guildMissionNoti = 52;
+  int64 startTime = 101;
+  int64 endTime = 102;
+  int64 closeTime = 103;
+  .client.api.common.Response commonResponse = 9999;
+  message Motion {
+    string characterId = 1;
+    string conditionSetId = 2;
+    .client.enums.StoryEventMotionType motionType = 3;
+    string costumeId = 4;
+    string costumeHeadId = 5;
+    string facialAssetId = 6;
+    string bodyAssetId = 7;
+    string voiceAssetId = 8;
+    string text = 9;
+    repeated string modelAssetIds = 10;
+  }
+}
+
+message StoryEventListGuildMissionRequest {
+  string storyEventId = 1;
+}
+
+message StoryEventListGuildMissionResponse {
+  repeated .client.common.GuildMission guildMissions = 1;
+  repeated .client.common.GuildMissionHistory guildMissionHistories = 2;
+  bool canReceive = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message StoryEventReceiveGuildMissionRequest {
+  string storyEventId = 1;
+  repeated string storyEventGuildMissionIds = 2;
+}
+
+message StoryEventReceiveGuildMissionResponse {
+  repeated .client.api.StoryEventReceiveGuildMissionResponse.ReceiveResult receiveResults = 2;
+  .client.api.common.Response commonResponse = 9999;
+  message ReceiveResult {
+    .client.common.GuildMissionHistory guildMissionHistory = 1;
+    .client.common.RewardResult rewardResult = 2;
+  }
+}
+
+message StoryEventUnlockUnitStoryRequest {
+  string storyId = 1;
+}
+
+message StoryEventUnlockUnitStoryResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service StoryEvent {
+  rpc Top(.client.api.StoryEventTopRequest) returns (.client.api.StoryEventTopResponse);
+  rpc ListGuildMission(.client.api.StoryEventListGuildMissionRequest) returns (.client.api.StoryEventListGuildMissionResponse);
+  rpc ReceiveGuildMission(.client.api.StoryEventReceiveGuildMissionRequest) returns (.client.api.StoryEventReceiveGuildMissionResponse);
+  rpc UnlockUnitStory(.client.api.StoryEventUnlockUnitStoryRequest) returns (.client.api.StoryEventUnlockUnitStoryResponse);
+}

@@ -1,0 +1,73 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/common/exam_gen.proto";
+import "client/enums/idol_card_level_limit_rank_gen.proto";
+import "client/enums/idol_card_potential_rank_gen.proto";
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/enums/produce_plan_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message ExamBattleAutoRequest {
+  string appVersion = 1;
+  string masterVersion = 2;
+  string masterHash = 3;
+  int32 vocal = 4;
+  int32 dance = 5;
+  int32 visual = 6;
+  string examSettingId = 7;
+  repeated .client.common.ExamBattleAutoStage stages = 8;
+}
+
+message ExamBattleAutoStage {
+  int32 limitTurn = 1;
+  string produceExamGimmickEffectGroupId = 2;
+  repeated .client.common.ExamBattleAutoPlayer selfPlayers = 3;
+  repeated .client.common.ExamBattleAutoPlayer rivalPlayers = 4;
+  int32 vocal = 5;
+  int32 dance = 6;
+  int32 visual = 7;
+}
+
+message ExamBattleAutoPlayer {
+  string characterId = 1;
+  string idolCardId = 2;
+  .client.enums.ProducePlanType planType = 3;
+  .client.enums.ProduceExamEffectType examEffectType = 4;
+  .client.enums.IdolCardLevelLimitRank idolCardLevelLimitRank = 5;
+  .client.enums.IdolCardPotentialRank idolCardPotentialRank = 6;
+  int32 power = 7;
+  bool isPrimaStella = 8;
+  int64 seed = 50;
+  int32 vocal = 51;
+  int32 dance = 52;
+  int32 visual = 53;
+  int32 vocalBonusPermil = 54;
+  int32 danceBonusPermil = 55;
+  int32 visualBonusPermil = 56;
+  int32 maxStamina = 57;
+  repeated .client.common.ProduceCard produceCards = 58;
+  repeated string produceItemIds = 59;
+  repeated string produceCustomizeItemIds = 60;
+  int32 rank = 100;
+  int32 score = 101;
+  int32 vocalScore = 102;
+  int32 danceScore = 103;
+  int32 visualScore = 104;
+  repeated int32 selectIndexList = 105;
+}
+
+message ExamBattleAutoStageResult {
+  repeated .client.common.ExamBattleAutoStageResult.Player selfPlayers = 3;
+  repeated .client.common.ExamBattleAutoStageResult.Player rivalPlayers = 4;
+  message Player {
+    int32 score = 1;
+    int32 vocalScore = 2;
+    int32 danceScore = 3;
+    int32 visualScore = 4;
+    repeated int32 list = 5;
+  }
+}

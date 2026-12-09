@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/event_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message EventLabel {
+  .client.enums.EventType eventType = 1;
+  string name = 2;
+  string color = 3;
+}
+
+message EventLabelList {
+  repeated .client.master.EventLabel list = 1;
+}

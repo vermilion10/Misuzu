@@ -1,0 +1,152 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/enums/consent_agreement_type_gen.proto";
+import "client/enums/consent_type_gen.proto";
+import "client/enums/terms_type_gen.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message Consent {
+  .client.enums.ConsentType consentType = 1;
+  .client.enums.ConsentAgreementType agreementType = 2;
+  string url = 3;
+}
+
+message AuthCreateResponse {
+  string token = 1;
+}
+
+message AuthLoginRequest {
+  string idToken = 1;
+  string integrityToken = 2;
+  bool forceReCreateSignInToken = 3;
+}
+
+message AuthLoginResponse {
+  string gameAuthToken = 1;
+  string retrySignInToken = 2;
+  repeated .client.api.AuthLoginResponse.Term terms = 3;
+  repeated .client.api.Consent consents = 4;
+  string googlePlayGamesIdHash = 20;
+  message Term {
+    .client.enums.TermsType type = 1;
+    string name = 2;
+    string url = 3;
+  }
+}
+
+message AuthLinkBandaiNamcoIdRequest {
+  string code = 1;
+  bool force = 2;
+}
+
+message AuthLinkBandaiNamcoIdResponse {
+  bool success = 1;
+  bool isSameAccountLinked = 2;
+  string publicUserId = 100;
+  string userName = 101;
+  int32 producerLevel = 102;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message AuthLinkPlayGamesIdRequest {
+  string code = 1;
+  bool force = 2;
+}
+
+message AuthLinkPlayGamesIdResponse {
+  bool success = 1;
+  bool isSameAccountLinked = 2;
+  string publicUserId = 100;
+  string userName = 101;
+  int32 producerLevel = 102;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message AuthPrepareMigrationBandaiNamcoIdRequest {
+  string code = 1;
+}
+
+message AuthPrepareMigrationBandaiNamcoIdResponse {
+  string publicUserId = 1;
+  string userName = 2;
+  int32 producerLevel = 3;
+  string onetimeToken = 4;
+}
+
+message AuthPrepareMigrationPlayGamesIdRequest {
+  string code = 1;
+}
+
+message AuthPrepareMigrationPlayGamesIdResponse {
+  string publicUserId = 1;
+  string userName = 2;
+  int32 producerLevel = 3;
+  string onetimeToken = 4;
+}
+
+message AuthMigrateRequest {
+  string onetimeToken = 1;
+  string publicUserId = 2;
+}
+
+message AuthMigrateResponse {
+  string token = 1;
+  string publicUserId = 2;
+  string userName = 3;
+  int32 producerLevel = 4;
+}
+
+message AuthMigrateDmmGamesIdResponse {
+  string token = 1;
+}
+
+message AuthAgreeTermsRequest {
+  repeated .client.enums.TermsType types = 4;
+}
+
+message AuthGetConsentResponse {
+  repeated .client.api.Consent consents = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message AuthSendConsentRequest {
+  repeated .client.api.AuthSendConsentRequest.Consent consents = 1;
+  bool isOptout = 2;
+  message Consent {
+    .client.enums.ConsentType consentType = 1;
+    .client.enums.ConsentAgreementType agreementType = 2;
+  }
+}
+
+message AuthUnlinkResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message AuthAgreeTermsResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message AuthSendConsentResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Auth {
+  rpc Create(.google.protobuf.Empty) returns (.client.api.AuthCreateResponse);
+  rpc Login(.client.api.AuthLoginRequest) returns (.client.api.AuthLoginResponse);
+  rpc LinkBandaiNamcoId(.client.api.AuthLinkBandaiNamcoIdRequest) returns (.client.api.AuthLinkBandaiNamcoIdResponse);
+  rpc LinkPlayGamesId(.client.api.AuthLinkPlayGamesIdRequest) returns (.client.api.AuthLinkPlayGamesIdResponse);
+  rpc Unlink(.google.protobuf.Empty) returns (.client.api.AuthUnlinkResponse);
+  rpc PrepareMigrationBandaiNamcoId(.client.api.AuthPrepareMigrationBandaiNamcoIdRequest) returns (.client.api.AuthPrepareMigrationBandaiNamcoIdResponse);
+  rpc PrepareMigrationPlayGamesId(.client.api.AuthPrepareMigrationPlayGamesIdRequest) returns (.client.api.AuthPrepareMigrationPlayGamesIdResponse);
+  rpc Migrate(.client.api.AuthMigrateRequest) returns (.client.api.AuthMigrateResponse);
+  rpc MigrateDmmGamesId(.google.protobuf.Empty) returns (.client.api.AuthMigrateDmmGamesIdResponse);
+  rpc AgreeTerms(.client.api.AuthAgreeTermsRequest) returns (.client.api.AuthAgreeTermsResponse);
+  rpc GetConsent(.google.protobuf.Empty) returns (.client.api.AuthGetConsentResponse);
+  rpc SendConsent(.client.api.AuthSendConsentRequest) returns (.client.api.AuthSendConsentResponse);
+}

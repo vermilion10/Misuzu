@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/produce_gen.proto";
+import "client/enums/produce_card_move_effect_trigger_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceDescriptionProduceCardMoveEffectTrigger {
+  .client.enums.ProduceCardMoveEffectTriggerType type = 1;
+  repeated .client.common.ProduceDescriptionSegment customizeProduceDescriptions = 99;
+}
+
+message ProduceDescriptionProduceCardMoveEffectTriggerList {
+  repeated .client.master.ProduceDescriptionProduceCardMoveEffectTrigger list = 1;
+}

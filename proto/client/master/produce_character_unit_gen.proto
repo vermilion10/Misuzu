@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceCharacterUnit {
+  string id = 1;
+  string produceGroupId = 2;
+  string targetCharacterId = 3;
+  string unitCharacterId = 4;
+  string name = 5;
+  string liveCostumeId = 6;
+  string liveCostumeHeadId = 7;
+}
+
+message ProduceCharacterUnitList {
+  repeated .client.master.ProduceCharacterUnit list = 1;
+}

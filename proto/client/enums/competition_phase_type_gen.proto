@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum CompetitionPhaseType {
+  CompetitionPhaseType_Unknown = 0;
+  CompetitionPhaseType_MatchedRivals = 1;
+  CompetitionPhaseType_Start = 2;
+  CompetitionPhaseType_Playing = 3;
+  CompetitionPhaseType_Result = 4;
+}

@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package client.transaction;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserBanWarning {
+  bool isConfirmationRequired = 2;
+}

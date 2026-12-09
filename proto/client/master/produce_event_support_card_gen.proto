@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceEventSupportCard {
+  string supportCardId = 1;
+  int32 number = 2;
+  int32 supportCardLevel = 3;
+  string produceStepEventDetailId = 6;
+}
+
+message ProduceEventSupportCardList {
+  repeated .client.master.ProduceEventSupportCard list = 1;
+}

@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceGroupCharacter {
+  string produceGroupId = 1;
+  string characterId = 2;
+  bool isExcluded = 3;
+}
+
+message ProduceGroupCharacterList {
+  repeated .client.master.ProduceGroupCharacter list = 1;
+}

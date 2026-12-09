@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/meishi_illustration_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MeishiIllustrationAsset {
+  string id = 1;
+  .client.enums.MeishiIllustrationType type = 2;
+  bool isDefault = 3;
+  float leftTopPositionX = 4;
+  float leftTopPositionY = 5;
+  float rightBottomPositionX = 6;
+  float rightBottomPositionY = 7;
+  string name = 8;
+  int32 weight = 9;
+  int32 height = 10;
+  int32 order = 99;
+}
+
+message MeishiIllustrationAssetList {
+  repeated .client.master.MeishiIllustrationAsset list = 1;
+}

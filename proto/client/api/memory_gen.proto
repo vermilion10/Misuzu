@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/memory_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message MemoryInheritRequest {
+  string baseUserMemoryId = 1;
+  string materialUserMemoryId = 2;
+  string changeProduceCardId = 3;
+  string afterProduceCardId = 4;
+}
+
+message MemoryInheritResponse {
+  .client.common.Memory beforeMemory = 1;
+  .client.common.Memory afterMemory = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MemoryFixInheritRequest {
+  bool selectAfter = 1;
+}
+
+message MemoryExchangeRequest {
+  repeated string userMemoryIds = 1;
+}
+
+message MemoryUpdateProtectionRequest {
+  string userMemoryId = 1;
+  bool isProtected = 2;
+}
+
+message MemoryUpdateResearchFavoriteRequest {
+  string userMemoryId = 1;
+  bool isResearchFavorite = 2;
+}
+
+message MemoryUpdateTagSettingRequest {
+  string userMemoryId = 1;
+  string memoryTagId = 2;
+}
+
+message MemoryReshootingRequest {
+  string userMemoryId = 1;
+}
+
+message MemoryFixInheritResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MemoryExchangeResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MemoryUpdateProtectionResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MemoryUpdateResearchFavoriteResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MemoryUpdateTagSettingResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MemoryReshootingResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Memory {
+  rpc Inherit(.client.api.MemoryInheritRequest) returns (.client.api.MemoryInheritResponse);
+  rpc FixInherit(.client.api.MemoryFixInheritRequest) returns (.client.api.MemoryFixInheritResponse);
+  rpc Exchange(.client.api.MemoryExchangeRequest) returns (.client.api.MemoryExchangeResponse);
+  rpc UpdateProtection(.client.api.MemoryUpdateProtectionRequest) returns (.client.api.MemoryUpdateProtectionResponse);
+  rpc UpdateResearchFavorite(.client.api.MemoryUpdateResearchFavoriteRequest) returns (.client.api.MemoryUpdateResearchFavoriteResponse);
+  rpc UpdateTagSetting(.client.api.MemoryUpdateTagSettingRequest) returns (.client.api.MemoryUpdateTagSettingResponse);
+  rpc Reshooting(.client.api.MemoryReshootingRequest) returns (.client.api.MemoryReshootingResponse);
+}

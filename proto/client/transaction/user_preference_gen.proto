@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/photo_button_execute_type_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserPreference {
+  .client.enums.PhotoButtonExecuteType photoButtonExecuteType = 2;
+  bool produceDisableForceLiveCommon = 3;
+  bool produceNextIdolAuditionProEasyMode = 4;
+  bool produceDisableSupportCardEventProduceCardUpgrade = 5;
+}

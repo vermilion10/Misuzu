@@ -1,0 +1,292 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/competition_gen.proto";
+import "client/common/exam_contest_gen.proto";
+import "client/common/memory_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/enums/competition_grade_gen.proto";
+import "client/enums/competition_stage_section_type_gen.proto";
+import "client/enums/competition_stage_type_gen.proto";
+import "client/enums/deck_recommend_type_gen.proto";
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/enums/produce_plan_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message CompetitionSeasonResult {
+  int64 seasonStartTime = 1;
+  int64 seasonEndTime = 2;
+  .client.enums.CompetitionGrade beforeGrade = 3;
+  .client.enums.CompetitionGrade afterGrade = 4;
+  .client.enums.CompetitionGrade prevSeasonGrade = 5;
+  bool isNotPlayPrevSeason = 6;
+  int64 rank = 7;
+  int64 totalHighScore = 8;
+  repeated .client.common.Reward rewards = 9;
+}
+
+message CompetitionInitializeResponse {
+  .client.api.CompetitionSeasonResult previousSeasonResult = 1;
+  bool isDeckChanged = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CompetitionGetRequest {
+  string clientUuid = 1;
+}
+
+message CompetitionRankingReward {
+  int32 upperRank = 1;
+  int32 lowerRank = 2;
+  int32 borderScore = 3;
+  repeated .client.common.Reward rewards = 4;
+}
+
+message CompetitionWinCountReward {
+  int32 winCount = 1;
+  repeated .client.common.Reward rewards = 2;
+}
+
+message CompetitionGetResponse {
+  int64 startTime = 1;
+  int64 endTime = 2;
+  string examSettingId = 3;
+  string examContestEmbedProduceCardId = 4;
+  int32 maxGroupMemberCount = 5;
+  bool isPreSeason = 6;
+  int32 rank = 100;
+  int32 winCountRank = 101;
+  int64 highScore = 102;
+  int32 winCount = 103;
+  int64 gradeUpScore = 104;
+  int32 gradeUpRank = 105;
+  int64 gradeKeepScore = 106;
+  int32 gradeKeepRank = 107;
+  int32 gradeUpWinCount = 108;
+  int32 remainingDailyPlayCount = 109;
+  .client.common.Meishi meishi = 110;
+  .client.api.CompetitionWinCountReward nextWinCountReward = 111;
+  int32 totalFinishCount = 112;
+  repeated .client.api.CompetitionGetResponse.Stage stages = 200;
+  repeated .client.api.CompetitionGetResponse.PlayTestStage playTestStages = 201;
+  bool isCurrentClientUuid = 300;
+  .client.common.ExamContestSituation examContestSituation = 301;
+  .client.api.common.Response commonResponse = 9999;
+  message DeckMemory {
+    .client.enums.CompetitionStageSectionType sectionType = 1;
+    .client.common.ContestDeckMemory mainMemory = 2;
+    .client.common.ContestDeckMemory subMemory = 3;
+    int32 supportBonusPermyriad = 4;
+  }
+  message Section {
+    .client.enums.CompetitionStageSectionType sectionType = 1;
+    int32 turn = 2;
+  }
+  message Stage {
+    .client.enums.CompetitionStageType stageType = 1;
+    .client.enums.ProducePlanType planType = 2;
+    int32 turn = 3;
+    repeated string produceItemIds = 4;
+    string produceExamGimmickEffectGroupId = 5;
+    string produceExamBattleConfigId = 6;
+    .client.enums.ProduceExamEffectType examEffectType = 7;
+    int32 highScore = 8;
+    .client.common.SimpleProfile rivalProfile = 100;
+    repeated .client.common.ExamContestSection rivalSections = 101;
+    repeated .client.api.CompetitionGetResponse.Section sections = 200;
+  }
+  message PlayTestStage {
+    .client.enums.CompetitionStageType stageType = 1;
+    int32 highScore = 2;
+    bool isPlayTest = 3;
+  }
+}
+
+message CompetitionListRewardResponse {
+  repeated .client.api.CompetitionWinCountReward winCountRewards = 1;
+  repeated .client.api.CompetitionRankingReward rankingRewards = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CompetitionStartRequest {
+  string clientUuid = 1;
+  .client.enums.CompetitionStageType stageType = 2;
+}
+
+message CompetitionStartResponse {
+  .client.common.ExamContestSituation examContestSituation = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CompetitionSelectAutoRequest {
+  string clientUuid = 1;
+  bool isAuto = 2;
+}
+
+message CompetitionEndRequest {
+  string clientUuid = 1;
+  int64 seed = 2;
+  .client.common.ExamContestResult examContestResult = 3;
+}
+
+message CompetitionContinueRequest {
+  string clientUuid = 1;
+}
+
+message CompetitionContinueResponse {
+  .client.common.ExamContestSituation examContestSituation = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CompetitionResultRequest {
+  string clientUuid = 1;
+}
+
+message CompetitionResultResponse {
+  int32 beforeHighScore = 1;
+  int32 afterHighScore = 2;
+  int64 beforeTotalHighScore = 3;
+  int64 afterTotalHighScore = 4;
+  int32 beforeTotalWinCount = 5;
+  int32 afterTotalWinCount = 6;
+  int32 totalHighScoreRank = 7;
+  int32 fanCount = 10;
+  repeated .client.common.RewardResult playRewards = 11;
+  repeated .client.common.RewardResult winRewards = 12;
+  repeated .client.common.RewardResult winCountRewards = 13;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CompetitionPlayTestRequest {
+  string clientUuid = 1;
+  .client.enums.CompetitionStageType stageType = 2;
+}
+
+message CompetitionPlayTestResponse {
+  .client.common.ExamContestSituation examContestSituation = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CompetitionResultPlayTestRequest {
+  string clientUuid = 1;
+  .client.common.ExamContestResult examContestResult = 2;
+}
+
+message CompetitionUpdateDeckRequest {
+  int32 number = 1;
+  string name = 2;
+  repeated .client.common.CompetitionDeckSetupMemorySlot memorySlots = 3;
+  .client.enums.DeckRecommendType recommendType = 4;
+}
+
+message CompetitionUpdateSeasonDeckRequest {
+  .client.enums.CompetitionStageType stageType = 1;
+  repeated .client.common.CompetitionDeckSetupMemorySlot memorySlots = 2;
+  .client.enums.DeckRecommendType recommendType = 3;
+}
+
+message CompetitionRank {
+  .client.common.SimpleProfile profile = 1;
+  int32 rank = 2;
+  int64 score = 3;
+  .client.common.CompetitionDeck deck = 4;
+}
+
+message CompetitionListHighScoreRankingResponse {
+  repeated .client.api.CompetitionRank ranks = 1;
+  .client.api.CompetitionRank selfRank = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CompetitionListWinCountRankingResponse {
+  repeated .client.api.CompetitionRank ranks = 1;
+  .client.api.CompetitionRank selfRank = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CompetitionListHistoryResponse {
+  repeated .client.api.CompetitionListHistoryResponse.History histories = 1;
+  repeated .client.api.CompetitionListHistoryResponse.Stage stages = 2;
+  .client.api.common.Response commonResponse = 9999;
+  message History {
+    int64 playTimeUnixMilli = 1;
+    .client.enums.CompetitionStageType stageType = 2;
+    bool isWin = 3;
+    int32 score = 4;
+    bool isHighScore = 5;
+    .client.common.SimpleProfile rivalProfile = 20;
+    int32 rivalScore = 21;
+    .client.common.ExamContestSituation examContestSituation = 99;
+  }
+  message Stage {
+    .client.enums.CompetitionStageType stageType = 1;
+    int32 highScore = 2;
+    bool isPlayTest = 3;
+    .client.common.ExamContestSituation examContestSituation = 99;
+  }
+}
+
+message CompetitionListDeckProduceCardRankingResponse {
+  repeated .client.api.CompetitionListDeckProduceCardRankingResponse.Ranking rankings = 1;
+  .client.api.common.Response commonResponse = 9999;
+  message ProduceCardRank {
+    string produceCardId = 1;
+    int32 rank = 2;
+  }
+  message Ranking {
+    .client.enums.CompetitionStageType stageType = 1;
+    .client.enums.CompetitionStageSectionType sectionType = 2;
+    repeated .client.api.CompetitionListDeckProduceCardRankingResponse.ProduceCardRank produceCardRanks = 3;
+  }
+}
+
+message CompetitionSelectAutoResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CompetitionEndResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CompetitionRetireResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CompetitionResultPlayTestResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CompetitionUpdateDeckResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CompetitionUpdateSeasonDeckResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Competition {
+  rpc Initialize(.google.protobuf.Empty) returns (.client.api.CompetitionInitializeResponse);
+  rpc Get(.client.api.CompetitionGetRequest) returns (.client.api.CompetitionGetResponse);
+  rpc ListReward(.google.protobuf.Empty) returns (.client.api.CompetitionListRewardResponse);
+  rpc Start(.client.api.CompetitionStartRequest) returns (.client.api.CompetitionStartResponse);
+  rpc SelectAuto(.client.api.CompetitionSelectAutoRequest) returns (.client.api.CompetitionSelectAutoResponse);
+  rpc End(.client.api.CompetitionEndRequest) returns (.client.api.CompetitionEndResponse);
+  rpc Retire(.google.protobuf.Empty) returns (.client.api.CompetitionRetireResponse);
+  rpc Continue(.client.api.CompetitionContinueRequest) returns (.client.api.CompetitionContinueResponse);
+  rpc Result(.client.api.CompetitionResultRequest) returns (.client.api.CompetitionResultResponse);
+  rpc PlayTest(.client.api.CompetitionPlayTestRequest) returns (.client.api.CompetitionPlayTestResponse);
+  rpc ResultPlayTest(.client.api.CompetitionResultPlayTestRequest) returns (.client.api.CompetitionResultPlayTestResponse);
+  rpc UpdateDeck(.client.api.CompetitionUpdateDeckRequest) returns (.client.api.CompetitionUpdateDeckResponse);
+  rpc UpdateSeasonDeck(.client.api.CompetitionUpdateSeasonDeckRequest) returns (.client.api.CompetitionUpdateSeasonDeckResponse);
+  rpc ListHighScoreRanking(.google.protobuf.Empty) returns (.client.api.CompetitionListHighScoreRankingResponse);
+  rpc ListWinCountRanking(.google.protobuf.Empty) returns (.client.api.CompetitionListWinCountRankingResponse);
+  rpc ListHistory(.google.protobuf.Empty) returns (.client.api.CompetitionListHistoryResponse);
+  rpc ListDeckProduceCardRanking(.google.protobuf.Empty) returns (.client.api.CompetitionListDeckProduceCardRankingResponse);
+}

@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MissionPanelSheet {
+  string missionPanelSheetGroupId = 1;
+  int32 number = 2;
+  string name = 3;
+  string missionGroupId = 4;
+  string iconAssetId = 5;
+  string backgroundAssetId = 6;
+  string rewardAssetId = 7;
+  string backgroundGradientColor1 = 8;
+  string backgroundGradientColor2 = 9;
+  repeated string panelGradientColors1 = 10;
+  repeated string panelGradientColors2 = 11;
+}
+
+message MissionPanelSheetList {
+  repeated .client.master.MissionPanelSheet list = 1;
+}

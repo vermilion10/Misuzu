@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message MusicSendActionLogRequest {
+  repeated string playedMusicIds = 1;
+  bool isPlaylistPlayed = 2;
+  repeated string playlistMusicIds = 3;
+}
+
+message MusicSendBuyActionLogRequest {
+  string musicId = 1;
+}
+
+message MusicSendActionLogResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MusicSendBuyActionLogResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Music {
+  rpc SendActionLog(.client.api.MusicSendActionLogRequest) returns (.client.api.MusicSendActionLogResponse);
+  rpc SendBuyActionLog(.client.api.MusicSendBuyActionLogRequest) returns (.client.api.MusicSendBuyActionLogResponse);
+}

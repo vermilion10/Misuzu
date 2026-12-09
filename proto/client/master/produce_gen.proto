@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_select_screen_order_type_gen.proto";
+import "client/enums/produce_split_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Produce {
+  string id = 1;
+  string name = 2;
+  int32 baseStepLevel = 3;
+  int32 maxRefreshCount = 7;
+  .client.enums.ProduceSelectScreenOrderType produceSelectScreenOrderType = 10;
+  string challengeViewConditionSetId = 11;
+  string viewConditionSetId = 12;
+  string unlockConditionSetId = 13;
+  string examSettingId = 19;
+  string produceSettingId = 20;
+  int32 idolCardParameterGrowthLimit = 21;
+  int32 maxProduceEventCharacterGrowthNumber = 22;
+  int32 steps = 23;
+  int32 actionPointQuantity = 24;
+  string assetId = 25;
+  string produceNavigationNormalId = 26;
+  string produceNavigationAuditionId = 27;
+  string produceNavigationLoseId = 28;
+  string gradientColor1 = 30;
+  string gradientColor2 = 31;
+  repeated string easyProduceItemIds = 32;
+  string easyConditionSetId = 33;
+  string easyProduceConditionSetId = 34;
+  .client.enums.ProduceSplitType produceSplitType = 35;
+  string splitPairProduceId = 36;
+  string selectionMemoryEmbedProduceCardId = 41;
+  int32 order = 99;
+}
+
+message ProduceList {
+  repeated .client.master.Produce list = 1;
+}

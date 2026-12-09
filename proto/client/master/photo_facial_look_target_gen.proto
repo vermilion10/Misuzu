@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/photo_look_target_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message PhotoFacialLookTarget {
+  string facialAssetId = 1;
+  .client.enums.PhotoLookTargetType lookTargetType = 2;
+}
+
+message PhotoFacialLookTargetList {
+  repeated .client.master.PhotoFacialLookTarget list = 1;
+}

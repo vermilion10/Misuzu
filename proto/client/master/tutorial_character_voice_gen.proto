@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/tutorial_character_voice_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message TutorialCharacterVoice {
+  string characterId = 1;
+  .client.enums.TutorialCharacterVoiceType type = 2;
+  int32 number = 3;
+  string assetId = 4;
+}
+
+message TutorialCharacterVoiceList {
+  repeated .client.master.TutorialCharacterVoice list = 1;
+}

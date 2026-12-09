@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProducerRanking {
+  string id = 1;
+  string name = 2;
+  repeated string characterIds = 3;
+  bool hasCharacterRankingReward = 5;
+  bool hasOverallRankingReward = 7;
+  string producerRankingRankGradeId = 8;
+  string producerRankingProduceId = 100;
+  string producerRankingTowerId = 101;
+  int64 startTime = 200;
+  int64 endTime = 201;
+  int64 fixRankTime = 202;
+}
+
+message ProducerRankingList {
+  repeated .client.master.ProducerRanking list = 1;
+}

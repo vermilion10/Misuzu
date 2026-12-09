@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/common/reward_gen.proto";
+import "client/enums/coin_gasha_box_reset_type_type_gen.proto";
+import "client/enums/coin_gasha_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message CoinGasha {
+  string id = 1;
+  .client.enums.CoinGashaType type = 2;
+  string name = 3;
+  string description = 4;
+  string assetId = 5;
+  string coinGashaButtonId = 6;
+  int32 featureRewardResetDay = 7;
+  repeated .client.common.CoinGashaReward featureGashaRewards = 8;
+  repeated .client.common.CoinGashaReward commonGashaRewards = 9;
+  repeated .client.common.CoinGashaBox prevBoxList = 10;
+  repeated .client.common.CoinGashaBox nextBoxList = 11;
+  .client.enums.CoinGashaBoxResetTypeType boxResetType = 12;
+  int32 resetCount = 13;
+  bool isResettable = 14;
+  int32 totalDrawCount = 15;
+  repeated .client.common.CoinGashaDrawCountReward drawCountRewards = 16;
+  int32 maxGuaranteedDrawCount = 17;
+  bool unlock = 50;
+  string viewConditionSetId = 51;
+  string unlockConditionSetId = 52;
+  int64 startTime = 100;
+  int64 endTime = 101;
+  int32 order = 102;
+}
+
+message CoinGashaReward {
+  .client.common.Reward reward = 1;
+  int32 remainingDrawCount = 2;
+  int32 maxEmissionCount = 3;
+  bool isPickup = 4;
+}
+
+message CoinGashaBox {
+  repeated .client.common.CoinGashaReward featureGashaRewards = 1;
+  repeated .client.common.CoinGashaReward commonGashaRewards = 2;
+}
+
+message CoinGashaDrawCountReward {
+  int32 drawCount = 1;
+  .client.common.Reward reward = 2;
+}

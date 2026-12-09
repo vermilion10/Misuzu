@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/support_card_rarity_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message SupportCardBonus {
+  .client.enums.SupportCardRarity rarity = 1;
+  int32 level = 2;
+  int32 bonusPermyriad = 3;
+}
+
+message SupportCardBonusList {
+  repeated .client.master.SupportCardBonus list = 1;
+}

@@ -1,0 +1,103 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/produce_high_score_gen.proto";
+import "client/api/common/response_gen.proto";
+import "client/common/coin_gasha_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/common/startup_notification_gen.proto";
+import "client/enums/produce_high_score_event_type_gen.proto";
+import "client/enums/result_grade_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message ProduceHighScoreReward {
+  int32 score = 1;
+  .client.common.Reward reward = 2;
+}
+
+message ProduceHighScoreRankReward {
+  int32 upperRank = 1;
+  int32 lowerRank = 2;
+  int32 borderScore = 3;
+  repeated .client.common.Reward rewards = 4;
+}
+
+message ProduceHighScoreCharacter {
+  string characterId = 1;
+  int32 rank = 2;
+  int32 highScore = 3;
+  int32 receivedRewardScore = 6;
+  repeated .client.api.ProduceHighScoreRankReward rankRewards = 4;
+  repeated .client.api.ProduceHighScoreReward highScoreRewards = 5;
+}
+
+message ProduceHighScoreResult {
+  int32 rank = 1;
+  int32 highScore = 2;
+  repeated .client.api.ProduceHighScoreRankReward rankRewards = 3;
+  repeated .client.api.ProduceHighScoreCharacter characters = 4;
+  repeated .client.common.RewardResult rewardResults = 5;
+}
+
+message ProduceHighScoreGetResponse {
+  .client.enums.ProduceHighScoreEventType produceHighScoreEventType = 10;
+  string titleAssetId = 1;
+  int32 rank = 2;
+  int32 highScore = 3;
+  int32 receivedRewardScore = 13;
+  repeated .client.api.ProduceHighScoreReward highScoreRewards = 4;
+  repeated .client.api.ProduceHighScoreRankReward rankRewards = 5;
+  repeated .client.api.ProduceHighScoreCharacter characters = 6;
+  string missionGroupId = 7;
+  string dailyMissionGroupId = 8;
+  string missionDailyReleaseGroupId = 9;
+  .client.common.CoinGasha coinGasha = 11;
+  string consumptionItemId = 12;
+  string bgmAssetId = 14;
+  repeated .client.api.common.ProduceHighScoreRushExternalProduceReward externalProduceRewards = 15;
+  repeated string produceItemIds = 16;
+  .client.api.ProduceHighScoreResult result = 50;
+  repeated .client.common.StartupNotification startupNotifications = 70;
+  int64 startTime = 100;
+  int64 endTime = 101;
+  int64 fixRankTime = 102;
+  int64 closeTime = 103;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceHighScoreRankingRequest {
+  string characterId = 1;
+}
+
+message ProduceHighScoreRankingResponse {
+  .client.api.ProduceHighScoreRankingResponse.Rank selfRank = 1;
+  repeated .client.api.ProduceHighScoreRankingResponse.Rank ranks = 2;
+  .client.api.common.Response commonResponse = 9999;
+  message Rank {
+    int32 rank = 1;
+    int32 score = 2;
+    .client.enums.ResultGrade grade = 4;
+    string idolCardId = 5;
+    string idolCardSkinId = 6;
+    string userMemoryId = 7;
+    .client.common.SimpleProfile profile = 99;
+  }
+}
+
+message ProduceHighScoreListRankRewardResponse {
+  repeated .client.api.ProduceHighScoreRankReward rankRewards = 1;
+  repeated .client.api.ProduceHighScoreCharacter characters = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service ProduceHighScore {
+  rpc Get(.google.protobuf.Empty) returns (.client.api.ProduceHighScoreGetResponse);
+  rpc Ranking(.client.api.ProduceHighScoreRankingRequest) returns (.client.api.ProduceHighScoreRankingResponse);
+  rpc ListRankReward(.google.protobuf.Empty) returns (.client.api.ProduceHighScoreListRankRewardResponse);
+}

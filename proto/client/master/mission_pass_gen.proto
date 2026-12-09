@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MissionPass {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string assetId = 4;
+  string missionPassPointId = 5;
+  string premiumPassShopItemId = 6;
+  string viewConditionSetId = 7;
+  string unlockConditionSetId = 8;
+  int64 startTime = 11;
+  int64 endTime = 12;
+  int32 order = 99;
+}
+
+message MissionPassList {
+  repeated .client.master.MissionPass list = 1;
+}

@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/music_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Music {
+  string id = 1;
+  string title = 2;
+  string displayTitle = 3;
+  string lyrics = 4;
+  string composer = 5;
+  string arranger = 6;
+  .client.enums.MusicType type = 7;
+  string jacketAssetId = 8;
+  string gameVersionAssetId = 9;
+  string idolCardSkinUnitId = 10;
+  int32 shortVersionStartMilliseconds = 11;
+  int32 shortVersionEndMilliseconds = 12;
+  string viewConditionSetId = 13;
+  string unlockConditionSetId = 14;
+  string produceLiveUnlockItemConditionSetId = 15;
+  string externalUrl = 18;
+  repeated string unlockMusicIds = 19;
+  int64 viewStartTime = 98;
+  int32 order = 99;
+}
+
+message MusicList {
+  repeated .client.master.Music list = 1;
+}

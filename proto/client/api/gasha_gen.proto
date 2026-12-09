@@ -1,0 +1,380 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/gasha_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/enums/gasha_continuous_step_type_gen.proto";
+import "client/enums/idol_card_rarity_gen.proto";
+import "client/enums/resource_type_gen.proto";
+import "client/enums/support_card_rarity_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message GashaListResponse {
+  repeated .client.common.Gasha gashas = 1;
+  bool hasExpireGashaPoint = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaDrawRequest {
+  string gashaId = 1;
+  string gashaButtonId = 2;
+  int32 drawCount = 3;
+  .client.enums.ResourceType consumeResourceType = 4;
+  string consumeResourceId = 5;
+  int32 consumeResourceQuantity = 6;
+  int32 freeBalance = 50;
+  int32 paidBalance = 51;
+}
+
+message GashaDrawResult {
+  .client.common.RewardResult result = 1;
+  .client.common.RewardResult providedResult = 2;
+  repeated .client.common.RewardResult cardBonusRewardResults = 3;
+  bool isPickup = 4;
+  repeated .client.common.RewardResult providedResults = 5;
+}
+
+message GashaDrawResponse {
+  repeated .client.api.GashaDrawResult drawResults = 1;
+  .client.common.GashaButton gashaButton = 2;
+  repeated .client.common.Reward bonusRewards = 3;
+  .client.common.GashaPoint gashaPoint = 4;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaSelectPickupRequest {
+  string gashaId = 1;
+  repeated .client.common.Reward pickupRewards = 2;
+}
+
+message GashaDrawSelectPickupRequest {
+  string gashaId = 1;
+  string gashaButtonId = 2;
+  .client.enums.ResourceType consumeResourceType = 3;
+  string consumeResourceId = 4;
+  int32 consumeResourceQuantity = 5;
+  int32 freeBalance = 50;
+  int32 paidBalance = 51;
+}
+
+message GashaDrawSelectPickupResponse {
+  repeated .client.api.GashaDrawResult drawResults = 1;
+  .client.common.GashaButton gashaButton = 2;
+  repeated .client.common.Reward bonusRewards = 3;
+  .client.common.GashaPoint gashaPoint = 4;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaGetSelectPickupProbabilityRequest {
+  string gashaId = 1;
+  string gashaButtonId = 2;
+}
+
+message GashaGetSelectPickupProbabilityResponse {
+  .client.api.DefaultGashaProbability probability = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaDrawStepUpRequest {
+  string gashaId = 1;
+  string gashaButtonId = 2;
+  .client.enums.ResourceType consumeResourceType = 3;
+  string consumeResourceId = 4;
+  int32 consumeResourceQuantity = 5;
+  int32 freeBalance = 50;
+  int32 paidBalance = 51;
+}
+
+message GashaDrawStepUpResponse {
+  repeated .client.api.GashaDrawResult drawResults = 1;
+  .client.common.GashaButton gashaButton = 2;
+  .client.common.GashaStepUp nextGashaStepUp = 3;
+  repeated .client.common.Reward bonusRewards = 4;
+  .client.common.GashaPoint gashaPoint = 5;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaSelectPickupStepUpSelectPickupRequest {
+  string gashaId = 1;
+  int32 number = 2;
+  repeated .client.common.Reward pickupRewards = 3;
+}
+
+message GashaDrawStepUpSelectPickupRequest {
+  string gashaId = 1;
+  string gashaButtonId = 2;
+  .client.enums.ResourceType consumeResourceType = 3;
+  string consumeResourceId = 4;
+  int32 consumeResourceQuantity = 5;
+  int32 freeBalance = 50;
+  int32 paidBalance = 51;
+}
+
+message GashaDrawStepUpSelectPickupResponse {
+  repeated .client.api.GashaDrawResult drawResults = 1;
+  .client.common.GashaButton gashaButton = 2;
+  .client.common.GashaStepUp nextGashaStepUp = 3;
+  repeated .client.common.Reward bonusRewards = 4;
+  .client.common.GashaPoint gashaPoint = 5;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaGetStepUpSelectPickupProbabilityRequest {
+  string gashaId = 1;
+}
+
+message GashaGetStepUpSelectPickupProbabilityResponse {
+  repeated .client.api.StepUpGashaProbability probabilities = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaDrawContinuousRequest {
+  string gashaId = 1;
+  string gashaButtonId = 2;
+  .client.enums.ResourceType consumeResourceType = 3;
+  string consumeResourceId = 4;
+  int32 consumeResourceQuantity = 5;
+}
+
+message GashaDrawContinuousResponse {
+  .client.enums.GashaContinuousStepType stepType = 1;
+  repeated .client.api.GashaDrawResult drawResults = 2;
+  .client.common.GashaButton gashaButton = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaContinueDrawContinuousRequest {
+  string gashaId = 1;
+}
+
+message GashaContinueDrawContinuousResponse {
+  .client.enums.GashaContinuousStepType stepType = 1;
+  repeated .client.api.GashaDrawResult drawResults = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaPickContinuousDrawRewardCountRequest {
+  string gashaId = 1;
+}
+
+message GashaPickContinuousDrawRewardCountResponse {
+  .client.enums.GashaContinuousStepType stepType = 1;
+  .client.api.GashaContinuousProgress continuousProgress = 2;
+  repeated .client.common.Reward shareRewards = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaFinishContinuousRequest {
+  string gashaId = 1;
+}
+
+message GashaFinishContinuousResponse {
+  .client.enums.GashaContinuousStepType stepType = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaResumeContinuousRequest {
+  string gashaId = 1;
+}
+
+message GashaReportShareSnsContinuousMissionRequest {
+  string gashaId = 1;
+}
+
+message GashaResumeContinuousResponse {
+  .client.enums.GashaContinuousStepType stepType = 1;
+  repeated .client.api.GashaDrawResult drawResults = 2;
+  .client.api.GashaContinuousProgress continuousProgress = 3;
+  repeated .client.common.Reward shareRewards = 4;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaGetPointExchangeRequest {
+  string gashaPointId = 1;
+}
+
+message GashaGetContinuousProbabilityRequest {
+  string gashaId = 1;
+  string gashaButtonId = 2;
+}
+
+message GashaGetContinuousProbabilityResponse {
+  .client.api.DefaultGashaProbability probability = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaGetPointExchangeResponse {
+  string gashaPointId = 1;
+  string name = 2;
+  string conditionSetId = 3;
+  .client.common.Reward expireReward = 4;
+  repeated .client.api.GashaGetPointExchangeResponse.ExchangeResource exchangeResources = 5;
+  int32 point = 6;
+  int64 startTime = 100;
+  int64 endTime = 101;
+  .client.api.common.Response commonResponse = 9999;
+  message ExchangeResource {
+    int32 number = 1;
+    int32 requiredQuantity = 2;
+    repeated .client.common.Reward rewards = 3;
+    int64 startTime = 100;
+    int64 endTime = 101;
+  }
+}
+
+message GashaExchangePointRequest {
+  string gashaPointId = 1;
+  int32 number = 2;
+}
+
+message GashaExchangePointResponse {
+  .client.common.GashaPoint gashaPoint = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaExpirePointResponse {
+  repeated .client.api.GashaExpirePointResponse.GashaPoint gashaPoints = 1;
+  repeated .client.common.RewardResult rewardResults = 2;
+  .client.api.common.Response commonResponse = 9999;
+  message GashaPoint {
+    string gashaPointId = 1;
+    string name = 2;
+    int32 expirePoint = 3;
+    .client.common.Reward reward = 4;
+    repeated .client.api.GashaExpirePointResponse.GashaBanner gashaBanners = 5;
+  }
+  message GashaBanner {
+    string gashaId = 1;
+    string bannerAssetId = 2;
+    int32 order = 3;
+  }
+}
+
+message GashaGetProbabilityRequest {
+  string gashaId = 1;
+  string gashaButtonId = 2;
+}
+
+message GashaGetProbabilityResponse {
+  .client.api.DefaultGashaProbability probability = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaGetStepUpProbabilityRequest {
+  string gashaId = 1;
+}
+
+message GashaGetStepUpProbabilityResponse {
+  repeated .client.api.StepUpGashaProbability probabilities = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message StepUpGashaProbability {
+  int32 step = 1;
+  .client.api.DefaultGashaProbability defaultGashaProbability = 2;
+}
+
+message DefaultGashaProbability {
+  .client.api.GashaProbability probability = 1;
+  .client.api.GashaProbability fixProbability = 2;
+}
+
+message GashaProbability {
+  repeated .client.api.GashaRarityProbability gashaRarityProbabilities = 1;
+  repeated .client.api.IdolCardRarityProbability idolCardRarityProbabilities = 2;
+  repeated .client.api.SupportCardRarityProbability supportCardRarityProbabilities = 3;
+}
+
+message GashaRarityProbability {
+  int32 rarity = 1;
+  int32 tenPermyriadProbability = 2;
+}
+
+message IdolCardRarityProbability {
+  .client.enums.IdolCardRarity rarity = 1;
+  int32 tenPermyriadProbability = 2;
+  repeated .client.api.IdolCardProbability probabilities = 3;
+}
+
+message IdolCardProbability {
+  string idolCardSkinId = 1;
+  string produceCardSkinId = 6;
+  int32 tenPermyriadProbability = 2;
+  repeated .client.common.Reward rewards = 3;
+  bool isPickup = 4;
+  bool isProbabilityUp = 5;
+}
+
+message SupportCardRarityProbability {
+  .client.enums.SupportCardRarity rarity = 1;
+  int32 tenPermyriadProbability = 2;
+  repeated .client.api.SupportCardProbability probabilities = 3;
+}
+
+message SupportCardProbability {
+  string supportCardId = 1;
+  int32 tenPermyriadProbability = 2;
+  repeated .client.common.Reward rewards = 3;
+  bool isPickup = 4;
+  bool isProbabilityUp = 5;
+}
+
+message GashaGetPrecautionRequest {
+  string gashaId = 1;
+}
+
+message GashaGetPrecautionResponse {
+  string precaution = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaContinuousProgress {
+  string advAssetId = 1;
+  int32 continuedCount = 2;
+  int32 continuedDrawRewardCount = 3;
+  int32 nextDrawRewardCount = 4;
+  bool isSharedUpdated = 5;
+}
+
+message GashaSelectPickupResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaSelectPickupStepUpSelectPickupResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GashaReportShareSnsContinuousMissionResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Gasha {
+  rpc List(.google.protobuf.Empty) returns (.client.api.GashaListResponse);
+  rpc Draw(.client.api.GashaDrawRequest) returns (.client.api.GashaDrawResponse);
+  rpc GetProbability(.client.api.GashaGetProbabilityRequest) returns (.client.api.GashaGetProbabilityResponse);
+  rpc SelectPickup(.client.api.GashaSelectPickupRequest) returns (.client.api.GashaSelectPickupResponse);
+  rpc DrawSelectPickup(.client.api.GashaDrawSelectPickupRequest) returns (.client.api.GashaDrawSelectPickupResponse);
+  rpc GetSelectPickupProbability(.client.api.GashaGetSelectPickupProbabilityRequest) returns (.client.api.GashaGetSelectPickupProbabilityResponse);
+  rpc DrawStepUp(.client.api.GashaDrawStepUpRequest) returns (.client.api.GashaDrawStepUpResponse);
+  rpc GetStepUpProbability(.client.api.GashaGetStepUpProbabilityRequest) returns (.client.api.GashaGetStepUpProbabilityResponse);
+  rpc SelectPickupStepUpSelectPickup(.client.api.GashaSelectPickupStepUpSelectPickupRequest) returns (.client.api.GashaSelectPickupStepUpSelectPickupResponse);
+  rpc DrawStepUpSelectPickup(.client.api.GashaDrawStepUpSelectPickupRequest) returns (.client.api.GashaDrawStepUpSelectPickupResponse);
+  rpc GetStepUpSelectPickupProbability(.client.api.GashaGetStepUpSelectPickupProbabilityRequest) returns (.client.api.GashaGetStepUpSelectPickupProbabilityResponse);
+  rpc DrawContinuous(.client.api.GashaDrawContinuousRequest) returns (.client.api.GashaDrawContinuousResponse);
+  rpc ContinueDrawContinuous(.client.api.GashaContinueDrawContinuousRequest) returns (.client.api.GashaContinueDrawContinuousResponse);
+  rpc PickContinuousDrawRewardCount(.client.api.GashaPickContinuousDrawRewardCountRequest) returns (.client.api.GashaPickContinuousDrawRewardCountResponse);
+  rpc ResumeContinuous(.client.api.GashaResumeContinuousRequest) returns (.client.api.GashaResumeContinuousResponse);
+  rpc FinishContinuous(.client.api.GashaFinishContinuousRequest) returns (.client.api.GashaFinishContinuousResponse);
+  rpc ReportShareSnsContinuousMission(.client.api.GashaReportShareSnsContinuousMissionRequest) returns (.client.api.GashaReportShareSnsContinuousMissionResponse);
+  rpc GetContinuousProbability(.client.api.GashaGetContinuousProbabilityRequest) returns (.client.api.GashaGetContinuousProbabilityResponse);
+  rpc GetPointExchange(.client.api.GashaGetPointExchangeRequest) returns (.client.api.GashaGetPointExchangeResponse);
+  rpc ExchangePoint(.client.api.GashaExchangePointRequest) returns (.client.api.GashaExchangePointResponse);
+  rpc ExpirePoint(.google.protobuf.Empty) returns (.client.api.GashaExpirePointResponse);
+  rpc GetPrecaution(.client.api.GashaGetPrecautionRequest) returns (.client.api.GashaGetPrecautionResponse);
+}

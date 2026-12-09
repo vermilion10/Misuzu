@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message SystemCheckRequest {
+  string idToken = 1;
+}
+
+message SystemCheckResponse {
+  .client.api.SystemCheckResponse.MaintenanceInfo maintenanceInfo = 1;
+  .client.api.SystemCheckResponse.ReviewInfo reviewInfo = 2;
+  string octoHost = 3;
+  int32 octoVersion = 4;
+  string officialXUrl = 5;
+  string faqUrl = 6;
+  string inquiryUrl = 7;
+  string userDeleteInquiryUrl = 8;
+  bool playIntegrityEnabled = 9;
+  repeated string shopProductIds = 10;
+  string dmmGamesReceiptApiToken = 11;
+  message MaintenanceInfo {
+    bool inMaintenance = 1;
+    string topMessage = 2;
+    string timeMessage = 3;
+    string bottomMessage = 4;
+    int64 startTime = 5;
+    int64 endTime = 6;
+    bool isPrerelease = 7;
+    string prereleaseHtml = 8;
+  }
+  message ReviewInfo {
+    bool inReview = 1;
+    string apiHost = 2;
+    string octoHost = 3;
+    int32 octoVersion = 4;
+  }
+}
+
+service System {
+  rpc Check(.client.api.SystemCheckRequest) returns (.client.api.SystemCheckResponse);
+}

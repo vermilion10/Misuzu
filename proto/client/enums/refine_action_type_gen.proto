@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum RefineActionType {
+  RefineActionType_Unknown = 0;
+  RefineActionType_SelectPresent = 1;
+  RefineActionType_SelectPresentGroup = 2;
+  RefineActionType_SwapSubProduceCard = 3;
+}

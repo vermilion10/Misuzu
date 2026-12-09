@@ -1,0 +1,114 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/exam_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/enums/produce_exam_field_status_type_gen.proto";
+import "client/enums/produce_exam_trigger_check_type_gen.proto";
+import "client/enums/produce_parameter_type_gen.proto";
+import "client/enums/produce_step_type_gen.proto";
+import "client/enums/tutorial_navigation_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message SeminarListExamResponse {
+  repeated .client.api.SeminarListExamResponse.ExamGroup groups = 1;
+  .client.api.common.Response commonResponse = 9999;
+  message Exam {
+    string id = 1;
+    string name = 2;
+    string idolCardId = 3;
+    bool new = 4;
+    bool play = 5;
+    bool clear = 6;
+    bool unlock = 7;
+    string unlockDescription = 8;
+    repeated .client.common.Reward rewards = 9;
+  }
+  message ExamGroup {
+    string id = 1;
+    string name = 2;
+    repeated .client.api.SeminarListExamResponse.Exam exams = 3;
+    bool unlock = 4;
+    string unlockDescription = 5;
+    int32 order = 99;
+  }
+}
+
+message SeminarGetExamRequest {
+  string groupId = 1;
+  string examId = 2;
+}
+
+message SeminarGetExamResponse {
+  string groupId = 1;
+  string examId = 2;
+  string name = 3;
+  string idolCardId = 4;
+  .client.enums.ProduceStepType stepType = 5;
+  repeated .client.enums.ProduceParameterType examBattleParameterTypes = 6;
+  int32 limitTurn = 10;
+  int32 successThreshold = 11;
+  int32 examBattleParameterBaseLine = 12;
+  int32 examBattleBaseScore = 13;
+  string produceExamGimmickEffectGroupId = 14;
+  string produceExamBattleNpcGroupId = 15;
+  string produceExamBattleConfigId = 16;
+  int32 startStamina = 20;
+  int32 startMaxStamina = 21;
+  int32 startBlock = 22;
+  int32 startResultTargetValue = 23;
+  repeated string startProduceItemIds = 24;
+  repeated string startProduceDrinkIds = 25;
+  repeated .client.common.ProduceCard produceCards = 30;
+  repeated .client.api.SeminarGetExamResponse.TurnNavigation turnNavigations = 60;
+  repeated .client.api.SeminarGetExamResponse.FailureNavigation failureNavigations = 70;
+  .client.api.common.Response commonResponse = 9999;
+  message TurnNavigationStep {
+    .client.enums.TutorialNavigationType navigationType = 1;
+    repeated string texts = 2;
+    repeated string assetIds = 3;
+  }
+  message TurnNavigation {
+    int32 turn = 1;
+    .client.enums.ProduceExamTriggerCheckType fieldStatusCheckType = 2;
+    .client.enums.ProduceExamFieldStatusType fieldStatusType = 3;
+    int32 fieldStatusValue = 4;
+    repeated .client.api.SeminarGetExamResponse.TurnNavigationStep steps = 5;
+  }
+  message FailureNavigation {
+    string produceExamTriggerId = 1;
+    string text1 = 2;
+    repeated .client.common.ProduceCard produceCards1 = 3;
+    string text2 = 4;
+    repeated .client.common.ProduceCard produceCards2 = 5;
+    int32 priority = 6;
+  }
+}
+
+message SeminarEndExamRequest {
+  string groupId = 1;
+  string examId = 2;
+  bool clear = 3;
+  repeated .client.api.SeminarEndExamRequest.Turn turns = 4;
+  message Turn {
+    int32 turn = 1;
+    repeated string produceCardIds = 2;
+    repeated string produceDrinkIds = 3;
+  }
+}
+
+message SeminarEndExamResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Seminar {
+  rpc ListExam(.google.protobuf.Empty) returns (.client.api.SeminarListExamResponse);
+  rpc GetExam(.client.api.SeminarGetExamRequest) returns (.client.api.SeminarGetExamResponse);
+  rpc EndExam(.client.api.SeminarEndExamRequest) returns (.client.api.SeminarEndExamResponse);
+}

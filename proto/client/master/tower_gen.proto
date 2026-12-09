@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Tower {
+  string id = 1;
+  string characterId = 2;
+  string title = 3;
+  string viewConditionSetId = 4;
+  string unlockConditionSetId = 5;
+  string achievementId = 6;
+  int32 order = 99;
+}
+
+message TowerList {
+  repeated .client.master.Tower list = 1;
+}

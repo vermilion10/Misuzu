@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceLiveType {
+  ProduceLiveType_Unknown = 0;
+  ProduceLiveType_TrueEnd = 1;
+  ProduceLiveType_A = 2;
+  ProduceLiveType_B = 3;
+  ProduceLiveType_C = 4;
+  ProduceLiveType_D = 5;
+  ProduceLiveType_E = 6;
+}

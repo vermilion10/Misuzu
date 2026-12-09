@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ExamContestEmbedProduceCard {
+  string id = 1;
+  .client.enums.ProduceExamEffectType examEffectType = 2;
+  repeated string produceCardIds = 3;
+}
+
+message ExamContestEmbedProduceCardList {
+  repeated .client.master.ExamContestEmbedProduceCard list = 1;
+}

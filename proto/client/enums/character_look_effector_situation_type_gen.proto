@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum CharacterLookEffectorSituationType {
+  CharacterLookEffectorSituationType_Unknown = 0;
+  CharacterLookEffectorSituationType_Photo = 1;
+  CharacterLookEffectorSituationType_Panorama = 2;
+}

@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message RefineStepAudition {
+  string id = 1;
+  int32 rankThreshold = 5;
+  string produceExamBattleConfigId = 10;
+  string produceExamGimmickEffectGroupId = 11;
+  repeated string produceItemIds = 12;
+  string produceExamBattleNpcGroupId = 15;
+}
+
+message RefineStepAuditionList {
+  repeated .client.master.RefineStepAudition list = 1;
+}

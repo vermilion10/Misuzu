@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/character_look_effector_situation_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CharacterLookEffector {
+  string characterId = 1;
+  .client.enums.CharacterLookEffectorSituationType situationType = 2;
+  string lookAtSettingAssetId = 3;
+}
+
+message CharacterLookEffectorList {
+  repeated .client.master.CharacterLookEffector list = 1;
+}

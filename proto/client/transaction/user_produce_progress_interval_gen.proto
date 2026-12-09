@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/produce_resource_type_gen.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceProgressInterval {
+  int32 positionNumber = 2;
+  bool purchased = 3;
+  .client.enums.ProduceResourceType resourceType = 4;
+  string resourceId = 5;
+  int32 upgradeCount = 6;
+  int32 staminaRecoverValue = 7;
+  int32 price = 8;
+  int32 nextPrice = 9;
+}

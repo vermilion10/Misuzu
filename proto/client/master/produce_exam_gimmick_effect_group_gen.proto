@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/produce_gen.proto";
+import "client/enums/produce_exam_field_status_type_gen.proto";
+import "client/enums/produce_exam_trigger_check_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceExamGimmickEffectGroup {
+  string id = 1;
+  int32 priority = 2;
+  int32 remainingTurnPermil = 5;
+  int32 startTurn = 6;
+  int32 remainingTurn = 7;
+  .client.enums.ProduceExamFieldStatusType fieldStatusType = 8;
+  int32 fieldStatusValue = 9;
+  .client.enums.ProduceExamTriggerCheckType fieldStatusCheckType = 10;
+  string produceExamEffectId = 11;
+  string fieldStatusProduceCardSearchId = 12;
+  bool isPositive = 14;
+  repeated .client.common.ProduceDescriptionSegment produceDescriptions = 17;
+}
+
+message ProduceExamGimmickEffectGroupList {
+  repeated .client.master.ProduceExamGimmickEffectGroup list = 1;
+}

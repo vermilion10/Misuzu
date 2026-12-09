@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message InvitationMission {
+  int32 producerLevel = 1;
+  int32 rewardQuantity = 2;
+}
+
+message InvitationMissionList {
+  repeated .client.master.InvitationMission list = 1;
+}

@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/enums/serving_status_gen.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message HealthCheckRequest {
+  string service = 1;
+}
+
+message HealthCheckResponse {
+  .client.enums.ServingStatus status = 1;
+}
+
+service Health {
+  rpc Check(.client.api.HealthCheckRequest) returns (.client.api.HealthCheckResponse);
+}

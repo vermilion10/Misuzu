@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/common/exam_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message ExamBattleResult {
+  int32 rank = 1;
+  int32 score = 2;
+  int32 stamina = 3;
+  repeated string produceDrinkIds = 5;
+  repeated .client.common.ProduceItem produceItems = 6;
+  repeated .client.common.ExamTriggerCount examTriggerCounts = 7;
+  int32 vocalScore = 8;
+  int32 danceScore = 9;
+  int32 visualScore = 10;
+  repeated .client.common.ExamAction examActions = 100;
+}

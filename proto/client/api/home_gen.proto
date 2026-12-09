@@ -1,0 +1,115 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/competition_gen.proto";
+import "client/api/common/pvp_rate_gen.proto";
+import "client/api/common/refine_gen.proto";
+import "client/api/common/response_gen.proto";
+import "client/common/event_gen.proto";
+import "client/common/gasha_gen.proto";
+import "client/common/home_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/enums/feature_maintenance_type_gen.proto";
+import "client/enums/home_type_gen.proto";
+import "client/enums/shop_item_label_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message HomeLoginResponse {
+  .client.api.HomeLoginResponse.FriendResult friendResult = 1;
+  repeated .client.common.ProducerLevelUnlock producerLevelUnlocks = 2;
+  .client.api.HomeLoginResponse.ProduceNextIdolAuditionMasterSeasonResult produceNextIdolAuditionMasterSeasonResult = 100;
+  .client.api.HomeLoginResponse.ProducerRankingResult producerRankingResult = 101;
+  .client.api.common.Response commonResponse = 9999;
+  message FriendResult {
+    int32 receivedFriendCoinQuantity = 1;
+    int32 supportCardRentalCount = 2;
+    int32 memoryRentalCount = 3;
+  }
+  message ProduceNextIdolAuditionMasterSeasonResult {
+    string produceNextIdolAuditionMasterRankingSeasonId = 1;
+    repeated .client.api.HomeLoginResponse.ProduceNextIdolAuditionMasterSeasonResult.CharacterResult characterResults = 2;
+    message CharacterResult {
+      string characterId = 1;
+      int32 rank = 2;
+      int32 score = 3;
+      repeated .client.common.Reward rewards = 4;
+    }
+  }
+  message ProducerRankingResult {
+    string producerRankingId = 1;
+    repeated .client.api.HomeLoginResponse.ProducerRankingResult.CharacterResult characterResults = 2;
+    message CharacterResult {
+      string characterId = 1;
+      int32 rank = 2;
+      int64 point = 3;
+      repeated .client.common.Reward rewards = 4;
+    }
+  }
+}
+
+message HomeEnterResponse {
+  repeated .client.common.HomeBanner homeBanners = 1;
+  repeated .client.common.HomeNavigation homeNavigations = 2;
+  repeated .client.api.HomeEnterResponse.FeatureMaintenance featureMaintenances = 3;
+  repeated .client.common.Gasha gashas = 4;
+  .client.api.common.PvpRateSeasonTop pvpRateSeasonTop = 5;
+  repeated .client.common.Event events = 6;
+  .client.api.common.CompetitionSeasonTop competitionSeasonTop = 7;
+  repeated .client.api.common.Refine refines = 8;
+  int32 giftCount = 100;
+  .client.enums.ShopItemLabelType shopItemLabelType = 101;
+  bool homeShopNoti = 102;
+  bool shopNoti = 103;
+  bool guildNoti = 104;
+  bool noticeNoti = 105;
+  bool invitationNoti = 106;
+  bool hasProduceCampaign = 107;
+  bool hasExpireGashaPoint = 108;
+  bool towerNoti = 109;
+  int32 personalMessageCount = 110;
+  .client.api.common.CompetitionPreSeasonResult competitionPreSeasonResult = 500;
+  .client.api.common.PvpRateSeasonResult pvpRateSeasonResult = 501;
+  .client.api.common.Response commonResponse = 9999;
+  message FeatureMaintenance {
+    .client.enums.FeatureMaintenanceType type = 1;
+    repeated string targetIds = 2;
+    int64 startTime = 3;
+    int64 endTime = 4;
+  }
+}
+
+message HomeListEventResponse {
+  repeated .client.common.Event events = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message HomeSetCharactersRequest {
+  repeated .client.api.HomeSetCharactersRequest.HomeCharacter characters = 1;
+  message HomeCharacter {
+    .client.enums.HomeType homeType = 1;
+    string characterId = 2;
+    bool isRandom = 3;
+  }
+}
+
+message HomeConfirmBanWarningResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message HomeSetCharactersResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Home {
+  rpc Login(.google.protobuf.Empty) returns (.client.api.HomeLoginResponse);
+  rpc Enter(.google.protobuf.Empty) returns (.client.api.HomeEnterResponse);
+  rpc ListEvent(.google.protobuf.Empty) returns (.client.api.HomeListEventResponse);
+  rpc ConfirmBanWarning(.google.protobuf.Empty) returns (.client.api.HomeConfirmBanWarningResponse);
+  rpc SetCharacters(.client.api.HomeSetCharactersRequest) returns (.client.api.HomeSetCharactersResponse);
+}

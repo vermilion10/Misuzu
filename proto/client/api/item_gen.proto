@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message ItemSellRequest {
+  string itemId = 1;
+  int32 quantity = 2;
+}
+
+message ItemExchangeIdolCardPieceRequest {
+  map<string, int32> exchangeInfoMap = 1;
+}
+
+message ItemExchangeIdolCardPieceResponse {
+  repeated .client.common.RewardResult rewardResults = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ItemUseActionPointRecoveryRequest {
+  string itemId = 1;
+  int32 quantity = 2;
+}
+
+message ItemSellResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ItemUseActionPointRecoveryResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Item {
+  rpc Sell(.client.api.ItemSellRequest) returns (.client.api.ItemSellResponse);
+  rpc ExchangeIdolCardPiece(.client.api.ItemExchangeIdolCardPieceRequest) returns (.client.api.ItemExchangeIdolCardPieceResponse);
+  rpc UseActionPointRecovery(.client.api.ItemUseActionPointRecoveryRequest) returns (.client.api.ItemUseActionPointRecoveryResponse);
+}

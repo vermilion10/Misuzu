@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/pvp_rate_grade_gen.proto";
+import "client/enums/pvp_rate_phase_type_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserPvpRate {
+  .client.enums.PvpRateGrade grade = 3;
+  .client.enums.PvpRateGrade bestGrade = 4;
+  bool isInitializedCurrentSeason = 5;
+  .client.enums.PvpRatePhaseType phaseType = 100;
+  int64 rivalMatchTime = 101;
+  int32 supportBonusPermyriad = 104;
+}

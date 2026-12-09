@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum FourPanelComicSeries {
+  FourPanelComicSeries_Unknown = 0;
+  FourPanelComicSeries_Radio = 1;
+  FourPanelComicSeries_Live = 2;
+}

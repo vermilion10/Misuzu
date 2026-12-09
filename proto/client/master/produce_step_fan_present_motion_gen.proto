@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_step_fan_present_motion_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceStepFanPresentMotion {
+  string characterId = 1;
+  .client.enums.ProduceStepFanPresentMotionType motionType = 2;
+  int32 number = 3;
+  repeated string facialAssetIds = 4;
+  repeated string bodyAssetIds = 5;
+  string voiceAssetId = 6;
+}
+
+message ProduceStepFanPresentMotionList {
+  repeated .client.master.ProduceStepFanPresentMotion list = 1;
+}

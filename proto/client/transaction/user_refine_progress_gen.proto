@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/common/exam_gen.proto";
+import "client/common/refine_gen.proto";
+import "client/enums/idol_card_level_limit_rank_gen.proto";
+import "client/enums/idol_card_potential_rank_gen.proto";
+import "client/enums/produce_trigger_origin_type_gen.proto";
+import "client/enums/refine_action_status_type_gen.proto";
+import "client/enums/refine_progress_status_type_gen.proto";
+import "client/enums/refine_step_audition_status_type_gen.proto";
+import "client/enums/refine_step_lesson_status_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserRefineProgress {
+  bool isInterrupted = 5;
+  bool hasInterruptedBefore = 6;
+  int64 refineStartTime = 8;
+  int64 refineEndTime = 9;
+  string refineId = 10;
+  string refineName = 11;
+  string refineSettingId = 12;
+  string refineProduceCardCustomizeGroupId = 13;
+  repeated string refineExcludeProduceCardIds = 14;
+  int32 halfSectionNumber = 15;
+  string characterId = 20;
+  string idolCardId = 21;
+  string idolCardSkinId = 22;
+  .client.enums.IdolCardLevelLimitRank idolCardLevelLimitRank = 23;
+  .client.enums.IdolCardPotentialRank idolCardPotentialRank = 24;
+  bool isPrimaStella = 25;
+  int32 producerLevel = 26;
+  repeated .client.transaction.UserRefineProgress.ProduceCardSkin produceCardSkins = 42;
+  .client.enums.RefineProgressStatusType statusType = 100;
+  .client.enums.RefineActionStatusType actionStatusType = 101;
+  repeated .client.common.RefineAction actions = 104;
+  int32 sectionNumber = 105;
+  int32 sectionStepNumber = 106;
+  bool isFailed = 109;
+  int32 vocalPermil = 200;
+  int32 dancePermil = 201;
+  int32 visualPermil = 202;
+  int32 stamina = 220;
+  int32 maxStamina = 221;
+  int32 staminaRecoverValueRatePermil = 222;
+  int32 producePoint = 230;
+  int32 remainingRewardRerollCount = 240;
+  repeated string convertProduceCardIds = 300;
+  repeated .client.common.ProduceCard variantProduceCards = 311;
+  int32 subProduceCardSwapCount = 320;
+  repeated .client.transaction.UserRefineProgress.ProduceItem produceItems = 355;
+  repeated string subMemoryProduceItemIds = 360;
+  repeated string produceDrinkIds = 400;
+  repeated string refineParkIds = 450;
+  .client.enums.RefineStepAuditionStatusType auditionStatusType = 500;
+  int32 auditionContinueCount = 501;
+  .client.enums.RefineStepLessonStatusType lessonStatusType = 600;
+  int32 lessonContinueCount = 601;
+  repeated .client.transaction.UserRefineProgress.ExamStatusEnchant examStatusEnchants = 615;
+  repeated .client.transaction.UserRefineProgress.ExamStatusEnchant examPermanentLessonStatusEnchants = 625;
+  repeated .client.transaction.UserRefineProgress.ExamStatusEnchant examPermanentAuditionStatusEnchants = 635;
+  int32 setupRerollPrice = 804;
+  message ProduceCardSkin {
+    string produceCardId = 1;
+    string produceCardSkinId = 2;
+  }
+  message ProduceItem {
+    string produceItemId = 1;
+    int32 fireCount = 2;
+    int32 reactionCount = 3;
+  }
+  message ExamStatusEnchant {
+    .client.enums.ProduceTriggerOriginType originType = 1;
+    string originOwnerId = 2;
+    string originId = 3;
+    int32 originLevel = 4;
+    string id = 5;
+  }
+}

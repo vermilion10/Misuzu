@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceCardStatusEffect {
+  string id = 1;
+  string produceExamTriggerId = 2;
+  repeated string produceExamEffectIds = 3;
+}
+
+message ProduceCardStatusEffectList {
+  repeated .client.master.ProduceCardStatusEffect list = 1;
+}

@@ -1,0 +1,106 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/enums/exchange_type_gen.proto";
+import "client/enums/reset_timing_type_gen.proto";
+import "client/enums/resource_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message ExchangeInfo {
+  string id = 1;
+  string name = 2;
+  .client.enums.ExchangeType exchangeType = 3;
+  string headerAssetId = 4;
+  string thumbnailAssetId = 5;
+  string thumbnailIconAssetId = 6;
+  .client.enums.ResourceType consumptionResourceType = 7;
+  string consumptionResourceId = 8;
+  string jewelConsumptionCountId = 9;
+  int32 resetJewelQuantity = 10;
+  bool manualResettable = 11;
+  int32 resetCount = 12;
+  string unlockConditionSetId = 13;
+  bool unlocked = 14;
+  bool noti = 15;
+  int64 startTime = 16;
+  int64 endTime = 17;
+  int64 nextResetTime = 18;
+  .client.enums.ResetTimingType resetTimingType = 19;
+  repeated .client.api.ExchangeItem items = 50;
+  int32 order = 99;
+}
+
+message ExchangeItem {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string assetId = 4;
+  bool isShowRecommendLabel = 5;
+  int32 exchangeLimit = 6;
+  int32 exchangedCount = 7;
+  int64 nextResetTime = 8;
+  .client.enums.ResetTimingType resetTimingType = 15;
+  string viewConditionSetId = 14;
+  string unlockConditionSetId = 9;
+  bool unlocked = 10;
+  bool noti = 11;
+  .client.common.Reward reward = 12;
+  repeated .client.api.ExchangeItem.ConsumptionResource consumptionResources = 13;
+  int32 order = 99;
+  message ConsumptionResource {
+    int32 resourceQuantity = 1;
+    int32 count = 2;
+  }
+}
+
+message ExchangeGetRequest {
+  string exchangeId = 1;
+}
+
+message ExchangeGetResponse {
+  .client.api.ExchangeInfo exchange = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ExchangeListRequest {
+  string firstViewExchangeId = 1;
+  bool isDaily = 2;
+}
+
+message ExchangeListResponse {
+  repeated .client.api.ExchangeInfo exchanges = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ExchangeExecuteRequest {
+  string exchangeItemId = 1;
+  int32 count = 2;
+}
+
+message ExchangeExecuteResponse {
+  .client.api.ExchangeItem exchangeItem = 1;
+  repeated .client.common.RewardResult rewardResults = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ExchangeResetRequest {
+  string exchangeId = 1;
+}
+
+message ExchangeResetResponse {
+  .client.api.ExchangeInfo exchange = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Exchange {
+  rpc Get(.client.api.ExchangeGetRequest) returns (.client.api.ExchangeGetResponse);
+  rpc List(.client.api.ExchangeListRequest) returns (.client.api.ExchangeListResponse);
+  rpc Execute(.client.api.ExchangeExecuteRequest) returns (.client.api.ExchangeExecuteResponse);
+  rpc Reset(.client.api.ExchangeResetRequest) returns (.client.api.ExchangeResetResponse);
+}

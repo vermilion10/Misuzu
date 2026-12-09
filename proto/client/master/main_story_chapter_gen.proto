@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MainStoryChapter {
+  string mainStoryPartId = 1;
+  string id = 2;
+  string title = 3;
+  string description = 4;
+  string storyAssetId = 5;
+  string mainStoryGroupId = 6;
+  int32 order = 7;
+}
+
+message MainStoryChapterList {
+  repeated .client.master.MainStoryChapter list = 1;
+}

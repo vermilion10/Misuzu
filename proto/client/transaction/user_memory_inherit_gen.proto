@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/common/exam_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserMemoryInherit {
+  string userMemoryId = 2;
+  repeated .client.common.ProduceCard examBattleProduceCards = 4;
+}

@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceEventCharacterGrowth {
+  string characterId = 1;
+  int32 number = 2;
+  string title = 3;
+  string description = 4;
+  int32 vocal = 6;
+  int32 dance = 7;
+  int32 visual = 8;
+  string produceStepEventDetailId = 10;
+}
+
+message ProduceEventCharacterGrowthList {
+  repeated .client.master.ProduceEventCharacterGrowth list = 1;
+}

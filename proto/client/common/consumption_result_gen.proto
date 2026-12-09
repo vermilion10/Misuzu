@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/enums/resource_type_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message ConsumptionResult {
+  .client.enums.ResourceType resourceType = 1;
+  string resourceId = 2;
+  int64 quantity = 3;
+  int64 beforeQuantity = 4;
+  int64 afterQuantity = 5;
+}

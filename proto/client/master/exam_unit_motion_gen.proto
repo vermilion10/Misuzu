@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/exam_motion_type_gen.proto";
+import "client/enums/produce_step_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ExamUnitMotion {
+  string produceCharacterUnitId = 1;
+  string unitCharacterId = 2;
+  .client.enums.ExamMotionType motionType = 3;
+  int32 number = 4;
+  string bodyMotionId = 5;
+  string facialMotionId = 6;
+  repeated string targetIds = 7;
+  repeated .client.enums.ProduceStepType targetStepTypes = 8;
+}
+
+message ExamUnitMotionList {
+  repeated .client.master.ExamUnitMotion list = 1;
+}

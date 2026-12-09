@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceProgressProduceCustomizeItem {
+  int32 number = 2;
+  string produceCustomizeItemId = 3;
+  int32 triggerCount = 4;
+  int32 reactionCount = 5;
+}

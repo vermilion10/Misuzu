@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum RefineStepType {
+  RefineStepType_Unknown = 0;
+  RefineStepType_Audition = 1;
+  RefineStepType_Setup = 10;
+  RefineStepType_LessonVocal = 50;
+  RefineStepType_LessonDance = 51;
+  RefineStepType_LessonVisual = 52;
+}

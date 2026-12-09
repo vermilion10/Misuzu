@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum AntiCheatFeatureType {
+  AntiCheatFeatureType_Unknown = 0;
+  AntiCheatFeatureType_ExamProduceLesson = 1;
+  AntiCheatFeatureType_ExamProduceAudition = 2;
+  AntiCheatFeatureType_ExamPvpRate = 3;
+  AntiCheatFeatureType_ExamTower = 4;
+  AntiCheatFeatureType_ExamGvgRaid = 5;
+  AntiCheatFeatureType_ExamTour = 6;
+  AntiCheatFeatureType_AndroidPlayIntegrity = 101;
+}

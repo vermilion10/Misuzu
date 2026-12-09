@@ -1,0 +1,185 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/common/memory_gen.proto";
+import "client/common/produce_gen.proto";
+import "client/common/selection_memory_gen.proto";
+import "client/enums/idol_card_level_limit_rank_gen.proto";
+import "client/enums/idol_card_potential_rank_gen.proto";
+import "client/enums/produce_exam_result_type_gen.proto";
+import "client/enums/produce_live_type_gen.proto";
+import "client/enums/produce_progress_status_gen.proto";
+import "client/enums/produce_step_lesson_type_gen.proto";
+import "client/enums/produce_step_type_gen.proto";
+import "client/enums/produce_trigger_origin_type_gen.proto";
+import "client/enums/produce_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceProgress {
+  string produceGroupId = 2;
+  string produceId = 3;
+  int32 producerLevel = 5;
+  string characterId = 6;
+  string idolCardId = 7;
+  string idolCardSkinId = 8;
+  .client.enums.IdolCardLevelLimitRank idolCardLevelLimitRank = 9;
+  .client.enums.IdolCardPotentialRank idolCardPotentialRank = 10;
+  repeated string satisfiedConditionSetIds = 11;
+  repeated string produceBoostItemIds = 12;
+  repeated .client.enums.ProduceType trueEndProduceTypes = 13;
+  bool hasForceLiveCommonIdolCard = 15;
+  bool disableForceLiveCommon = 16;
+  bool isInterrupted = 18;
+  bool hasInterruptedBefore = 19;
+  int32 startDearnessLevel = 20;
+  bool isPrimaStella = 21;
+  string userSelectionMemoryId = 24;
+  repeated .client.transaction.UserProduceProgress.ProduceCardSkin produceCardSkins = 27;
+  bool enableProduceCharacterUnitOverrideLiveCostume = 28;
+  bool isResearch = 71;
+  repeated string researchExternalProduceCardIds = 72;
+  repeated string researchMemoryPickupProduceCardIds = 73;
+  repeated string researchProduceItemIds = 74;
+  bool researchMemoryProduceCardPickupDisable = 75;
+  string produceHighScoreId = 80;
+  repeated .client.common.ProduceCampaign produceCampaigns = 91;
+  .client.enums.ProduceProgressStatus status = 100;
+  int32 produceScore = 101;
+  bool isFailedProduce = 102;
+  int32 stepNumber = 103;
+  .client.enums.ProduceStepType stepType = 105;
+  string stepId = 106;
+  .client.enums.ProduceStepType effectStepType = 107;
+  string effectStepId = 108;
+  int32 stepSelectNumber = 109;
+  .client.enums.ProduceStepType originStepType = 110;
+  bool inProgressStep = 112;
+  int32 continueCount = 113;
+  int32 produceNavigationNormalNumber = 114;
+  int32 produceNavigationAuditionNumber = 115;
+  int32 produceNavigationLoseNumber = 116;
+  .client.common.Memory resultMemory = 118;
+  int32 lastProduceEventCharacterGrowthNumber = 121;
+  bool isChangeCostumeProduce = 123;
+  bool isChangeCostumeLive = 124;
+  bool isChangeCostumeTraining = 126;
+  string rentalPublicUserId = 125;
+  repeated string changeCostumeLiveUnitCharacterIds = 127;
+  repeated string changeCostumeTrainingUnitCharacterIds = 128;
+  repeated int32 liveAdditionalAssetNumbers = 129;
+  .client.common.SelectionMemory resultSelectionMemory = 131;
+  int32 vocal = 200;
+  int32 dance = 201;
+  int32 visual = 202;
+  int32 vocalGrowthRatePermil = 203;
+  int32 danceGrowthRatePermil = 204;
+  int32 visualGrowthRatePermil = 205;
+  int32 vocalAdditionalLimit = 206;
+  int32 danceAdditionalLimit = 207;
+  int32 visualAdditionalLimit = 208;
+  int32 stamina = 220;
+  int32 maxStamina = 221;
+  int32 staminaRecoverValueRatePermil = 222;
+  int32 staminaReduceValueRatePermil = 223;
+  int32 staminaRecoverDisableTurn = 224;
+  int32 producePoint = 230;
+  int32 producePointAdditionValueRatePermil = 231;
+  int32 producePointReduceValueRatePermil = 232;
+  int32 producePointGetDisableTurn = 233;
+  int32 voteCount = 235;
+  int32 highScoreGold = 236;
+  int32 star = 237;
+  int32 starPermil = 238;
+  repeated .client.transaction.UserProduceProgress.ProduceSkill characterProduceSkills = 253;
+  int32 dearnessStoryDearnessLevel = 254;
+  repeated .client.transaction.UserProduceProgress.ProduceSkill idolCardProduceSkills = 273;
+  int32 produceCardRemainSelectRerollCount = 311;
+  bool hiddenProduceCardReroll = 312;
+  repeated string excludeProduceCardIds = 313;
+  int32 produceCardRemainExcludeCount = 314;
+  bool hiddenProduceCardExclude = 315;
+  int32 produceCardAdditionalLegendCount = 317;
+  repeated string convertProduceCardIds = 318;
+  repeated .client.transaction.UserProduceProgress.ProduceItem produceItems = 353;
+  int32 produceItemGetDisableTurn = 354;
+  repeated string produceDrinkIds = 400;
+  int32 produceDrinkGetDisableTurn = 401;
+  int32 produceDrinkPossessAdditionalCount = 404;
+  int32 auditionEffectParameterBonusPermil = 504;
+  int32 auditionNpcEnhancePermil = 505;
+  int32 auditionParameterGrowthRatePermil = 508;
+  repeated .client.transaction.UserProduceProgress.AuditionResult auditions = 510;
+  int32 eventSchoolStaminaPermil = 550;
+  int32 eventActivityProducePointPermil = 551;
+  int32 eventBusinessVoteCountPermil = 552;
+  int32 examSeedValue = 600;
+  string produceExamGimmickEffectGroupId = 601;
+  repeated .client.transaction.UserProduceProgress.ExamStatusEnchant examStatusEnchants = 607;
+  int32 lessonVocalSpChangeRatePermil = 608;
+  int32 lessonDanceSpChangeRatePermil = 609;
+  int32 lessonVisualSpChangeRatePermil = 610;
+  .client.enums.ProduceExamResultType examResultType = 616;
+  .client.common.ProduceLessonGrowthResult lessonGrowthResult = 618;
+  .client.common.ProduceExamEndResult examEndResult = 620;
+  int32 lessonLimitUpScore = 622;
+  int32 examExtraTurn = 625;
+  repeated .client.transaction.UserProduceProgress.SelfLessonTypeStaminaPermil selfLessonTypeStaminaPermils = 627;
+  repeated .client.transaction.UserProduceProgress.ExamStatusEnchant examPermanentLessonStatusEnchants = 633;
+  repeated .client.transaction.UserProduceProgress.ExamStatusEnchant examPermanentAuditionStatusEnchants = 639;
+  .client.enums.ProduceLiveType liveType = 650;
+  int32 lessonPresentAdditionalProduceCardRewardCount = 700;
+  int32 customizeAdditionalProduceCardCount = 760;
+  repeated int32 customizeDiscountPermils = 761;
+  bool enableIdolCardProduceCardCustomize = 762;
+  int32 shopProduceCardUpgradePrice = 800;
+  int32 shopProduceCardDeletePrice = 801;
+  repeated int32 shopDiscountPermils = 802;
+  repeated int32 shopProduceCardUpgradeDiscountPermils = 803;
+  repeated int32 shopProduceCardDeleteDiscountPermils = 804;
+  repeated .client.transaction.UserProduceProgress.ShopProduceCardDiscount shopProduceCardDiscounts = 807;
+  repeated int32 shopProduceDrinkDiscountPermils = 808;
+  int32 shopRemainRerollCount = 811;
+  bool hiddenShopReroll = 812;
+  int32 intervalCurrentProduceCardUpgradeCount = 831;
+  int32 intervalRerollPrice = 832;
+  repeated string satisfyProduceExamTriggerIds = 852;
+  message ProduceCardSkin {
+    string produceCardId = 1;
+    string produceCardSkinId = 2;
+  }
+  message ProduceSkill {
+    string id = 1;
+    int32 level = 2;
+    int32 triggerCount = 3;
+  }
+  message ProduceItem {
+    string produceItemId = 1;
+    int32 fireCount = 2;
+    int32 reactionCount = 3;
+  }
+  message AuditionResult {
+    .client.enums.ProduceStepType auditionStepType = 1;
+    int32 selectNumber = 2;
+    int32 rank = 3;
+    int32 score = 4;
+    int32 point = 5;
+  }
+  message ExamStatusEnchant {
+    .client.enums.ProduceTriggerOriginType originType = 1;
+    string originOwnerId = 2;
+    string originId = 3;
+    int32 originLevel = 4;
+    string id = 5;
+  }
+  message SelfLessonTypeStaminaPermil {
+    .client.enums.ProduceStepLessonType lessonType = 1;
+    int32 permil = 2;
+  }
+  message ShopProduceCardDiscount {
+    string produceCardSearchId = 1;
+    repeated int32 permils = 2;
+  }
+}

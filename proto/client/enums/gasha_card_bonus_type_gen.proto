@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum GashaCardBonusType {
+  GashaCardBonusType_Unknown = 0;
+  GashaCardBonusType_All = 1;
+  GashaCardBonusType_IdolCardAll = 2;
+  GashaCardBonusType_SupportCardAll = 3;
+  GashaCardBonusType_IdolCard = 4;
+  GashaCardBonusType_SupportCard = 5;
+  GashaCardBonusType_ProduceCardSkinAll = 6;
+  GashaCardBonusType_ProduceCardSkin = 7;
+  GashaCardBonusType_AnotherIdolCardAll = 8;
+  GashaCardBonusType_AnotherIdolCardPickupAll = 9;
+}

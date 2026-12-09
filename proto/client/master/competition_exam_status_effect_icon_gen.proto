@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/exam_status_effect_type_gen.proto";
+import "client/enums/produce_plan_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CompetitionExamStatusEffectIcon {
+  .client.enums.ProducePlanType planType = 1;
+  .client.enums.ExamStatusEffectType examStatusEffectType = 2;
+  int32 order = 99;
+}
+
+message CompetitionExamStatusEffectIconList {
+  repeated .client.master.CompetitionExamStatusEffectIcon list = 1;
+}

@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Bgm {
+  string page = 2;
+  string name = 3;
+  string bgmAssetId = 4;
+  int32 order = 99;
+  int64 viewStartTime = 100;
+  int64 viewEndTime = 101;
+}
+
+message BgmList {
+  repeated .client.master.Bgm list = 1;
+}

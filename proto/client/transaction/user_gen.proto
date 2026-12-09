@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package client.transaction;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message User {
+  string serverUserId = 3;
+  string publicUserId = 2;
+  int64 tutorialClearedTime = 7;
+  bool receivedTutorialRewardIdolCard = 8;
+  int64 forceTitleTransitionTime = 10;
+  int64 readForceTitleTransitionTime = 11;
+  string dmmGamesId = 101;
+}

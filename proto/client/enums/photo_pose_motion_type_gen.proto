@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum PhotoPoseMotionType {
+  PhotoPoseMotionType_Unknown = 0;
+  PhotoPoseMotionType_Reaction = 1;
+  PhotoPoseMotionType_Wait = 2;
+}

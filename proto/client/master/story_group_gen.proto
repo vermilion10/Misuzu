@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/event_story_filter_type_gen.proto";
+import "client/enums/story_event_type_gen.proto";
+import "client/enums/story_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message StoryGroup {
+  string id = 1;
+  .client.enums.StoryType storyType = 2;
+  .client.enums.StoryEventType storyEventType = 13;
+  bool isCampaign = 14;
+  .client.enums.EventStoryFilterType eventStoryFilterType = 15;
+  string title = 12;
+  string headerAssetId = 3;
+  string storyThumbnailAssetId = 4;
+  string viewConditionSetId = 5;
+  string unlockConditionSetId = 16;
+  string characterId = 6;
+  int32 dearnessLevelMin = 10;
+  int32 dearnessLevelMax = 11;
+  repeated string storyIds = 7;
+  string storyEventId = 9;
+  int32 order = 8;
+}
+
+message StoryGroupList {
+  repeated .client.master.StoryGroup list = 1;
+}

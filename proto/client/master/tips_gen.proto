@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/tips_type_gen.proto";
+import "client/enums/view_area_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Tips {
+  string id = 1;
+  .client.enums.TipsType type = 2;
+  string title = 3;
+  string description = 4;
+  string characterId = 5;
+  string mediaId = 6;
+  .client.enums.ViewAreaType viewAreaType = 7;
+  string viewConditionSetId = 8;
+  int64 startTime = 9;
+  int64 endTime = 10;
+}
+
+message TipsList {
+  repeated .client.master.Tips list = 1;
+}

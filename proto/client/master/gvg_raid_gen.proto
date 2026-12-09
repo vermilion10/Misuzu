@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message GvgRaid {
+  string id = 1;
+  string name = 2;
+  string titleAssetId = 3;
+  string bannerAssetId = 5;
+  string storyGroupId = 9;
+  string examSettingId = 21;
+  int32 order = 104;
+}
+
+message GvgRaidList {
+  repeated .client.master.GvgRaid list = 1;
+}

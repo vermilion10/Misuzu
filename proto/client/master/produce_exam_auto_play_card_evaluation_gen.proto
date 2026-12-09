@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceExamAutoPlayCardEvaluation {
+  string produceCardId = 1;
+  int32 remainingTerm = 2;
+  int32 evaluation = 3;
+}
+
+message ProduceExamAutoPlayCardEvaluationList {
+  repeated .client.master.ProduceExamAutoPlayCardEvaluation list = 1;
+}

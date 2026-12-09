@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/common/exam_gen.proto";
+import "client/enums/produce_resource_origin_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceProgressProduceCard {
+  int32 number = 2;
+  string produceCardId = 3;
+  int32 upgradeCount = 4;
+  bool deleted = 6;
+  .client.enums.ProduceResourceOriginType originType = 7;
+  repeated .client.common.ProduceCardCustomize customizes = 10;
+  bool customizing = 11;
+  string produceCardSkinId = 20;
+}

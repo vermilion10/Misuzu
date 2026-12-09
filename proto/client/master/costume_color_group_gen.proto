@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CostumeColorGroup {
+  string id = 1;
+  repeated string costumeHeadIds = 2;
+  string idolCardSkinId = 3;
+}
+
+message CostumeColorGroupList {
+  repeated .client.master.CostumeColorGroup list = 1;
+}

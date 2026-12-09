@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum GuildSearchMemberCountRangeType {
+  GuildSearchMemberCountRangeType_Unknown = 0;
+  GuildSearchMemberCountRangeType_1 = 1;
+  GuildSearchMemberCountRangeType_2 = 2;
+  GuildSearchMemberCountRangeType_3 = 3;
+}

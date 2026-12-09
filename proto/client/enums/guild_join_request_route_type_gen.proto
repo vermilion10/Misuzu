@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum GuildJoinRequestRouteType {
+  GuildJoinRequestRouteType_Unknown = 0;
+  GuildJoinRequestRouteType_Search = 1;
+  GuildJoinRequestRouteType_ID = 2;
+  GuildJoinRequestRouteType_Suggestion = 3;
+}

@@ -1,0 +1,541 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/exam_battle_gen.proto";
+import "client/common/exam_contest_gen.proto";
+import "client/common/exam_gen.proto";
+import "client/common/produce_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/common/refine_gen.proto";
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/enums/produce_plan_type_gen.proto";
+import "client/enums/refine_grade_type_gen.proto";
+import "client/enums/refine_step_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message RefineTopResponse {
+  repeated .client.api.RefineTopResponse.Refine refines = 1;
+  .client.api.common.Response commonResponse = 9999;
+  message Section {
+    int32 sectionNumber = 1;
+    string refineStepAuditionId = 2;
+  }
+  message Character {
+    string characterId = 1;
+    .client.enums.RefineGradeType refineGradeType = 2;
+    int32 gradeNumber = 3;
+    int64 refineScore = 4;
+  }
+  message Refine {
+    string refineId = 1;
+    string name = 2;
+    .client.enums.ProducePlanType planType = 5;
+    .client.enums.ProduceExamEffectType examEffectType = 6;
+    string refineSettingId = 11;
+    string produceExamBattleScoreConfigId = 12;
+    repeated string excludeProduceCardIds = 13;
+    repeated string refineProduceCardIds = 14;
+    repeated string refineProduceItemIds = 15;
+    repeated string refineProduceDrinkIds = 16;
+    repeated string refineParkIds = 17;
+    repeated .client.api.RefineTopResponse.Section sections = 20;
+    repeated .client.api.RefineTopResponse.Character characters = 30;
+    string missionGroupId = 80;
+    string unlockConditionSetId = 91;
+    int64 startTime = 100;
+    int64 endTime = 101;
+    int64 closeTime = 102;
+    int32 order = 200;
+  }
+}
+
+message RefineUpdateMemoryDeckRequest {
+  .client.enums.ProducePlanType planType = 1;
+  int32 number = 2;
+  string name = 3;
+  repeated string subUserMemoryIds = 10;
+  repeated .client.common.ProduceCard variantProduceCards = 20;
+}
+
+message RefineCheckProgressRequest {
+  string clientRefineUuid = 1;
+  string deviceRefineUuid = 2;
+}
+
+message RefineCheckProgressResponse {
+  string deviceRefineUuid = 1;
+  bool isCurrentRefine = 2;
+  bool isInterrupted = 3;
+  bool isOutOfTerm = 4;
+  bool needForceReset = 5;
+  string forceResetDescription = 6;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineStartRequest {
+  string clientRefineUuid = 1;
+  string refineId = 2;
+  string idolCardId = 3;
+  string mainUserMemoryId = 10;
+  .client.enums.ProducePlanType memoryDeckPlanType = 11;
+  int32 memoryDeckNumber = 12;
+}
+
+message RefineStartResponse {
+  string deviceRefineUuid = 1;
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineRestartResponse {
+  string deviceRefineUuid = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineSaveRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineReadAdvRequest {
+  string deviceRefineUuid = 1;
+  string assetId = 2;
+}
+
+message RefineSectionStepSelectRequest {
+  string deviceRefineUuid = 1;
+  .client.enums.RefineStepType stepType = 2;
+}
+
+message RefineSectionStepSelectResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineStepAuditionStartRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineStepAuditionStartResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineStepAuditionExamEndRequest {
+  string deviceRefineUuid = 1;
+  .client.common.ExamBattleResult result = 10;
+  repeated .client.api.RefineStepAuditionExamEndRequest.ExamMissionResult examMissionResults = 11;
+  repeated .client.common.ExamContestTurn turnEndLogs = 20;
+  message ExamMissionResult {
+    int32 number = 1;
+    int32 resultTriggerCount = 2;
+  }
+}
+
+message RefineStepAuditionExamResultRequest {
+  string deviceRefineUuid = 1;
+  repeated int32 examMissionNumbers = 2;
+}
+
+message RefineStepAuditionExamResultResponse {
+  repeated .client.common.ProduceRewardResult rewardResults = 1;
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineStepAuditionContinueRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineStepAuditionEndRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineStepAuditionEndResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineStepLessonStartRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineStepLessonStartResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineStepLessonExamEndRequest {
+  string deviceRefineUuid = 1;
+  .client.common.RefineLessonResult result = 10;
+  repeated .client.api.RefineStepLessonExamEndRequest.ExamMissionResult examMissionResults = 11;
+  repeated .client.common.ExamContestTurn turnEndLogs = 20;
+  message ExamMissionResult {
+    int32 number = 1;
+    int32 resultTriggerCount = 2;
+  }
+}
+
+message RefineStepLessonExamResultRequest {
+  string deviceRefineUuid = 1;
+  repeated int32 examMissionNumbers = 2;
+}
+
+message RefineStepLessonExamResultResponse {
+  .client.api.RefineStepLessonExamResultResponse.LessonGrowthParameter lessonGrowthParameter = 1;
+  repeated .client.common.ProduceRewardResult lessonRewardResults = 2;
+  repeated .client.common.ProduceRewardResult turnRewardResults = 3;
+  repeated .client.common.ProduceRewardResult examMissionRewardResults = 4;
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+  message LessonGrowthParameter {
+    int32 beforeVocalPermil = 1;
+    int32 afterVocalPermil = 2;
+    int32 beforeDancePermil = 3;
+    int32 afterDancePermil = 4;
+    int32 beforeVisualPermil = 5;
+    int32 afterVisualPermil = 6;
+  }
+}
+
+message RefineStepLessonContinueRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineStepLessonEndRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineStepLessonEndResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineStepSetupStartRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineStepSetupStartResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineStepSetupBuyRequest {
+  string deviceRefineUuid = 1;
+  int32 number = 2;
+  int32 deckProduceCardIndex = 3;
+  int32 buyCount = 10;
+}
+
+message RefineStepSetupBuyResponse {
+  repeated .client.common.ProduceRewardResult rewardResults = 1;
+  int32 beforeProducePoint = 2;
+  int32 afterProducePoint = 3;
+  int32 beforeMaxStamina = 4;
+  int32 afterMaxStamina = 5;
+  int32 beforeStamina = 6;
+  int32 afterStamina = 7;
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineStepSetupCustomizeRequest {
+  string deviceRefineUuid = 1;
+  int32 number = 2;
+  int32 deckProduceCardIndex = 3;
+  string produceCardCustomizeId = 4;
+}
+
+message RefineStepSetupCustomizeResponse {
+  int32 beforeProducePoint = 1;
+  int32 afterProducePoint = 2;
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineStepSetupRerollRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineStepSetupEndRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineStepSetupEndResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineActionPresentStartRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineActionPresentStartResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineActionPresentReceiveRequest {
+  string deviceRefineUuid = 1;
+  int32 number = 2;
+  repeated int32 rewardIndexes = 3;
+}
+
+message RefineActionPresentReceiveResponse {
+  repeated .client.common.ProduceRewardResult providedRewards = 1;
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineActionPresentRerollRequest {
+  string deviceRefineUuid = 1;
+  int32 number = 2;
+  int32 rewardIndex = 3;
+}
+
+message RefineActionPresentEndRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineActionPresentEndResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineActionPresentGroupStartRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineActionPresentGroupStartResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineActionPresentGroupReceiveRequest {
+  string deviceRefineUuid = 1;
+  int32 number = 2;
+  int32 rewardGroupIndex = 3;
+  repeated int32 rewardIndexes = 4;
+}
+
+message RefineActionPresentGroupReceiveResponse {
+  repeated .client.common.ProduceRewardResult providedRewards = 1;
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineActionPresentGroupRerollRequest {
+  string deviceRefineUuid = 1;
+  int32 number = 2;
+  int32 rewardIndex = 3;
+}
+
+message RefineActionPresentGroupEndRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineActionPresentGroupEndResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineActionSubProduceCardStartRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineActionSubProduceCardStartResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineActionSubProduceCardSwapRequest {
+  string deviceRefineUuid = 1;
+  int32 produceCardIndex = 2;
+  int32 subProduceCardIndex = 3;
+}
+
+message RefineActionSubProduceCardSwapResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineActionSubProduceCardEndRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineActionSubProduceCardEndResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineDiscardDrinkRequest {
+  string deviceRefineUuid = 1;
+  repeated int32 drinkIndexes = 2;
+}
+
+message RefineActivateEffectRequest {
+  string deviceRefineUuid = 1;
+  repeated int32 pickIndexes = 2;
+  repeated int32 pickIndexes2 = 3;
+}
+
+message RefineActivateEffectResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 99;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineEffectRewardRerollRequest {
+  string deviceRefineUuid = 1;
+  int32 rewardIndex = 2;
+}
+
+message RefineResultRequest {
+  string deviceRefineUuid = 1;
+}
+
+message RefineResultResponse {
+  .client.enums.RefineGradeType refineGradeType = 1;
+  int32 gradeNumber = 2;
+  int64 refineScore = 3;
+  bool isNewRankingScore = 4;
+  repeated .client.api.RefineResultResponse.Section sections = 10;
+  .client.api.common.Response commonResponse = 9999;
+  message Section {
+    int32 auditionScore = 1;
+    int32 refineScore = 2;
+  }
+}
+
+message RefineRankingRequest {
+  string refineId = 1;
+  string characterId = 2;
+}
+
+message RefineRankingResponse {
+  .client.api.RefineRankingResponse.Rank selfRank = 1;
+  repeated .client.api.RefineRankingResponse.Rank ranks = 2;
+  .client.api.common.Response commonResponse = 9999;
+  message Rank {
+    int32 rank = 1;
+    .client.enums.RefineGradeType refineGradeType = 2;
+    int32 gradeNumber = 3;
+    int64 refineScore = 4;
+    string idolCardId = 10;
+    string idolCardSkinId = 11;
+    .client.common.SimpleProfile profile = 99;
+  }
+}
+
+message RefineHistoryRequest {
+  string refineId = 1;
+  string characterId = 2;
+  string publicUserId = 3;
+  bool isSelf = 4;
+}
+
+message RefineHistoryResponse {
+  .client.common.RefineHistory refineHistory = 1;
+  .client.common.SimpleProfile profile = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineUpdateMemoryDeckResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineSaveResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineReadAdvResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineStepAuditionExamEndResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineStepAuditionContinueResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineStepLessonExamEndResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineStepLessonContinueResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineStepSetupRerollResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineActionPresentRerollResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineActionPresentGroupRerollResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineDiscardDrinkResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineEffectRewardRerollResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message RefineRetireResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Refine {
+  rpc Top(.google.protobuf.Empty) returns (.client.api.RefineTopResponse);
+  rpc UpdateMemoryDeck(.client.api.RefineUpdateMemoryDeckRequest) returns (.client.api.RefineUpdateMemoryDeckResponse);
+  rpc CheckProgress(.client.api.RefineCheckProgressRequest) returns (.client.api.RefineCheckProgressResponse);
+  rpc Start(.client.api.RefineStartRequest) returns (.client.api.RefineStartResponse);
+  rpc Restart(.google.protobuf.Empty) returns (.client.api.RefineRestartResponse);
+  rpc Save(.client.api.RefineSaveRequest) returns (.client.api.RefineSaveResponse);
+  rpc ReadAdv(.client.api.RefineReadAdvRequest) returns (.client.api.RefineReadAdvResponse);
+  rpc SectionStepSelect(.client.api.RefineSectionStepSelectRequest) returns (.client.api.RefineSectionStepSelectResponse);
+  rpc StepAuditionStart(.client.api.RefineStepAuditionStartRequest) returns (.client.api.RefineStepAuditionStartResponse);
+  rpc StepAuditionExamEnd(.client.api.RefineStepAuditionExamEndRequest) returns (.client.api.RefineStepAuditionExamEndResponse);
+  rpc StepAuditionExamResult(.client.api.RefineStepAuditionExamResultRequest) returns (.client.api.RefineStepAuditionExamResultResponse);
+  rpc StepAuditionContinue(.client.api.RefineStepAuditionContinueRequest) returns (.client.api.RefineStepAuditionContinueResponse);
+  rpc StepAuditionEnd(.client.api.RefineStepAuditionEndRequest) returns (.client.api.RefineStepAuditionEndResponse);
+  rpc StepLessonStart(.client.api.RefineStepLessonStartRequest) returns (.client.api.RefineStepLessonStartResponse);
+  rpc StepLessonExamEnd(.client.api.RefineStepLessonExamEndRequest) returns (.client.api.RefineStepLessonExamEndResponse);
+  rpc StepLessonExamResult(.client.api.RefineStepLessonExamResultRequest) returns (.client.api.RefineStepLessonExamResultResponse);
+  rpc StepLessonContinue(.client.api.RefineStepLessonContinueRequest) returns (.client.api.RefineStepLessonContinueResponse);
+  rpc StepLessonEnd(.client.api.RefineStepLessonEndRequest) returns (.client.api.RefineStepLessonEndResponse);
+  rpc StepSetupStart(.client.api.RefineStepSetupStartRequest) returns (.client.api.RefineStepSetupStartResponse);
+  rpc StepSetupBuy(.client.api.RefineStepSetupBuyRequest) returns (.client.api.RefineStepSetupBuyResponse);
+  rpc StepSetupCustomize(.client.api.RefineStepSetupCustomizeRequest) returns (.client.api.RefineStepSetupCustomizeResponse);
+  rpc StepSetupReroll(.client.api.RefineStepSetupRerollRequest) returns (.client.api.RefineStepSetupRerollResponse);
+  rpc StepSetupEnd(.client.api.RefineStepSetupEndRequest) returns (.client.api.RefineStepSetupEndResponse);
+  rpc ActionPresentStart(.client.api.RefineActionPresentStartRequest) returns (.client.api.RefineActionPresentStartResponse);
+  rpc ActionPresentReceive(.client.api.RefineActionPresentReceiveRequest) returns (.client.api.RefineActionPresentReceiveResponse);
+  rpc ActionPresentReroll(.client.api.RefineActionPresentRerollRequest) returns (.client.api.RefineActionPresentRerollResponse);
+  rpc ActionPresentEnd(.client.api.RefineActionPresentEndRequest) returns (.client.api.RefineActionPresentEndResponse);
+  rpc ActionPresentGroupStart(.client.api.RefineActionPresentGroupStartRequest) returns (.client.api.RefineActionPresentGroupStartResponse);
+  rpc ActionPresentGroupReceive(.client.api.RefineActionPresentGroupReceiveRequest) returns (.client.api.RefineActionPresentGroupReceiveResponse);
+  rpc ActionPresentGroupReroll(.client.api.RefineActionPresentGroupRerollRequest) returns (.client.api.RefineActionPresentGroupRerollResponse);
+  rpc ActionPresentGroupEnd(.client.api.RefineActionPresentGroupEndRequest) returns (.client.api.RefineActionPresentGroupEndResponse);
+  rpc ActionSubProduceCardStart(.client.api.RefineActionSubProduceCardStartRequest) returns (.client.api.RefineActionSubProduceCardStartResponse);
+  rpc ActionSubProduceCardSwap(.client.api.RefineActionSubProduceCardSwapRequest) returns (.client.api.RefineActionSubProduceCardSwapResponse);
+  rpc ActionSubProduceCardEnd(.client.api.RefineActionSubProduceCardEndRequest) returns (.client.api.RefineActionSubProduceCardEndResponse);
+  rpc DiscardDrink(.client.api.RefineDiscardDrinkRequest) returns (.client.api.RefineDiscardDrinkResponse);
+  rpc ActivateEffect(.client.api.RefineActivateEffectRequest) returns (.client.api.RefineActivateEffectResponse);
+  rpc EffectRewardReroll(.client.api.RefineEffectRewardRerollRequest) returns (.client.api.RefineEffectRewardRerollResponse);
+  rpc Result(.client.api.RefineResultRequest) returns (.client.api.RefineResultResponse);
+  rpc Retire(.google.protobuf.Empty) returns (.client.api.RefineRetireResponse);
+  rpc Ranking(.client.api.RefineRankingRequest) returns (.client.api.RefineRankingResponse);
+  rpc History(.client.api.RefineHistoryRequest) returns (.client.api.RefineHistoryResponse);
+}

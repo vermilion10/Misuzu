@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message HomeBackground {
+  string id = 1;
+  string homeBackgroundAssetId = 2;
+  string homeBackgroundPrefabGroupId = 3;
+  string conditionSetId = 5;
+  int32 priority = 99;
+}
+
+message HomeBackgroundList {
+  repeated .client.master.HomeBackground list = 1;
+}

@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserShopItem {
+  string shopItemId = 2;
+  int64 lastPurchaseTime = 3;
+  int64 purchasedCount = 4;
+}

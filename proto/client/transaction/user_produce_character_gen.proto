@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceCharacter {
+  string characterId = 2;
+  string produceId = 3;
+  int32 playCount = 5;
+  int32 clearCount = 6;
+  int32 unlockChallengeSlotNumber = 7;
+  int32 highestScore = 8;
+}

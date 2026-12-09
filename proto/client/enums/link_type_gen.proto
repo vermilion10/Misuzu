@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum LinkType {
+  LinkType_Unknown = 0;
+  LinkType_Story = 1;
+  LinkType_Notice = 2;
+  LinkType_Seminar = 3;
+  LinkType_Produce = 4;
+  LinkType_Memory = 5;
+  LinkType_CoinGasha = 7;
+  LinkType_TicketExchange = 9;
+  LinkType_MissionPass = 10;
+  LinkType_MissionGroup = 11;
+  LinkType_MissionDailyRelease = 12;
+  LinkType_MissionPanel = 13;
+  LinkType_Music = 14;
+  LinkType_Guild = 15;
+  LinkType_Friend = 16;
+  LinkType_MediaMovie = 17;
+  LinkType_MediaComic = 18;
+  LinkType_Invitation = 19;
+  LinkType_PvpRate = 20;
+  LinkType_Meishi = 21;
+  LinkType_StoryEvent = 22;
+  LinkType_ProduceHighScore = 23;
+  LinkType_Tower = 24;
+  LinkType_Gasha = 25;
+  LinkType_ShopJewel = 26;
+  LinkType_ShopPass = 27;
+  LinkType_ShopPack = 28;
+  LinkType_ExchangeDaily = 29;
+  LinkType_ExchangeItem = 30;
+  LinkType_ExchangeEvent = 31;
+  LinkType_MediaFourPanelComic = 32;
+  LinkType_PhotoTop = 33;
+  LinkType_PhotoIdol = 34;
+  LinkType_GvgRaid = 35;
+  LinkType_ShopCostume = 36;
+  LinkType_PhotoLiveSelect = 37;
+  LinkType_Tour = 38;
+  LinkType_Research = 39;
+  LinkType_ProducerRanking = 40;
+  LinkType_Competition = 41;
+  LinkType_WebStore = 42;
+  LinkType_ProduceCardConversion = 43;
+  LinkType_Trail = 44;
+  LinkType_ProduceCardSkin = 45;
+}

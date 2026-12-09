@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum AssetCopyRuleGroup {
+  AssetCopyRuleGroup_Unknown = 0;
+  AssetCopyRuleGroup_Common = 1;
+  AssetCopyRuleGroup_Motion = 2;
+  AssetCopyRuleGroup_Voice = 3;
+  AssetCopyRuleGroup_Camera = 4;
+}

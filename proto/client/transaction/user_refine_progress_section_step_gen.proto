@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/common/exam_battle_gen.proto";
+import "client/common/exam_contest_gen.proto";
+import "client/common/refine_gen.proto";
+import "client/enums/refine_step_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserRefineProgressSectionStep {
+  int32 sectionNumber = 2;
+  int32 sectionStepNumber = 3;
+  string refineStepAuditionId = 10;
+  repeated .client.enums.RefineStepType selectableStepTypes = 100;
+  .client.enums.RefineStepType selectedStepType = 110;
+  .client.common.ExamContestSituation auditionExamContestSituation = 151;
+  .client.common.ExamBattleResult auditionExamBattleResult = 153;
+  int32 auditionRank = 160;
+  int32 auditionScore = 161;
+  int32 vocalLessonGrowthPermil = 200;
+  int32 vocalLessonPerfectGrowthPermil = 201;
+  int32 vocalLessonSuccessThreshold = 202;
+  int32 vocalLessonPerfectThreshold = 203;
+  int32 danceLessonGrowthPermil = 210;
+  int32 danceLessonPerfectGrowthPermil = 211;
+  int32 danceLessonSuccessThreshold = 212;
+  int32 danceLessonPerfectThreshold = 213;
+  int32 visualLessonGrowthPermil = 220;
+  int32 visualLessonPerfectGrowthPermil = 221;
+  int32 visualLessonSuccessThreshold = 222;
+  int32 visualLessonPerfectThreshold = 223;
+  .client.common.RefineLesson refineLesson = 251;
+  .client.common.RefineLessonResult refineLessonResult = 253;
+}

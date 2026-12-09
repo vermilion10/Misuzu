@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum IdolCardLevelLimitEffectType {
+  IdolCardLevelLimitEffectType_Unknown = 0;
+  IdolCardLevelLimitEffectType_ProduceCardUpgrade = 1;
+  IdolCardLevelLimitEffectType_ProduceVoDaVi = 2;
+  IdolCardLevelLimitEffectType_ProduceStamina = 3;
+  IdolCardLevelLimitEffectType_ProduceSkill = 4;
+  IdolCardLevelLimitEffectType_SecondProduceCardUpgrade = 5;
+  IdolCardLevelLimitEffectType_ProduceItemUpgrade = 6;
+}

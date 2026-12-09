@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum StartupNotificationType {
+  StartupNotificationType_Unknown = 0;
+  StartupNotificationType_Movie = 1;
+  StartupNotificationType_ADV = 2;
+  StartupNotificationType_Image = 3;
+  StartupNotificationType_Notice = 4;
+  StartupNotificationType_Shop = 5;
+  StartupNotificationType_ProfileReport = 6;
+  StartupNotificationType_FreeText = 7;
+  StartupNotificationType_GashaPointExpire = 8;
+  StartupNotificationType_ExchangeItemExpire = 9;
+  StartupNotificationType_CoinGashaItemExpire = 10;
+  StartupNotificationType_PlayItemExpire = 11;
+  StartupNotificationType_CommonLimitItemExpire = 12;
+}

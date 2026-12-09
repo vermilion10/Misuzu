@@ -1,0 +1,200 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/exam_battle_auto_gen.proto";
+import "client/common/exam_gen.proto";
+import "client/common/memory_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/common/pvp_rate_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/enums/deck_recommend_type_gen.proto";
+import "client/enums/pvp_rate_grade_gen.proto";
+import "client/enums/pvp_rate_rival_type_gen.proto";
+import "client/enums/pvp_rate_stage_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message PvpRateSeasonResult {
+  int64 seasonStartTime = 1;
+  int64 seasonEndTime = 2;
+  .client.enums.PvpRateGrade beforeGrade = 3;
+  .client.enums.PvpRateGrade afterGrade = 4;
+  int32 rank = 5;
+  int32 rate = 6;
+  repeated .client.common.Reward rewards = 7;
+  .client.enums.PvpRateGrade prevSeasonGrade = 8;
+  bool isNotPlayPrevSeason = 9;
+}
+
+message PvpRateInitializeResponse {
+  .client.api.PvpRateSeasonResult previousSeasonResult = 1;
+  bool isChangedFormation = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message PvpRateGetResponse {
+  int64 startTime = 1;
+  int64 endTime = 2;
+  string pvpRateConfigId = 3;
+  .client.common.Reward playReward = 4;
+  repeated .client.api.PvpRateRateReward rateRewards = 5;
+  repeated .client.api.PvpRateRankReward rankRewards = 6;
+  .client.enums.PvpRateGrade grade = 100;
+  int32 rank = 101;
+  int32 rate = 102;
+  int32 gradeUpRate = 103;
+  int32 gradeKeepRate = 104;
+  int32 maxDailyPlayCount = 105;
+  int32 remainingDailyPlayCount = 106;
+  .client.common.Meishi meishi = 107;
+  repeated .client.api.PvpRateRival rivals = 200;
+  .client.common.ExamBattleAutoRequest examBattleAutoRequest = 300;
+  repeated .client.api.PvpRateUnitStageFormation selfFormations = 301;
+  .client.api.PvpRateRival currentRival = 302;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message PvpRateRival {
+  .client.common.SimpleProfile profile = 1;
+  .client.enums.PvpRateRivalType rivalType = 2;
+  int32 earnedRate = 3;
+  bool isNpc = 4;
+  repeated .client.api.PvpRateUnitStageFormation formations = 5;
+}
+
+message PvpRateUnitStageFormation {
+  .client.enums.PvpRateStageType stage = 1;
+  repeated .client.api.PvpRateUnitStageFormation.Slot slots = 2;
+  message Slot {
+    .client.common.Memory mainMemory = 1;
+    .client.common.Memory subMemory = 2;
+    int32 supportBonusPermyriad = 3;
+    bool isDefault = 4;
+    repeated .client.common.ProduceCardConversion produceCardConversions = 5;
+  }
+}
+
+message PvpRateRateReward {
+  int32 rate = 1;
+  .client.common.Reward reward = 2;
+}
+
+message PvpRateRankReward {
+  int32 upperRank = 1;
+  int32 lowerRank = 2;
+  repeated .client.common.Reward rewards = 3;
+}
+
+message PvpRateListRankingResponse {
+  repeated .client.api.PvpRateRankingUser users = 1;
+  .client.api.PvpRateRankingUser self = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message PvpRateRankingUser {
+  .client.common.SimpleProfile profile = 1;
+  int32 rank = 2;
+  int32 rate = 3;
+  repeated .client.api.PvpRateUnitStageFormation formations = 4;
+}
+
+message PvpRateStartRequest {
+  .client.enums.PvpRateRivalType rivalType = 1;
+}
+
+message PvpRateStartResponse {
+  .client.common.ExamBattleAutoRequest examBattleAutoRequest = 1;
+  repeated .client.api.PvpRateUnitStageFormation selfFormations = 2;
+  .client.api.PvpRateRival rival = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message PvpRateEndRequest {
+  repeated .client.common.ExamBattleAutoStageResult stages = 1;
+}
+
+message PvpRateEndResponse {
+  int32 addRate = 1;
+  int32 beforeRank = 2;
+  int32 afterRate = 3;
+  int32 afterRank = 4;
+  int32 fanCount = 5;
+  .client.common.RewardResult playReward = 6;
+  repeated .client.api.PvpRateRateReward rateRewards = 7;
+  bool isRateProvideDisable = 8;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message PvpRatePlayTestResponse {
+  .client.common.ExamBattleAutoRequest examBattleAutoRequest = 1;
+  repeated .client.api.PvpRateUnitStageFormation selfFormations = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message PvpRateUpdateUserPvpRateUnitRequest {
+  repeated .client.common.PvpRateSetupUnitStageFormation stageFormations = 1;
+  .client.enums.DeckRecommendType recommendType = 2;
+}
+
+message PvpRateListHistoryResponse {
+  repeated .client.api.PvpRateListHistoryResponse.PvpRateHistory histories = 1;
+  .client.api.common.Response commonResponse = 9999;
+  message PvpRateHistory {
+    int64 playTimeUnixMilli = 1;
+    string rivalPublicUserId = 2;
+    string rivalName = 3;
+    repeated .client.api.PvpRateUnitStageFormation selfFormations = 4;
+    repeated .client.api.PvpRateUnitStageFormation rivalFormations = 5;
+    bool isWin = 6;
+    repeated bool isWinStages = 7;
+    string badgeId = 8;
+  }
+}
+
+message PvpRateGetHistoryRequest {
+  int64 playTime = 1;
+}
+
+message PvpRateGetHistoryResponse {
+  .client.common.PvpRateExamBattleResult examBattleResult = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message PvpRateUpdateUserPvpRateDeckRequest {
+  int32 number = 1;
+  string name = 2;
+  string mainUserMemoryId = 3;
+  string subUserMemoryId = 4;
+  .client.enums.DeckRecommendType recommendType = 5;
+}
+
+message PvpRatePlayExamBattleResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message PvpRateUpdateUserPvpRateUnitResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message PvpRateUpdateUserPvpRateDeckResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service PvpRate {
+  rpc Initialize(.google.protobuf.Empty) returns (.client.api.PvpRateInitializeResponse);
+  rpc Get(.google.protobuf.Empty) returns (.client.api.PvpRateGetResponse);
+  rpc Start(.client.api.PvpRateStartRequest) returns (.client.api.PvpRateStartResponse);
+  rpc PlayExamBattle(.google.protobuf.Empty) returns (.client.api.PvpRatePlayExamBattleResponse);
+  rpc End(.client.api.PvpRateEndRequest) returns (.client.api.PvpRateEndResponse);
+  rpc PlayTest(.google.protobuf.Empty) returns (.client.api.PvpRatePlayTestResponse);
+  rpc ListRanking(.google.protobuf.Empty) returns (.client.api.PvpRateListRankingResponse);
+  rpc ListHistory(.google.protobuf.Empty) returns (.client.api.PvpRateListHistoryResponse);
+  rpc GetHistory(.client.api.PvpRateGetHistoryRequest) returns (.client.api.PvpRateGetHistoryResponse);
+  rpc UpdateUserPvpRateUnit(.client.api.PvpRateUpdateUserPvpRateUnitRequest) returns (.client.api.PvpRateUpdateUserPvpRateUnitResponse);
+  rpc UpdateUserPvpRateDeck(.client.api.PvpRateUpdateUserPvpRateDeckRequest) returns (.client.api.PvpRateUpdateUserPvpRateDeckResponse);
+}

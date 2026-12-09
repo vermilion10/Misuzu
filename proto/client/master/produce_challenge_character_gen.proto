@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceChallengeCharacter {
+  string produceId = 1;
+  string characterId = 2;
+  string unlockConditionSetId = 3;
+}
+
+message ProduceChallengeCharacterList {
+  repeated .client.master.ProduceChallengeCharacter list = 1;
+}

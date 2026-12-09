@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceExamBattleScoreConfig {
+  string id = 1;
+  int32 parameter = 2;
+  int32 vocalPermil = 3;
+  int32 dancePermil = 4;
+  int32 visualPermil = 5;
+}
+
+message ProduceExamBattleScoreConfigList {
+  repeated .client.master.ProduceExamBattleScoreConfig list = 1;
+}

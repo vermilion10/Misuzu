@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/produce_resource_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserRefineProgressExamMission {
+  int32 number = 2;
+  string iconAssetId = 4;
+  string backgroundColor = 5;
+  string produceExamTriggerId = 10;
+  int32 thresholdTriggerCount = 11;
+  int32 resultTriggerCount = 12;
+  .client.enums.ProduceResourceType resourceType = 20;
+  string resourceId = 21;
+  int32 quantity = 22;
+}

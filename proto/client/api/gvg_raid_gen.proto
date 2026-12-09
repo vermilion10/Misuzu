@@ -1,0 +1,250 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/exam_battle_auto_gen.proto";
+import "client/common/gvg_raid_gen.proto";
+import "client/common/memory_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/common/startup_notification_gen.proto";
+import "client/enums/deck_recommend_type_gen.proto";
+import "client/enums/gvg_raid_stage_icon_size_type_gen.proto";
+import "client/enums/produce_plan_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message GvgRaidTopResponse {
+  string name = 1;
+  int32 loopCount = 2;
+  repeated .client.api.GvgRaidTopResponse.Stage stages = 3;
+  .client.common.GvgRaidGuild guild = 4;
+  repeated .client.api.GvgRaidPointReward userTotalPointRewards = 5;
+  repeated .client.api.GvgRaidTopResponse.StageClearReward stageClearRewards = 6;
+  repeated .client.api.GvgRaidGuildRankReward rankRewards = 7;
+  int32 currentUserTotalPoint = 8;
+  int32 nextUserTotalPoint = 9;
+  repeated .client.common.Reward nextUserRewards = 10;
+  repeated .client.api.GvgRaidTopResponse.StageClearResult stageResults = 11;
+  .client.api.GvgRaidGuildRankReward rankResult = 12;
+  bool hasProgress = 13;
+  bool isChangedLoopCount = 14;
+  string titleAssetId = 15;
+  string colorCode = 16;
+  string bgmAssetId = 17;
+  string rewardAssetId = 18;
+  string backgroundAssetId = 19;
+  string storyGroupId = 20;
+  string missionGroupId = 21;
+  string exchangeId = 22;
+  string consumptionItemId = 23;
+  int32 minClearScore = 24;
+  int32 maxClearScore = 25;
+  repeated .client.common.StartupNotification startupNotifications = 50;
+  int32 maxDailyPlayCount = 100;
+  int32 remainingDailyPlayCount = 101;
+  int64 startTime = 102;
+  int64 endTime = 103;
+  int64 fixRankTime = 104;
+  int64 closeTime = 105;
+  .client.api.common.Response commonResponse = 9999;
+  message Stage {
+    int32 number = 1;
+    string name = 2;
+    int32 vocal = 3;
+    int32 dance = 4;
+    int32 visual = 5;
+    int32 turn = 6;
+    int32 characterCount = 7;
+    repeated string characterIds = 8;
+    .client.enums.ProducePlanType planType = 9;
+    repeated string produceItemIds = 10;
+    string produceExamGimmickEffectGroupId = 11;
+    repeated int32 maxSubMemoryCounts = 12;
+    int32 totalScore = 13;
+    int32 clearScore = 14;
+    bool isLimitLoop = 15;
+    .client.common.SimpleProfile mvpProfile = 16;
+    .client.api.GvgRaidDeck mvpDeck = 17;
+    .client.common.GvgRaidSetUpDeck deck = 18;
+    string produceExamBattleScoreConfigId = 19;
+    repeated .client.api.GvgRaidStageChallengeReward challengeRewards = 20;
+    repeated .client.common.Reward clearRewards = 21;
+    string iconAssetId = 22;
+    int64 iconX = 23;
+    int64 iconY = 24;
+    string mapVignetteIconAssetId = 25;
+    .client.enums.GvgRaidStageIconSizeType iconSizeType = 26;
+    string bannerAssetId = 27;
+    string backgroundAssetId = 28;
+  }
+  message StageClearReward {
+    int32 stageNumber = 1;
+    repeated .client.api.GvgRaidTopResponse.StageClearReward.ClearReward clearRewards = 2;
+    message ClearReward {
+      int32 leftLoopCount = 1;
+      int32 rightLoopCount = 2;
+      repeated .client.common.Reward rewards = 3;
+    }
+  }
+  message StageClearResult {
+    int32 stageNumber = 1;
+    int32 loopCount = 2;
+    repeated .client.common.Reward rewards = 3;
+  }
+}
+
+message GvgRaidGetProgressResponse {
+  .client.common.ExamBattleAutoRequest examBattleAutoRequest = 1;
+  .client.api.GvgRaidDeck deck = 2;
+  int32 stageNumber = 20;
+  string name = 21;
+  .client.enums.ProducePlanType planType = 22;
+  repeated string produceItemIds = 23;
+  repeated int32 maxSubMemoryCounts = 24;
+  int32 totalScore = 25;
+  int32 clearScore = 26;
+  string produceExamBattleScoreConfigId = 27;
+  string startTimelineAssetId = 28;
+  string examTimelineAssetId = 29;
+  string resultTimelineAssetId = 30;
+  string examBgmAssetId = 31;
+  string timelineBackgroundAssetId = 32;
+  string iconAssetId = 33;
+  .client.enums.GvgRaidStageIconSizeType iconSizeType = 34;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GvgRaidStartRequest {
+  int32 stageNumber = 1;
+  int32 loopCount = 2;
+}
+
+message GvgRaidStartResponse {
+  .client.common.ExamBattleAutoRequest examBattleAutoRequest = 1;
+  .client.api.GvgRaidDeck deck = 2;
+  string startTimelineAssetId = 20;
+  string examTimelineAssetId = 21;
+  string resultTimelineAssetId = 22;
+  string examBgmAssetId = 23;
+  string timelineBackgroundAssetId = 24;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GvgRaidEndRequest {
+  .client.common.ExamBattleAutoStageResult stage = 1;
+}
+
+message GvgRaidEndResponse {
+  int32 beforeTotalScore = 1;
+  int32 score = 2;
+  int32 point = 3;
+  int32 beforeUserTotalPoint = 4;
+  repeated .client.api.GvgRaidPointReward totalPointRewards = 5;
+  repeated .client.common.Reward challengeResults = 6;
+  repeated .client.common.Reward clearResults = 7;
+  repeated .client.common.RewardResult totalPointResults = 8;
+  repeated .client.api.GvgRaidUser mvpUsers = 9;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GvgRaidPlayTestRequest {
+  int32 stageNumber = 1;
+  int32 loopCount = 2;
+}
+
+message GvgRaidPlayTestResponse {
+  .client.common.ExamBattleAutoRequest examBattleAutoRequest = 1;
+  .client.api.GvgRaidDeck deck = 2;
+  string examTimelineAssetId = 20;
+  string examBgmAssetId = 21;
+  string timelineBackgroundAssetId = 22;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GvgRaidGuildRankingResponse {
+  repeated .client.common.GvgRaidGuild guildRanking = 1;
+  .client.common.GvgRaidGuild selfGuildRank = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GvgRaidUserRankingResponse {
+  repeated .client.api.GvgRaidUserRankingResponse.StageRanking userRankings = 1;
+  repeated .client.api.GvgRaidUserRankingResponse.StageMvp stageMvps = 2;
+  .client.api.common.Response commonResponse = 9999;
+  message StageRanking {
+    int32 number = 1;
+    repeated .client.api.GvgRaidUserRankingResponse.StageRanking.Rank ranks = 2;
+    message Rank {
+      int32 rank = 1;
+      .client.api.GvgRaidUser user = 2;
+    }
+  }
+  message StageMvp {
+    int32 number = 1;
+    repeated .client.api.GvgRaidUserRankingResponse.StageMvp.MvpUser mvpUsers = 2;
+    message MvpUser {
+      int32 loopCount = 1;
+      .client.api.GvgRaidUser user = 2;
+    }
+  }
+}
+
+message GvgRaidUpdateDeckRequest {
+  int32 stageNumber = 1;
+  int32 loopCount = 2;
+  .client.common.GvgRaidSetUpDeck deck = 3;
+  .client.enums.DeckRecommendType recommendType = 4;
+}
+
+message GvgRaidUser {
+  .client.common.SimpleProfile profile = 1;
+  int32 point = 2;
+  .client.api.GvgRaidDeck deck = 3;
+}
+
+message GvgRaidDeck {
+  repeated .client.api.GvgRaidSlot slots = 1;
+}
+
+message GvgRaidSlot {
+  .client.common.Memory mainMemory = 1;
+  repeated .client.common.Memory subMemories = 2;
+  int32 supportBonusPermyriad = 3;
+  bool isDefault = 4;
+}
+
+message GvgRaidGuildRankReward {
+  int32 upperRank = 1;
+  int32 lowerRank = 2;
+  repeated .client.common.Reward rewards = 3;
+}
+
+message GvgRaidStageChallengeReward {
+  int32 lowerScore = 1;
+  repeated .client.common.Reward rewards = 2;
+}
+
+message GvgRaidPointReward {
+  int32 point = 1;
+  repeated .client.common.Reward rewards = 2;
+}
+
+message GvgRaidUpdateDeckResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service GvgRaid {
+  rpc Top(.google.protobuf.Empty) returns (.client.api.GvgRaidTopResponse);
+  rpc GetProgress(.google.protobuf.Empty) returns (.client.api.GvgRaidGetProgressResponse);
+  rpc Start(.client.api.GvgRaidStartRequest) returns (.client.api.GvgRaidStartResponse);
+  rpc End(.client.api.GvgRaidEndRequest) returns (.client.api.GvgRaidEndResponse);
+  rpc PlayTest(.client.api.GvgRaidPlayTestRequest) returns (.client.api.GvgRaidPlayTestResponse);
+  rpc GuildRanking(.google.protobuf.Empty) returns (.client.api.GvgRaidGuildRankingResponse);
+  rpc UserRanking(.google.protobuf.Empty) returns (.client.api.GvgRaidUserRankingResponse);
+  rpc UpdateDeck(.client.api.GvgRaidUpdateDeckRequest) returns (.client.api.GvgRaidUpdateDeckResponse);
+}

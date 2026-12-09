@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/tutorial_navigation_position_type_gen.proto";
+import "client/enums/tutorial_navigation_type_gen.proto";
+import "client/enums/tutorial_produce_command_type_gen.proto";
+import "client/enums/tutorial_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Tutorial {
+  .client.enums.TutorialType tutorialType = 1;
+  string idolCardId = 2;
+  int32 step = 3;
+  int32 subStep = 4;
+  .client.enums.TutorialNavigationType navigationType = 5;
+  .client.enums.TutorialNavigationPositionType navigationPositionType = 6;
+  string title = 7;
+  repeated string texts = 8;
+  repeated string assetIds = 9;
+  string advAssetId = 10;
+  .client.enums.TutorialProduceCommandType tutorialProduceCommandType = 99;
+}
+
+message TutorialList {
+  repeated .client.master.Tutorial list = 1;
+}

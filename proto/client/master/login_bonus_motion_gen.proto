@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message LoginBonusMotion {
+  string id = 1;
+  int32 order = 2;
+  int32 number = 3;
+  repeated string facialAssetIds = 4;
+  repeated string motionAssetIds = 5;
+  repeated string voiceAssetIds = 6;
+}
+
+message LoginBonusMotionList {
+  repeated .client.master.LoginBonusMotion list = 1;
+}

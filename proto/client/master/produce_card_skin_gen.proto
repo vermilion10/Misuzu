@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_card_skin_cut_in_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceCardSkin {
+  string id = 1;
+  string produceCardId = 2;
+  string characterId = 3;
+  string idolCardSkinId = 4;
+  string name = 5;
+  string assetId = 6;
+  .client.enums.ProduceCardSkinCutInType cutInType = 8;
+  string voiceAssetId = 9;
+  int64 viewStartTime = 98;
+  int64 order = 99;
+}
+
+message ProduceCardSkinList {
+  repeated .client.master.ProduceCardSkin list = 1;
+}

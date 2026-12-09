@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum StoryCampaignType {
+  StoryCampaignType_Unknown = 0;
+  StoryCampaignType_Event = 1;
+  StoryCampaignType_DearnessStory = 2;
+}

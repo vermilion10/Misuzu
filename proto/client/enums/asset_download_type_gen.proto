@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum AssetDownloadType {
+  AssetDownloadType_Unknown = 0;
+  AssetDownloadType_First = 1;
+  AssetDownloadType_Second = 2;
+}

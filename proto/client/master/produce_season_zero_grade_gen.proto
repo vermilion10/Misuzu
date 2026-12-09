@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/result_grade_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceSeasonZeroGrade {
+  string produceGroupId = 1;
+  .client.enums.ResultGrade grade = 2;
+  int32 threshold = 3;
+}
+
+message ProduceSeasonZeroGradeList {
+  repeated .client.master.ProduceSeasonZeroGrade list = 1;
+}

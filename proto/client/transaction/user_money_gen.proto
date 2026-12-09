@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.transaction;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserMoney {
+  int32 unreceivedTotalQuantity = 2;
+  int32 unreceivedTotalElapsedTimeSeconds = 3;
+  int64 lastReceivedTime = 4;
+}

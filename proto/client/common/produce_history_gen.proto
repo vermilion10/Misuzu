@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/common/exam_contest_gen.proto";
+import "client/common/exam_gen.proto";
+import "client/common/memory_gen.proto";
+import "client/common/produce_gen.proto";
+import "client/enums/idol_card_level_limit_rank_gen.proto";
+import "client/enums/idol_card_potential_rank_gen.proto";
+import "client/enums/produce_step_type_gen.proto";
+import "client/enums/produce_type_gen.proto";
+import "client/enums/result_grade_gen.proto";
+import "client/enums/support_card_level_limit_rank_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message ProduceHistory {
+  string produceId = 1;
+  int32 score = 2;
+  .client.enums.ResultGrade grade = 3;
+  string userName = 4;
+  int32 producerLevel = 5;
+  int64 clearedTime = 6;
+  string idolCardId = 7;
+  string idolCardSkinId = 8;
+  .client.enums.IdolCardLevelLimitRank levelLimitRank = 9;
+  .client.enums.IdolCardPotentialRank potentialRank = 10;
+  repeated .client.enums.ProduceType trueEndProduceTypes = 11;
+  repeated .client.common.ProduceHistory.Audition auditions = 12;
+  bool isPrimaStella = 13;
+  repeated .client.common.ProduceHistory.DeckSupportCard deckSupportCards = 20;
+  repeated .client.common.ProduceHistory.DeckMemory deckMemories = 21;
+  repeated .client.common.ProduceHistory.DeckProduceCard produceCards = 22;
+  repeated string produceItemIds = 23;
+  .client.common.Memory memory = 24;
+  int32 vocal = 30;
+  int32 dance = 31;
+  int32 visual = 32;
+  int32 vocalGrowthRatePermil = 33;
+  int32 danceGrowthRatePermil = 34;
+  int32 visualGrowthRatePermil = 35;
+  int32 maxStamina = 36;
+  int32 voteCount = 37;
+  int32 star = 38;
+  repeated string produceCustomizeItemIds = 39;
+  repeated .client.common.ProduceSchedule schedules = 99;
+  bool isHighScoreRush = 100;
+  int32 highScoreGold = 101;
+  string produceHighScoreId = 102;
+  string researchId = 110;
+  message DeckSupportCard {
+    string id = 1;
+    int32 level = 2;
+    .client.enums.SupportCardLevelLimitRank levelLimitRank = 3;
+    bool isRental = 4;
+  }
+  message DeckMemory {
+    .client.common.Memory memory = 1;
+    bool isRental = 2;
+  }
+  message DeckProduceCard {
+    .client.common.ProduceCard produceCard = 1;
+    bool fromMemory = 2;
+  }
+  message Audition {
+    .client.enums.ProduceStepType stepType = 1;
+    int32 stepSelectNumber = 2;
+    int32 rank = 3;
+    int32 score = 4;
+    .client.common.ExamContestSituation examContestSituation = 99;
+  }
+}
+
+message ProduceHistoryCache {
+  bytes userIdBytes = 1;
+  bytes userMemoryIdBytes = 2;
+  int32 score = 3;
+}

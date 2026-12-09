@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/platform_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ForceAppVersion {
+  .client.enums.PlatformType platformType = 1;
+  int32 majorVersion = 2;
+  int32 minorVersion = 3;
+  int32 patchVersion = 4;
+}
+
+message ForceAppVersionList {
+  repeated .client.master.ForceAppVersion list = 1;
+}

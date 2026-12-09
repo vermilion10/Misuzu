@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceCardSkinPreference {
+  string produceCardId = 2;
+  string produceCardSkinId = 3;
+  repeated .client.transaction.UserProduceCardSkinPreference.CharacterProduceCardSkin characterProduceCardSkins = 5;
+  message CharacterProduceCardSkin {
+    string characterId = 1;
+    string produceCardSkinId = 2;
+  }
+}

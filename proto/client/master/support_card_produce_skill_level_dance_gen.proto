@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message SupportCardProduceSkillLevelDance {
+  string supportCardId = 1;
+  string produceSkillId = 2;
+  int32 produceSkillLevel = 3;
+  int32 supportCardLevel = 4;
+  int32 order = 5;
+}
+
+message SupportCardProduceSkillLevelDanceList {
+  repeated .client.master.SupportCardProduceSkillLevelDance list = 1;
+}

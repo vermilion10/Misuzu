@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/memory_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/enums/support_card_level_limit_rank_gen.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message FriendInfo {
+  .client.common.SimpleProfile profile = 1;
+  bool isFriend = 2;
+  bool isFollower = 3;
+  .client.api.FriendInfo.SupportCard supportCard = 100;
+  .client.common.Memory memory = 101;
+  message SupportCard {
+    string supportCardId = 1;
+    int32 level = 2;
+    .client.enums.SupportCardLevelLimitRank levelLimitRank = 3;
+  }
+}
+
+message FriendListResponse {
+  repeated .client.api.FriendInfo friendList = 1;
+  repeated .client.api.FriendInfo followerList = 2;
+  repeated .client.api.FriendInfo suggestionList = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message FriendListSuggestionResponse {
+  repeated .client.api.FriendInfo list = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message FriendFollowRequest {
+  string publicUserId = 1;
+}
+
+message FriendUnFollowRequest {
+  repeated string publicUserIds = 1;
+}
+
+message FriendDeleteFollowerRequest {
+  repeated string publicUserIds = 1;
+}
+
+message FriendFollowResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message FriendUnFollowResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message FriendDeleteFollowerResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Friend {
+  rpc List(.google.protobuf.Empty) returns (.client.api.FriendListResponse);
+  rpc ListSuggestion(.google.protobuf.Empty) returns (.client.api.FriendListSuggestionResponse);
+  rpc Follow(.client.api.FriendFollowRequest) returns (.client.api.FriendFollowResponse);
+  rpc UnFollow(.client.api.FriendUnFollowRequest) returns (.client.api.FriendUnFollowResponse);
+  rpc DeleteFollower(.client.api.FriendDeleteFollowerRequest) returns (.client.api.FriendDeleteFollowerResponse);
+}

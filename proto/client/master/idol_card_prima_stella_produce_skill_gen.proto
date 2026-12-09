@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message IdolCardPrimaStellaProduceSkill {
+  string id = 1;
+  string produceSkillId = 2;
+  int32 produceSkillLevel = 3;
+  int32 order = 99;
+}
+
+message IdolCardPrimaStellaProduceSkillList {
+  repeated .client.master.IdolCardPrimaStellaProduceSkill list = 1;
+}

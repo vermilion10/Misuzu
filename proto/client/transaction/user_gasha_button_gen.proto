@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserGashaButton {
+  string gashaId = 2;
+  string gashaButtonId = 3;
+  int64 lastDrawnTime = 4;
+  int32 todayDrawCount = 5;
+  int32 totalDrawCount = 6;
+  int32 discountTodayDrawCount = 7;
+  int32 discountTotalDrawCount = 8;
+  int32 redrawCount = 9;
+  int32 dailyLoginAccumulateCount = 10;
+  int32 discountDailyLoginAccumulateCount = 11;
+}

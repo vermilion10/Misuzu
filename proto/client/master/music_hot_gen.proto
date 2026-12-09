@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MusicHot {
+  string id = 1;
+  string musicId = 2;
+  int64 startTime = 100;
+  int64 endTime = 101;
+}
+
+message MusicHotList {
+  repeated .client.master.MusicHot list = 1;
+}

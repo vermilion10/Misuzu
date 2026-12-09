@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/costume_motion_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CostumeMotion {
+  string characterId = 1;
+  .client.enums.CostumeMotionType motionType = 2;
+  int32 number = 3;
+  repeated string facialAssetIds = 4;
+  repeated string bodyAssetIds = 5;
+  string voiceAssetId = 6;
+}
+
+message CostumeMotionList {
+  repeated .client.master.CostumeMotion list = 1;
+}

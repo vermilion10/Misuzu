@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/home_location_type_gen.proto";
+import "client/enums/home_motion_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message HomeMotion {
+  string characterId = 1;
+  .client.enums.HomeLocationType locationType = 2;
+  .client.enums.HomeMotionType motionType = 3;
+  int32 number = 4;
+  string conditionSetId = 5;
+  repeated string facialAssetIds = 6;
+  repeated string bodyAssetIds = 7;
+  string voiceAssetId = 8;
+  bool isPrioritized = 9;
+}
+
+message HomeMotionList {
+  repeated .client.master.HomeMotion list = 1;
+}

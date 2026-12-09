@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message EventStoryCampaign {
+  string id = 1;
+  string description = 2;
+  repeated string storyGroupIds = 5;
+  int64 startTime = 10;
+  int64 endTime = 11;
+}
+
+message EventStoryCampaignList {
+  repeated .client.master.EventStoryCampaign list = 1;
+}

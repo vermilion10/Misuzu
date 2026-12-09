@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceGrowthPanelSheet {
+  string id = 1;
+  .client.enums.ProduceType produceType = 2;
+  string unlockItemId = 3;
+  string missionGroupId = 4;
+  string achievementId = 5;
+}
+
+message ProduceGrowthPanelSheetList {
+  repeated .client.master.ProduceGrowthPanelSheet list = 1;
+}

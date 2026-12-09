@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MissionPassPoint {
+  string id = 1;
+  string name = 2;
+  string assetId = 4;
+}
+
+message MissionPassPointList {
+  repeated .client.master.MissionPassPoint list = 1;
+}

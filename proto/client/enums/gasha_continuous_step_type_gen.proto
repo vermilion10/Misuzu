@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum GashaContinuousStepType {
+  GashaContinuousStepType_Unknown = 0;
+  GashaContinuousStepType_Drew = 1;
+  GashaContinuousStepType_Continued = 2;
+  GashaContinuousStepType_Result = 3;
+  GashaContinuousStepType_Finish = 4;
+}

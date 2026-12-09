@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProducePickCountType {
+  ProducePickCountType_Unknown = 0;
+  ProducePickCountType_Normal = 1;
+  ProducePickCountType_Shortage = 2;
+  ProducePickCountType_Over = 3;
+}

@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceSkillEffectType {
+  ProduceSkillEffectType_Unknown = 0;
+  ProduceSkillEffectType_VocalAddition = 100;
+  ProduceSkillEffectType_VocalGrowthRateAddition = 101;
+  ProduceSkillEffectType_DanceAddition = 200;
+  ProduceSkillEffectType_DanceGrowthRateAddition = 201;
+  ProduceSkillEffectType_VisualAddition = 300;
+  ProduceSkillEffectType_VisualGrowthRateAddition = 301;
+  ProduceSkillEffectType_StaminaAddition = 500;
+  ProduceSkillEffectType_ProduceRewardSet = 1000;
+  ProduceSkillEffectType_ProduceEffect = 1001;
+}

@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/four_panel_comic_series_gen.proto";
+import "client/enums/media_movie_type_gen.proto";
+import "client/enums/media_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Media {
+  string id = 1;
+  string name = 2;
+  .client.enums.MediaType mediaType = 3;
+  string assetId = 4;
+  string thumbnailAssetId = 5;
+  string viewConditionSetId = 6;
+  repeated string characterIds = 7;
+  string externalUrl = 8;
+  int32 fourPanelComicEpisode = 9;
+  string caption = 10;
+  .client.enums.FourPanelComicSeries fourPanelComicSeries = 11;
+  .client.enums.MediaMovieType mediaMovieType = 12;
+  int64 startTime = 100;
+  int64 endTime = 101;
+  int32 order = 102;
+}
+
+message MediaList {
+  repeated .client.master.Media list = 1;
+}

@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/common/startup_notification_gen.proto";
+import "client/enums/login_bonus_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message LoginBonusReceiveSelectRequest {
+  string loginBonusSelectId = 1;
+  int32 number = 2;
+}
+
+message LoginBonusSelect {
+  string loginBonusSelectId = 1;
+  string name = 2;
+  string titleAssetId = 3;
+  string backgroundAssetId = 4;
+  int32 day = 5;
+  repeated .client.api.LoginBonusSelect.Slot slots = 6;
+  bool received = 7;
+  message Slot {
+    int32 number = 1;
+    repeated .client.common.Reward rewards = 2;
+  }
+}
+
+message LoginBonusCheckResponse {
+  repeated .client.api.LoginBonusCheckResponse.Info list = 1;
+  .client.api.LoginBonusCheckResponse.TotalInfo totalInfo = 2;
+  repeated .client.common.StartupNotification startupNotifications = 3;
+  repeated .client.api.LoginBonusSelect selectList = 4;
+  .client.api.common.Response commonResponse = 9999;
+  message Info {
+    .client.enums.LoginBonusType type = 1;
+    string name = 2;
+    string description = 3;
+    string titleAssetId = 4;
+    string backgroundAssetId = 5;
+    string startLoginBonusMotionId = 6;
+    string endLoginBonusMotionId = 7;
+    string openConditionSetId = 8;
+    repeated .client.common.Reward rewards = 9;
+    int32 days = 10;
+  }
+  message TotalInfo {
+    int32 days = 1;
+    int32 nextDays = 2;
+    string startLoginBonusMotionId = 3;
+    string endLoginBonusMotionId = 4;
+    .client.common.Reward reward = 5;
+    .client.common.Reward nextReward = 6;
+  }
+}
+
+message LoginBonusListSelectResponse {
+  repeated .client.api.LoginBonusSelect list = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message LoginBonusConfirmResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message LoginBonusReceiveSelectResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service LoginBonus {
+  rpc Check(.google.protobuf.Empty) returns (.client.api.LoginBonusCheckResponse);
+  rpc Confirm(.google.protobuf.Empty) returns (.client.api.LoginBonusConfirmResponse);
+  rpc ListSelect(.google.protobuf.Empty) returns (.client.api.LoginBonusListSelectResponse);
+  rpc ReceiveSelect(.client.api.LoginBonusReceiveSelectRequest) returns (.client.api.LoginBonusReceiveSelectResponse);
+}

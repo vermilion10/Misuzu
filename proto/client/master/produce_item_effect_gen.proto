@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_item_effect_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceItemEffect {
+  string id = 1;
+  .client.enums.ProduceItemEffectType effectType = 2;
+  int32 effectTurn = 3;
+  int32 effectCount = 4;
+  string produceEffectId = 5;
+  string produceExamStatusEnchantId = 6;
+}
+
+message ProduceItemEffectList {
+  repeated .client.master.ProduceItemEffect list = 1;
+}

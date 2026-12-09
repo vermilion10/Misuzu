@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/common/startup_notification_gen.proto";
+import "client/enums/startup_notification_display_type_gen.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message StartupListNotificationsRequest {
+  .client.enums.StartupNotificationDisplayType displayType = 1;
+  string targetId = 2;
+}
+
+message StartupListNotificationsResponse {
+  repeated .client.common.StartupNotification notifications = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message StartupConfirmRequest {
+  repeated .client.api.StartupConfirmRequest.Notification notifications = 1;
+  message Notification {
+    string startupNotificationId = 1;
+    bool isSkip = 2;
+  }
+}
+
+message StartupConfirmResponse {
+  repeated .client.common.RewardResult rewardResults = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Startup {
+  rpc ListNotifications(.client.api.StartupListNotificationsRequest) returns (.client.api.StartupListNotificationsResponse);
+  rpc Confirm(.client.api.StartupConfirmRequest) returns (.client.api.StartupConfirmResponse);
+}

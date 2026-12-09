@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_step_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceStepSelfLessonMotion {
+  string characterId = 1;
+  .client.enums.ProduceStepType stepType = 2;
+  int32 number = 3;
+  string motionAssetId = 4;
+  string voiceAssetId = 5;
+  string bgmAssetId = 6;
+  string sceneLayoutId = 7;
+  string cameraId = 8;
+  repeated string propAssetIds = 9;
+  bool disableLipSync = 10;
+}
+
+message ProduceStepSelfLessonMotionList {
+  repeated .client.master.ProduceStepSelfLessonMotion list = 1;
+}

@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceProgressStatus {
+  ProduceProgressStatus_Unknown = 0;
+  ProduceProgressStatus_OpeningAdv = 1;
+  ProduceProgressStatus_OpeningCharacterDearnessStory = 2;
+  ProduceProgressStatus_CharacterEventOpening = 3;
+  ProduceProgressStatus_SelectNextStep = 4;
+  ProduceProgressStatus_BeforeAuditionRefresh = 5;
+  ProduceProgressStatus_BeforeStepCharacterEvent = 6;
+  ProduceProgressStatus_BeforeStepSupportCardEvent = 7;
+  ProduceProgressStatus_StepAction = 8;
+  ProduceProgressStatus_AfterStepAuditionCharacterEvent = 9;
+  ProduceProgressStatus_AfterStepCharacterGrowthEvent = 10;
+  ProduceProgressStatus_AfterStepCharacterDearnessStory = 11;
+  ProduceProgressStatus_AfterStepIdolCardEvent = 12;
+  ProduceProgressStatus_AfterStepSupportCardEvent = 13;
+  ProduceProgressStatus_AfterStepCharacterEvent = 14;
+  ProduceProgressStatus_StartBeforeLiveEvaluation = 15;
+  ProduceProgressStatus_EndBeforeLiveEvaluation = 16;
+  ProduceProgressStatus_IdolCardEvent = 17;
+  ProduceProgressStatus_CharacterEventFailure = 18;
+  ProduceProgressStatus_CharacterEventEnding = 19;
+  ProduceProgressStatus_BeforeStepCampaignEvent = 20;
+  ProduceProgressStatus_AfterStepCampaignEvent = 21;
+  ProduceProgressStatus_End = 30;
+  ProduceProgressStatus_Result = 31;
+  ProduceProgressStatus_GuildMission = 32;
+  ProduceProgressStatus_EndingCharacterDearnessStory = 33;
+  ProduceProgressStatus_DearnessBoost = 34;
+  ProduceProgressStatus_Finished = 99;
+}

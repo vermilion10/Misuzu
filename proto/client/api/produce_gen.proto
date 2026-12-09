@@ -1,0 +1,982 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/mission_gen.proto";
+import "client/api/common/produce_high_score_gen.proto";
+import "client/api/common/response_gen.proto";
+import "client/common/event_gen.proto";
+import "client/common/exam_battle_gen.proto";
+import "client/common/exam_gen.proto";
+import "client/common/guild_gen.proto";
+import "client/common/memory_gen.proto";
+import "client/common/produce_gen.proto";
+import "client/common/produce_history_gen.proto";
+import "client/common/producer_ranking_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/common/research_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/common/selection_memory_gen.proto";
+import "client/common/startup_notification_gen.proto";
+import "client/common/story_event_gen.proto";
+import "client/enums/deck_recommend_type_gen.proto";
+import "client/enums/exam_replay_route_type_gen.proto";
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/enums/produce_high_score_event_type_gen.proto";
+import "client/enums/produce_step_business_type_gen.proto";
+import "client/enums/produce_step_type_gen.proto";
+import "client/enums/produce_type_gen.proto";
+import "client/enums/resource_type_gen.proto";
+import "client/enums/result_grade_gen.proto";
+import "client/enums/story_event_type_gen.proto";
+import "client/enums/support_card_level_limit_rank_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message ProduceTopResponse {
+  bool newSeminarExam = 1;
+  bool isClearAllSeminarExam = 2;
+  repeated .client.common.ProduceCampaign campaigns = 3;
+  .client.enums.StoryEventType storyEventType = 4;
+  string storyEventConsumptionItemId = 5;
+  .client.common.StoryEventBonus storyEventBonus = 6;
+  .client.api.ProduceTopResponse.ProduceHighScore produceHighScore = 8;
+  repeated string produceHighScoreCharacterIds = 7;
+  .client.api.ProduceTopResponse.Research research = 9;
+  .client.api.ProduceTopResponse.Tour tour = 10;
+  int32 seminarExamClearCount = 11;
+  int32 seminarExamTotalCount = 12;
+  repeated .client.common.StartupNotification startupNotifications = 50;
+  .client.api.common.Response commonResponse = 9999;
+  message ProduceHighScore {
+    .client.enums.ProduceHighScoreEventType eventType = 1;
+    repeated string characterIds = 2;
+    repeated string produceGroupIds = 3;
+    repeated string produceItemIds = 4;
+    int64 startTime = 5;
+    int64 endTime = 6;
+    repeated .client.api.common.ProduceHighScoreRushExternalProduceReward externalProduceRewards = 7;
+    repeated .client.api.ProduceTopResponse.ProduceHighScore.ProduceHighScoreRushOverrideProduceItem overrideProduceItemIds = 8;
+    repeated .client.api.common.ProduceHighScoreRushOverrideExternalProduceReward overrideExternalProduceRewards = 9;
+    message ProduceHighScoreRushOverrideProduceItem {
+      string produceId = 1;
+      repeated string produceItemIds = 2;
+    }
+  }
+  message Research {
+    repeated string produceGroupIds = 1;
+    repeated .client.enums.ProduceExamEffectType playableExamEffectTypes = 2;
+    repeated string externalProduceCardIds = 3;
+    repeated string memoryPickupProduceCardIds = 4;
+    repeated string produceItemIds = 5;
+    .client.common.EventBonus eventBonus = 6;
+    bool isMemoryProduceCardPickupDisable = 7;
+    string exchangeConsumptionItemId = 8;
+    int64 startTime = 100;
+    int64 endTime = 101;
+  }
+  message Tour {
+    string exchangeCoinItemId = 1;
+    .client.common.EventBonus eventBonus = 2;
+    string produceTopLogoAssetId = 3;
+  }
+}
+
+message ProduceChangeForceLiveCommonRequest {
+  string produceGroupId = 1;
+  string characterId = 2;
+  bool disableForceLiveCommon = 3;
+}
+
+message ProduceChangeProduceCharacterUnitOverrideLiveCostumeRequest {
+  string produceGroupId = 1;
+  string produceCharacterUnitId = 2;
+  string characterId = 3;
+  bool enableProduceCharacterUnitOverrideLiveCostume = 4;
+}
+
+message ProduceUpdateSupportCardDeckRequest {
+  repeated .client.api.ProduceUpdateSupportCardDeck decks = 1;
+}
+
+message ProduceUpdateMemoryDeckRequest {
+  repeated .client.api.ProduceUpdateMemoryDeck decks = 1;
+}
+
+message ProduceUpdateSupportCardDeck {
+  .client.enums.ProduceType produceType = 1;
+  int32 number = 2;
+  repeated string supportCardIds = 3;
+  .client.enums.DeckRecommendType recommendType = 4;
+  string name = 5;
+}
+
+message ProduceUpdateMemoryDeck {
+  .client.enums.ProduceType produceType = 1;
+  int32 number = 2;
+  repeated string userMemoryIds = 3;
+  .client.enums.DeckRecommendType recommendType = 4;
+  string name = 5;
+}
+
+message ProduceListRentalSupportCardResponse {
+  repeated .client.api.ProduceListRentalSupportCardResponse.RentalSupportCard supportCards = 1;
+  repeated .client.api.ProduceListRentalSupportCardResponse.RentalSupportCard suggestionSupportCards = 2;
+  repeated .client.api.ProduceListRentalSupportCardResponse.RentalSupportCard npcSupportCards = 3;
+  .client.api.common.Response commonResponse = 9999;
+  message RentalSupportCard {
+    .client.common.SimpleProfile profile = 1;
+    string supportCardId = 2;
+    int32 level = 3;
+    .client.enums.SupportCardLevelLimitRank levelLimitRank = 4;
+    bool following = 5;
+    bool followedBy = 6;
+    bool isGuildMember = 7;
+  }
+}
+
+message ProduceListRentalMemoryRequest {
+  bool isHighScoreRush = 1;
+  bool isResearch = 2;
+}
+
+message ProduceListRentalMemoryResponse {
+  repeated .client.api.ProduceListRentalMemoryResponse.RentalMemory memories = 1;
+  .client.api.common.Response commonResponse = 9999;
+  message RentalMemory {
+    .client.common.SimpleProfile profile = 1;
+    string userMemoryId = 3;
+    bool following = 4;
+    bool followedBy = 5;
+    bool isGuildMember = 6;
+    int32 money = 7;
+    .client.common.Memory memory = 100;
+  }
+}
+
+message ProduceCheckProgressRequest {
+  string clientProduceUuid = 2;
+  string deviceProduceUuid = 3;
+}
+
+message ProduceCheckProgressResponse {
+  bool isCurrentProduce = 1;
+  bool needForceReset = 2;
+  string forceResetDescription = 3;
+  string produceUuid = 4;
+  string deviceProduceUuid = 5;
+  bool isInterrupted = 6;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStartRequest {
+  string produceGroupId = 1;
+  string produceId = 2;
+  string idolCardId = 3;
+  repeated .client.api.ProduceStartRequest.SupportCard supportCards = 4;
+  repeated .client.api.ProduceStartRequest.Memory memories = 5;
+  repeated string produceBoostItemIds = 6;
+  bool isChangeCostumeProduce = 7;
+  bool isChangeCostumeLive = 8;
+  bool isChangeCostumeTraining = 9;
+  repeated string challengeProduceItemIds = 10;
+  bool isHighScoreRush = 11;
+  repeated string changeCostumeLiveUnitCharacterIds = 12;
+  bool isResearch = 13;
+  string userSelectionMemoryId = 14;
+  repeated string changeCostumeTrainingUnitCharacterIds = 15;
+  string produceCharacterUnitId = 16;
+  repeated int32 liveAdditionalAssetNumbers = 17;
+  string clientProduceUuid = 99;
+  message SupportCard {
+    string supportCardId = 1;
+    string rentalPublicUserId = 2;
+  }
+  message Memory {
+    string userMemoryId = 1;
+    string rentalPublicUserId = 2;
+  }
+}
+
+message ProduceStartResponse {
+  string produceUuid = 1;
+  string deviceProduceUuid = 2;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceRestartResponse {
+  string deviceProduceUuid = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceSaveRequest {
+  string deviceProduceUuid = 1;
+}
+
+message ProduceNextRequest {
+  .client.enums.ProduceStepType stepType = 2;
+  int32 selectNumber = 3;
+  string deviceProduceUuid = 4;
+}
+
+message ProduceNextResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepSkipRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepSkipResponse {
+  int32 beforeStamina = 1;
+  int32 afterStamina = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepEventRequest {
+  int32 suggestionIndex = 2;
+  bool isSkip = 3;
+  bool isFastForward = 4;
+  string deviceProduceUuid = 5;
+}
+
+message ProduceStepEventResponse {
+  bool success = 1;
+  repeated .client.common.ProduceMemoryRewardResult memoryRewardResults = 2;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepBusinessStartRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepBusinessStartResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepBusinessSelectRequest {
+  .client.enums.ProduceStepBusinessType businessType = 2;
+  string deviceProduceUuid = 3;
+}
+
+message ProduceStepBusinessSelectResponse {
+  repeated .client.common.ProduceConsumptionResult consumptionResults = 100;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepCustomizeStartRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepCustomizeStartResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepCustomizeSelectRequest {
+  int32 deckProduceCardIndex = 2;
+  string produceCardCustomizeId = 3;
+  string deviceProduceUuid = 4;
+}
+
+message ProduceStepCustomizeSelectResponse {
+  int32 beforeProducePoint = 1;
+  int32 afterProducePoint = 2;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepCustomizeEndRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepCustomizeEndResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepRefreshRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepRefreshResponse {
+  int32 beforeStamina = 1;
+  int32 afterStamina = 2;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepShopStartRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepShopStartResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepShopRerollRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepShopBuyRequest {
+  int32 positionNumber = 2;
+  int32 deckProduceCardIndex = 3;
+  string deviceProduceUuid = 4;
+}
+
+message ProduceStepShopBuyResponse {
+  repeated .client.common.ProduceRewardResult providedRewards = 1;
+  int32 beforeProducePoint = 2;
+  int32 afterProducePoint = 3;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepShopEndRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepShopEndResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepIntervalStartRequest {
+  string deviceProduceUuid = 1;
+}
+
+message ProduceStepIntervalStartResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepIntervalRerollRequest {
+  string deviceProduceUuid = 1;
+}
+
+message ProduceStepIntervalBuyRequest {
+  string deviceProduceUuid = 1;
+  int32 positionNumber = 2;
+  int32 number = 3;
+  string produceCardCustomizeId = 4;
+}
+
+message ProduceStepIntervalBuyResponse {
+  repeated .client.common.ProduceRewardResult providedRewards = 1;
+  int32 beforeProducePoint = 2;
+  int32 afterProducePoint = 3;
+  int32 beforeStamina = 4;
+  int32 afterStamina = 5;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepIntervalEndRequest {
+  string deviceProduceUuid = 1;
+}
+
+message ProduceStepIntervalEndResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepPresentStartRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepPresentStartResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepPresentReceiveRequest {
+  int32 positionNumber = 2;
+  repeated int32 rewardIndexes = 3;
+  string deviceProduceUuid = 4;
+}
+
+message ProduceStepPresentReceiveResponse {
+  repeated .client.common.ProduceRewardResult providedRewards = 1;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepPresentEndRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepPresentEndResponse {
+  repeated .client.common.ProduceRewardResult rewardResults = 1;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepLessonStartRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepLessonStartResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepLessonEndRequest {
+  string deviceProduceUuid = 2;
+  .client.common.ProduceExamEndResult examEndResult = 1001;
+  repeated .client.common.ExamTurnEndLog turnEndLogs = 1002;
+}
+
+message ProduceStepLessonEndResponse {
+  bool shouldTransitionSeminar = 1;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepSelfLessonStartRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepSelfLessonStartResponse {
+  int32 beforeStamina = 1;
+  int32 afterStamina = 2;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepSelfLessonEndRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepSelfLessonEndResponse {
+  repeated .client.common.ProduceRewardResult rewardResults = 100;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepOpenLessonStartRequest {
+  string deviceProduceUuid = 1;
+}
+
+message ProduceStepOpenLessonStartResponse {
+  int32 beforeStamina = 1;
+  int32 afterStamina = 2;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepOpenLessonEndRequest {
+  string deviceProduceUuid = 1;
+}
+
+message ProduceStepOpenLessonEndResponse {
+  repeated .client.common.ProduceRewardResult rewardResults = 100;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepAuditionRefreshRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepAuditionRefreshResponse {
+  int32 beforeStamina = 1;
+  int32 afterStamina = 2;
+  repeated .client.common.ProduceEffectResult effectResults = 100;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepAuditionStartRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepAuditionStartResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 100;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepAuditionEndExamBattleRequest {
+  .client.common.ExamBattleResult result = 2;
+  repeated .client.common.ExamTurnEndLog turnEndLogs = 3;
+  string deviceProduceUuid = 4;
+  repeated .client.api.ProduceStepAuditionEndExamBattleRequest.ExamBattleNpcResult npcResults = 5;
+  message ExamBattleNpcResult {
+    int32 number = 1;
+    int32 score = 2;
+  }
+}
+
+message ProduceStepAuditionEndExamBattleResponse {
+  bool shouldTransitionSeminar = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepAuditionEndRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceStepAuditionEndResponse {
+  repeated .client.common.ProduceRewardResult rewardResults = 1;
+  repeated .client.common.ProduceMemoryRewardResult memoryRewardResults = 100;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceDiscardDrinkRequest {
+  repeated int32 drinkIndexes = 2;
+  string deviceProduceUuid = 3;
+}
+
+message ProduceDiscardDrinkResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceRerollSelectProduceCardRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceExcludeProduceCardRequest {
+  int32 pickIndex = 2;
+  string deviceProduceUuid = 3;
+}
+
+message ProduceActivateEffectRequest {
+  repeated int32 pickIndexes = 2;
+  string deviceProduceUuid = 3;
+  repeated int32 pickIndexes2 = 4;
+}
+
+message ProduceActivateEffectResponse {
+  repeated .client.common.ProduceEffectResult effectResults = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceReadDearnessStoryRequest {
+  bool isAuto = 2;
+  bool isSkip = 3;
+  string deviceProduceUuid = 4;
+}
+
+message ProduceReadDearnessStoryResponse {
+  bool isFirst = 1;
+  repeated .client.common.RewardResult rewardResults = 2;
+  repeated .client.common.ProduceEffectResult effectResults = 101;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceReadAdvRequest {
+  string assetId = 2;
+  string deviceProduceUuid = 3;
+}
+
+message ProduceStartBeforeLiveEvaluationRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceEndBeforeLiveEvaluationRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceRerollMemoryRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceEndRequest {
+  string userMemoryId = 2;
+  bool isDefaultImageMemory = 3;
+  string deviceProduceUuid = 4;
+}
+
+message ProduceEndResponse {
+  .client.common.Memory memory = 1;
+  .client.common.SelectionMemory selectionMemory = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceResultRequest {
+  bool isSkipLive = 2;
+  int32 manualPhotoCount = 3;
+  bool isMemoryProtected = 4;
+  string memoryTagId = 5;
+  int32 memoryNumber = 6;
+  bool isMemoryExchanged = 7;
+  bool useCharacterFocusCamera = 8;
+  bool isMemoryResearchFavorite = 9;
+  string deviceProduceUuid = 10;
+}
+
+message ProduceResultResponse {
+  repeated .client.common.RewardResult rewardResults = 1;
+  .client.common.StoryEventProduceResult storyEventProduceResult = 2;
+  .client.api.ProduceResultResponse.HighScoreUpdateResult highScoreUpdateResult = 3;
+  repeated int32 unlockChallengeSlotNumbers = 4;
+  .client.api.ProduceResultResponse.ResearchResult researchResult = 5;
+  .client.common.ProducerRankingResult producerRankingResult = 6;
+  .client.api.ProduceResultResponse.TourResult tourResult = 7;
+  bool recommendEasyMode = 50;
+  .client.api.common.Response commonResponse = 9999;
+  message HighScoreReward {
+    int32 score = 1;
+    .client.common.Reward reward = 2;
+  }
+  message HighScoreUpdateResult {
+    string titleAssetId = 1;
+    string characterId = 2;
+    int32 rank = 3;
+    int32 highScore = 4;
+    int32 characterRank = 5;
+    int32 characterHighScore = 6;
+    repeated .client.api.ProduceResultResponse.HighScoreReward highScoreRewards = 7;
+    repeated .client.api.ProduceResultResponse.HighScoreReward characterHighScoreRewards = 8;
+    repeated .client.common.RewardResult highScoreRewardResults = 9;
+    repeated .client.common.RewardResult characterHighScoreRewardResults = 10;
+    repeated .client.common.RewardResult highScoreRushGoldRewardResults = 11;
+    int32 characterCount = 12;
+  }
+  message ResearchResult {
+    int32 auditionScore = 1;
+    repeated .client.common.RewardResult auditionScoreRewardResults = 2;
+    repeated .client.common.RewardResult produceGradeRewardResults = 3;
+    .client.common.ResearchExchangeItemRewardResult exchangeItemRewardResult = 4;
+    .client.common.ResearchPointResult pointResult = 5;
+  }
+  message TourResult {
+    .client.enums.ResourceType resourceType = 1;
+    string resourceId = 2;
+    int32 baseExchangeCoinQuantity = 3;
+    int32 bonusExchangeCoinQuantity = 4;
+    int32 exchangeCoinBonusPermil = 5;
+    repeated .client.common.RewardResult rewardResults = 6;
+  }
+}
+
+message ProduceReportGuildMissionRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceReportGuildMissionResponse {
+  repeated .client.common.GuildMission guildMissions = 1;
+  repeated .client.common.GuildMissionHistory guildMissionHistories = 2;
+  .client.common.StoryEventProduceResult storyEventProduceResult = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceReportDearnessBoostEventRequest {
+  string deviceProduceUuid = 2;
+}
+
+message ProduceReportDearnessBoostEventResponse {
+  string missionPanelSheetGroupId = 1;
+  repeated .client.api.common.Mission missions = 2;
+  repeated .client.common.RewardResult groupRewardResults = 3;
+  repeated .client.common.RewardResult rewardResults = 4;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceContinueRequest {
+  int32 auditionStepSelectNumber = 2;
+  string deviceProduceUuid = 3;
+}
+
+message ProduceGrowthResult {
+  int32 vocal = 1;
+  int32 dance = 2;
+  int32 visual = 3;
+  int32 growthRateBonusVocal = 4;
+  int32 growthRateBonusDance = 5;
+  int32 growthRateBonusVisual = 6;
+}
+
+message ProduceHistoryRequest {
+  string publicUserId = 1;
+  string userMemoryId = 2;
+  bool isSelf = 3;
+}
+
+message ProduceHistoryResponse {
+  .client.common.ProduceHistory produceHistory = 1;
+  .client.common.SimpleProfile profile = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceListLatestHistoryRequest {
+  string produceId = 1;
+  string idolCardId = 2;
+  int32 producerLevelMin = 3;
+  int32 producerLevelMax = 4;
+  bool isHighScoreRush = 5;
+  bool isResearch = 6;
+}
+
+message ProduceListLatestHistoryResponse {
+  repeated .client.api.ProduceListLatestHistoryResponse.History histories = 1;
+  .client.api.common.Response commonResponse = 9999;
+  message History {
+    .client.common.ProduceHistory produceHistory = 1;
+    .client.common.SimpleProfile profile = 2;
+  }
+}
+
+message ProduceSendExamReplayLogRequest {
+  string produceId = 1;
+  string idolCardId = 2;
+  .client.enums.ExamReplayRouteType examReplayRouteType = 10;
+  string targetPublicUserId = 20;
+  string targetUserMemoryId = 21;
+  int32 targetProducerLevel = 22;
+}
+
+message ProduceRankingTopRequest {
+  string produceGroupId = 1;
+  string characterId = 2;
+}
+
+message ProduceRankingTopResponse {
+  repeated .client.api.ProduceRankingTopResponse.Ranking rankings = 1;
+  .client.api.common.Response commonResponse = 9999;
+  message Ranking {
+    string idolCardId = 1;
+    repeated .client.api.ProduceRank topRanks = 2;
+    int32 selfHighestScore = 3;
+    int32 selfHighestRank = 4;
+    .client.enums.ResultGrade selfHighestGrade = 5;
+    string selfHighestUserMemoryId = 6;
+  }
+}
+
+message ProduceRankingRequest {
+  string produceGroupId = 1;
+  string idolCardId = 2;
+}
+
+message ProduceRankingResponse {
+  repeated .client.api.ProduceRank ranks = 1;
+  int32 selfRank = 2;
+  int32 selfScore = 3;
+  .client.enums.ResultGrade selfGrade = 4;
+  string selfUserMemoryId = 5;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceChangeCostumeRequest {
+  bool produce = 1;
+  bool live = 2;
+  bool training = 3;
+  repeated string changeCostumeLiveUnitCharacterIds = 4;
+  repeated string changeCostumeTrainingUnitCharacterIds = 5;
+}
+
+message ProduceRank {
+  .client.common.SimpleProfile profile = 1;
+  int32 rank = 2;
+  int32 score = 3;
+  .client.enums.ResultGrade grade = 4;
+  string userMemoryId = 5;
+}
+
+message ProduceViewPictureBookLiveRequest {
+  string musicId = 1;
+  string characterId = 2;
+}
+
+message ProduceUnlockPictureBookLiveRequest {
+  string musicId = 1;
+}
+
+message ProduceChangeProduceCardConversionsRequest {
+  repeated .client.api.ProduceChangeProduceCardConversionsRequest.ProduceCardConversion produceCardConversions = 1;
+  message ProduceCardConversion {
+    string beforeProduceCardId = 1;
+    string afterProduceCardId = 2;
+    bool enable = 3;
+  }
+}
+
+message ProduceChangeProduceCardSkinRequest {
+  string produceCardId = 1;
+  string characterId = 2;
+  string produceCardSkinId = 3;
+  bool shouldRemove = 4;
+}
+
+message ProduceUnlockGrowthPanelRequest {
+  string produceGrowthPanelId = 1;
+  int32 afterLevel = 2;
+}
+
+message ProduceChangeGrowthPanelRequest {
+  string produceGrowthPanelId = 1;
+  bool enable = 2;
+}
+
+message ProduceChangeForceLiveCommonResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceChangeProduceCharacterUnitOverrideLiveCostumeResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceUpdateSupportCardDeckResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceUpdateMemoryDeckResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceSaveResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepShopRerollResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStepIntervalRerollResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceRerollSelectProduceCardResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceExcludeProduceCardResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceReadAdvResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceStartBeforeLiveEvaluationResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceEndBeforeLiveEvaluationResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceRerollMemoryResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceContinueResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceRetireResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceSendExamReplayLogResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceChangeCostumeResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceViewPictureBookLiveResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceUnlockPictureBookLiveResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceChangeProduceCardConversionsResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceChangeProduceCardSkinResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceUnlockGrowthPanelResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProduceChangeGrowthPanelResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Produce {
+  rpc Top(.google.protobuf.Empty) returns (.client.api.ProduceTopResponse);
+  rpc ChangeForceLiveCommon(.client.api.ProduceChangeForceLiveCommonRequest) returns (.client.api.ProduceChangeForceLiveCommonResponse);
+  rpc ChangeProduceCharacterUnitOverrideLiveCostume(.client.api.ProduceChangeProduceCharacterUnitOverrideLiveCostumeRequest) returns (.client.api.ProduceChangeProduceCharacterUnitOverrideLiveCostumeResponse);
+  rpc UpdateSupportCardDeck(.client.api.ProduceUpdateSupportCardDeckRequest) returns (.client.api.ProduceUpdateSupportCardDeckResponse);
+  rpc UpdateMemoryDeck(.client.api.ProduceUpdateMemoryDeckRequest) returns (.client.api.ProduceUpdateMemoryDeckResponse);
+  rpc ListRentalSupportCard(.google.protobuf.Empty) returns (.client.api.ProduceListRentalSupportCardResponse);
+  rpc ListRentalMemory(.client.api.ProduceListRentalMemoryRequest) returns (.client.api.ProduceListRentalMemoryResponse);
+  rpc CheckProgress(.client.api.ProduceCheckProgressRequest) returns (.client.api.ProduceCheckProgressResponse);
+  rpc Start(.client.api.ProduceStartRequest) returns (.client.api.ProduceStartResponse);
+  rpc Restart(.google.protobuf.Empty) returns (.client.api.ProduceRestartResponse);
+  rpc Save(.client.api.ProduceSaveRequest) returns (.client.api.ProduceSaveResponse);
+  rpc Next(.client.api.ProduceNextRequest) returns (.client.api.ProduceNextResponse);
+  rpc StepSkip(.client.api.ProduceStepSkipRequest) returns (.client.api.ProduceStepSkipResponse);
+  rpc StepEvent(.client.api.ProduceStepEventRequest) returns (.client.api.ProduceStepEventResponse);
+  rpc StepBusinessStart(.client.api.ProduceStepBusinessStartRequest) returns (.client.api.ProduceStepBusinessStartResponse);
+  rpc StepBusinessSelect(.client.api.ProduceStepBusinessSelectRequest) returns (.client.api.ProduceStepBusinessSelectResponse);
+  rpc StepCustomizeStart(.client.api.ProduceStepCustomizeStartRequest) returns (.client.api.ProduceStepCustomizeStartResponse);
+  rpc StepCustomizeSelect(.client.api.ProduceStepCustomizeSelectRequest) returns (.client.api.ProduceStepCustomizeSelectResponse);
+  rpc StepCustomizeEnd(.client.api.ProduceStepCustomizeEndRequest) returns (.client.api.ProduceStepCustomizeEndResponse);
+  rpc StepRefresh(.client.api.ProduceStepRefreshRequest) returns (.client.api.ProduceStepRefreshResponse);
+  rpc StepShopStart(.client.api.ProduceStepShopStartRequest) returns (.client.api.ProduceStepShopStartResponse);
+  rpc StepShopReroll(.client.api.ProduceStepShopRerollRequest) returns (.client.api.ProduceStepShopRerollResponse);
+  rpc StepShopBuy(.client.api.ProduceStepShopBuyRequest) returns (.client.api.ProduceStepShopBuyResponse);
+  rpc StepShopEnd(.client.api.ProduceStepShopEndRequest) returns (.client.api.ProduceStepShopEndResponse);
+  rpc StepIntervalStart(.client.api.ProduceStepIntervalStartRequest) returns (.client.api.ProduceStepIntervalStartResponse);
+  rpc StepIntervalReroll(.client.api.ProduceStepIntervalRerollRequest) returns (.client.api.ProduceStepIntervalRerollResponse);
+  rpc StepIntervalBuy(.client.api.ProduceStepIntervalBuyRequest) returns (.client.api.ProduceStepIntervalBuyResponse);
+  rpc StepIntervalEnd(.client.api.ProduceStepIntervalEndRequest) returns (.client.api.ProduceStepIntervalEndResponse);
+  rpc StepPresentStart(.client.api.ProduceStepPresentStartRequest) returns (.client.api.ProduceStepPresentStartResponse);
+  rpc StepPresentReceive(.client.api.ProduceStepPresentReceiveRequest) returns (.client.api.ProduceStepPresentReceiveResponse);
+  rpc StepPresentEnd(.client.api.ProduceStepPresentEndRequest) returns (.client.api.ProduceStepPresentEndResponse);
+  rpc StepLessonStart(.client.api.ProduceStepLessonStartRequest) returns (.client.api.ProduceStepLessonStartResponse);
+  rpc StepLessonEnd(.client.api.ProduceStepLessonEndRequest) returns (.client.api.ProduceStepLessonEndResponse);
+  rpc StepSelfLessonStart(.client.api.ProduceStepSelfLessonStartRequest) returns (.client.api.ProduceStepSelfLessonStartResponse);
+  rpc StepSelfLessonEnd(.client.api.ProduceStepSelfLessonEndRequest) returns (.client.api.ProduceStepSelfLessonEndResponse);
+  rpc StepOpenLessonStart(.client.api.ProduceStepOpenLessonStartRequest) returns (.client.api.ProduceStepOpenLessonStartResponse);
+  rpc StepOpenLessonEnd(.client.api.ProduceStepOpenLessonEndRequest) returns (.client.api.ProduceStepOpenLessonEndResponse);
+  rpc StepAuditionRefresh(.client.api.ProduceStepAuditionRefreshRequest) returns (.client.api.ProduceStepAuditionRefreshResponse);
+  rpc StepAuditionStart(.client.api.ProduceStepAuditionStartRequest) returns (.client.api.ProduceStepAuditionStartResponse);
+  rpc StepAuditionEndExamBattle(.client.api.ProduceStepAuditionEndExamBattleRequest) returns (.client.api.ProduceStepAuditionEndExamBattleResponse);
+  rpc StepAuditionEnd(.client.api.ProduceStepAuditionEndRequest) returns (.client.api.ProduceStepAuditionEndResponse);
+  rpc DiscardDrink(.client.api.ProduceDiscardDrinkRequest) returns (.client.api.ProduceDiscardDrinkResponse);
+  rpc RerollSelectProduceCard(.client.api.ProduceRerollSelectProduceCardRequest) returns (.client.api.ProduceRerollSelectProduceCardResponse);
+  rpc ExcludeProduceCard(.client.api.ProduceExcludeProduceCardRequest) returns (.client.api.ProduceExcludeProduceCardResponse);
+  rpc ActivateEffect(.client.api.ProduceActivateEffectRequest) returns (.client.api.ProduceActivateEffectResponse);
+  rpc ReadDearnessStory(.client.api.ProduceReadDearnessStoryRequest) returns (.client.api.ProduceReadDearnessStoryResponse);
+  rpc ReadAdv(.client.api.ProduceReadAdvRequest) returns (.client.api.ProduceReadAdvResponse);
+  rpc StartBeforeLiveEvaluation(.client.api.ProduceStartBeforeLiveEvaluationRequest) returns (.client.api.ProduceStartBeforeLiveEvaluationResponse);
+  rpc EndBeforeLiveEvaluation(.client.api.ProduceEndBeforeLiveEvaluationRequest) returns (.client.api.ProduceEndBeforeLiveEvaluationResponse);
+  rpc RerollMemory(.client.api.ProduceRerollMemoryRequest) returns (.client.api.ProduceRerollMemoryResponse);
+  rpc End(.client.api.ProduceEndRequest) returns (.client.api.ProduceEndResponse);
+  rpc Result(.client.api.ProduceResultRequest) returns (.client.api.ProduceResultResponse);
+  rpc ReportGuildMission(.client.api.ProduceReportGuildMissionRequest) returns (.client.api.ProduceReportGuildMissionResponse);
+  rpc ReportDearnessBoostEvent(.client.api.ProduceReportDearnessBoostEventRequest) returns (.client.api.ProduceReportDearnessBoostEventResponse);
+  rpc Continue(.client.api.ProduceContinueRequest) returns (.client.api.ProduceContinueResponse);
+  rpc Retire(.google.protobuf.Empty) returns (.client.api.ProduceRetireResponse);
+  rpc History(.client.api.ProduceHistoryRequest) returns (.client.api.ProduceHistoryResponse);
+  rpc ListLatestHistory(.client.api.ProduceListLatestHistoryRequest) returns (.client.api.ProduceListLatestHistoryResponse);
+  rpc SendExamReplayLog(.client.api.ProduceSendExamReplayLogRequest) returns (.client.api.ProduceSendExamReplayLogResponse);
+  rpc RankingTop(.client.api.ProduceRankingTopRequest) returns (.client.api.ProduceRankingTopResponse);
+  rpc Ranking(.client.api.ProduceRankingRequest) returns (.client.api.ProduceRankingResponse);
+  rpc ChangeCostume(.client.api.ProduceChangeCostumeRequest) returns (.client.api.ProduceChangeCostumeResponse);
+  rpc ViewPictureBookLive(.client.api.ProduceViewPictureBookLiveRequest) returns (.client.api.ProduceViewPictureBookLiveResponse);
+  rpc UnlockPictureBookLive(.client.api.ProduceUnlockPictureBookLiveRequest) returns (.client.api.ProduceUnlockPictureBookLiveResponse);
+  rpc ChangeProduceCardConversions(.client.api.ProduceChangeProduceCardConversionsRequest) returns (.client.api.ProduceChangeProduceCardConversionsResponse);
+  rpc ChangeProduceCardSkin(.client.api.ProduceChangeProduceCardSkinRequest) returns (.client.api.ProduceChangeProduceCardSkinResponse);
+  rpc UnlockGrowthPanel(.client.api.ProduceUnlockGrowthPanelRequest) returns (.client.api.ProduceUnlockGrowthPanelResponse);
+  rpc ChangeGrowthPanel(.client.api.ProduceChangeGrowthPanelRequest) returns (.client.api.ProduceChangeGrowthPanelResponse);
+}

@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/refine_step_audition_motion_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message RefineStepAuditionMotion {
+  string characterId = 1;
+  .client.enums.RefineStepAuditionMotionType motionType = 2;
+  int32 number = 3;
+  string facialAssetId = 4;
+  string bodyAssetId = 5;
+  string voiceAssetId = 6;
+  string sceneLayoutId = 7;
+  string cameraId = 8;
+  string motionSeAssetId = 9;
+  int32 motionSeStartMilliseconds = 10;
+}
+
+message RefineStepAuditionMotionList {
+  repeated .client.master.RefineStepAuditionMotion list = 1;
+}

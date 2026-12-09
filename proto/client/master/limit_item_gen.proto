@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/item_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message LimitItem {
+  .client.enums.ItemType type = 1;
+  int32 limit = 2;
+}
+
+message LimitItemList {
+  repeated .client.master.LimitItem list = 1;
+}

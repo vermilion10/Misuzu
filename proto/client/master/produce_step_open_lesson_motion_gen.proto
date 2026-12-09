@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_step_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceStepOpenLessonMotion {
+  string characterId = 1;
+  .client.enums.ProduceStepType stepType = 2;
+  int32 number = 3;
+  string advId = 4;
+  string voiceAssetId1 = 5;
+  string voiceAssetId2 = 6;
+  string seAssetId = 7;
+  string bgmAssetId = 8;
+}
+
+message ProduceStepOpenLessonMotionList {
+  repeated .client.master.ProduceStepOpenLessonMotion list = 1;
+}

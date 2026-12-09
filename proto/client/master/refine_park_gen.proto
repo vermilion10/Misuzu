@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/produce_gen.proto";
+import "client/enums/produce_plan_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message RefinePark {
+  string id = 1;
+  string name = 2;
+  string assetId = 3;
+  .client.enums.ProducePlanType planType = 4;
+  repeated .client.common.ProduceDescriptionSegment produceDescriptions = 11;
+  repeated string produceEffectIds = 20;
+}
+
+message RefineParkList {
+  repeated .client.master.RefinePark list = 1;
+}

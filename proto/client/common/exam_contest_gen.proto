@@ -1,0 +1,123 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/common/exam_gen.proto";
+import "client/enums/exam_command_type_gen.proto";
+import "client/enums/exam_idol_status_type_gen.proto";
+import "client/enums/exam_phase_type_gen.proto";
+import "client/enums/idol_card_level_limit_rank_gen.proto";
+import "client/enums/idol_card_potential_rank_gen.proto";
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/enums/produce_parameter_type_gen.proto";
+import "client/enums/produce_plan_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message ExamContestSituation {
+  string appVersion = 1;
+  string imageVersion = 2;
+  string masterVersion = 3;
+  string masterHash = 4;
+  bool isStaticTurnParameterType = 9;
+  int32 vocal = 10;
+  int32 dance = 11;
+  int32 visual = 12;
+  string examSettingId = 13;
+  repeated .client.common.ExamContestStage stages = 14;
+}
+
+message ExamContestStage {
+  .client.enums.ProducePlanType planType = 1;
+  string produceExamGimmickEffectGroupId = 2;
+  repeated .client.common.ProduceItem stageProduceItems = 3;
+  string produceExamBattleNpcGroupId = 4;
+  int32 forceEndScore = 5;
+  repeated string excludeProduceCardIds = 6;
+  repeated .client.common.ExamContestSection selfSections = 10;
+  repeated .client.common.ExamContestSection rivalSections = 11;
+  repeated string researchExternalProduceCardIds = 100;
+  repeated .client.common.ExamStatusEnchant examStatusEnchants = 110;
+  repeated .client.common.ExamStatusEnchant examPermanentStatusEnchants = 111;
+  repeated .client.common.ExamMission examMissions = 120;
+}
+
+message ExamContestSection {
+  int32 limitTurn = 1;
+  string produceExamGimmickEffectGroupId = 2;
+  .client.common.ExamContestPlayer player = 3;
+}
+
+message ExamContestPlayer {
+  int64 seed = 1;
+  string characterId = 10;
+  string idolCardId = 11;
+  .client.enums.ProduceExamEffectType examEffectType = 12;
+  .client.enums.IdolCardLevelLimitRank idolCardLevelLimitRank = 13;
+  .client.enums.IdolCardPotentialRank idolCardPotentialRank = 14;
+  bool isPrimaStella = 15;
+  int32 power = 16;
+  string idolCardSkinId = 17;
+  int32 vocal = 50;
+  int32 dance = 51;
+  int32 visual = 52;
+  int32 vocalBonusPermil = 53;
+  int32 danceBonusPermil = 54;
+  int32 visualBonusPermil = 55;
+  int32 maxStamina = 56;
+  repeated .client.common.ProduceCard produceCards = 57;
+  repeated .client.common.ProduceItem produceItems = 58;
+  repeated string produceCustomizeItemIds = 59;
+  repeated string produceDrinkIds = 60;
+  repeated .client.common.ExamSupportCard supportCards = 61;
+  int32 stamina = 62;
+  repeated .client.common.ExamAction examActions = 100;
+}
+
+message ExamContestResult {
+  repeated .client.common.ExamContestStageResult stages = 1;
+}
+
+message ExamContestStageResult {
+  repeated .client.common.ExamContestSectionResult selfSections = 1;
+  repeated .client.common.ExamContestSectionResult rivalSections = 2;
+}
+
+message ExamContestSectionResult {
+  .client.common.ExamContestPlayerResult player = 1;
+}
+
+message ExamContestPlayerResult {
+  int32 score = 1;
+  bool isAuto = 2;
+  int32 stamina = 20;
+  repeated .client.common.ProduceItem produceItems = 21;
+  repeated .client.common.ExamContestTurn examContestTurns = 50;
+}
+
+message ExamContestTurn {
+  int32 turn = 1;
+  repeated .client.common.ExamContestCommand examContestCommands = 10;
+  int32 score = 50;
+  int32 additionScore = 51;
+  int32 stamina = 52;
+  int32 consumedStamina = 53;
+  int32 block = 54;
+  int32 additionBlock = 55;
+  repeated string triggeredStatusEnchantIds = 56;
+  .client.enums.ProduceParameterType parameterType = 57;
+  .client.enums.ExamIdolStatusType idolStatusType = 58;
+  int32 idolStatusStepCount = 59;
+  repeated .client.common.ProduceCard startPlayHandProduceCards = 60;
+  repeated .client.common.ProduceCard startPlayHoldProduceCards = 61;
+  repeated .client.common.ExamStatusEffect startPlayStatuses = 62;
+}
+
+message ExamContestCommand {
+  .client.enums.ExamCommandType commandType = 1;
+  .client.enums.ExamPhaseType phaseType = 2;
+  repeated .client.common.ExamAction examActions = 10;
+  .client.common.ProduceCard useProduceCard = 20;
+  string useProduceDrinkId = 21;
+}

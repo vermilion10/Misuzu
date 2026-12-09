@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum NoticeType {
+  NoticeType_Unknown = 0;
+  NoticeType_Update = 1;
+  NoticeType_Gasha = 2;
+  NoticeType_Campaign = 3;
+  NoticeType_Event = 4;
+  NoticeType_Important = 5;
+  NoticeType_Information = 6;
+  NoticeType_Maintenance = 7;
+  NoticeType_Bug = 8;
+}

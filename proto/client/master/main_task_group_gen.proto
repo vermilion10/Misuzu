@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/main_task_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MainTaskGroup {
+  string id = 1;
+  string title = 2;
+  .client.enums.MainTaskType mainTaskType = 3;
+  string viewConditionSetId = 4;
+  string backgroundAssetId = 5;
+  int32 order = 99;
+}
+
+message MainTaskGroupList {
+  repeated .client.master.MainTaskGroup list = 1;
+}

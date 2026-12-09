@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/voice_play_screen_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message VoiceRoster {
+  string characterId = 1;
+  string assetId = 21;
+  string title = 3;
+  .client.enums.VoicePlayScreenType type = 4;
+  string conditionSetId = 5;
+  string produceGroupId = 6;
+  int32 order = 99;
+}
+
+message VoiceRosterList {
+  repeated .client.master.VoiceRoster list = 1;
+}

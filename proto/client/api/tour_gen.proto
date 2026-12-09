@@ -1,0 +1,271 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/event_gen.proto";
+import "client/common/exam_contest_gen.proto";
+import "client/common/exam_gen.proto";
+import "client/common/memory_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/enums/deck_recommend_type_gen.proto";
+import "client/enums/idol_card_potential_rank_gen.proto";
+import "client/enums/produce_plan_type_gen.proto";
+import "client/enums/tour_progress_phase_type_gen.proto";
+import "client/enums/tour_score_grade_gen.proto";
+import "client/enums/tour_stage_icon_size_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message TourTopRequest {
+  string clientUuid = 1;
+}
+
+message TourTopResponse {
+  string tourId = 1;
+  string name = 2;
+  string titleAssetId = 3;
+  string rewardAssetId = 4;
+  string colorCode = 5;
+  string bgmAssetId = 6;
+  string backgroundAssetId = 7;
+  string storyGroupId = 8;
+  string missionGroupId = 9;
+  string exchangeId = 10;
+  string exchangeConsumptionItemId = 11;
+  string playItemId = 12;
+  repeated .client.api.TourTotalPointReward totalPointRewards = 13;
+  int32 currentTotalPoint = 14;
+  repeated .client.api.TourTopResponse.Stage stages = 15;
+  bool inProgress = 16;
+  bool isCurrentClientUuid = 17;
+  int32 minStageScoreThreshold = 18;
+  int32 maxStageScoreThreshold = 19;
+  .client.enums.IdolCardPotentialRank maxIdolCardPotentialRank = 20;
+  string idolCardPieceItemId = 21;
+  int32 maxContinueCount = 22;
+  string gradationColor1 = 23;
+  string gradationColor2 = 24;
+  string liveTicketName = 25;
+  int32 initialPlayItemCount = 26;
+  int32 dailyPlayItemCount = 27;
+  .client.common.EventBonus eventBonus = 28;
+  string appealRewardAssetId = 29;
+  string aprilFoolOverrideCharacterId = 50;
+  repeated string aprilFoolAssetIds = 51;
+  int64 startTime = 100;
+  int64 endTime = 101;
+  int64 closeTime = 102;
+  .client.api.common.Response commonResponse = 9999;
+  message Stage {
+    int32 number = 1;
+    string name = 2;
+    int32 turn = 3;
+    int32 vocal = 4;
+    int32 dance = 5;
+    int32 visual = 6;
+    .client.enums.ProducePlanType planType = 7;
+    repeated string characterIds = 8;
+    string produceExamBattleScoreConfigId = 9;
+    repeated string produceItemIds = 10;
+    string produceExamGimmickEffectGroupId = 11;
+    int32 maxSubMemoryCount = 12;
+    .client.api.TourSetUpDeck deck = 13;
+    int32 currentTotalScore = 14;
+    int32 currentLevel = 15;
+    int32 highScore = 16;
+    .client.enums.TourScoreGrade highScoreGrade = 17;
+    repeated .client.api.TourTopResponse.Stage.StageLevelReward levels = 18;
+    string iconAssetId = 19;
+    int64 iconX = 20;
+    int64 iconY = 21;
+    .client.enums.TourStageIconSizeType iconSizeType = 22;
+    int64 sceneLayoutHeightCorrection = 25;
+    string nameLogoAssetId = 26;
+    string embedProduceCardId = 27;
+    int32 needProduceCardCount = 28;
+    message StageLevelReward {
+      int32 level = 1;
+      int32 scoreThreshold = 2;
+      repeated .client.common.Reward rewards = 3;
+    }
+  }
+}
+
+message TourGetProgressRequest {
+  string clientUuid = 1;
+}
+
+message TourGetProgressResponse {
+  int32 stageNumber = 1;
+  string name = 2;
+  .client.enums.TourProgressPhaseType phase = 3;
+  .client.api.TourGetProgressResponse.Progress progress = 4;
+  .client.api.TourGetProgressResponse.ExamEnd examEnd = 5;
+  .client.api.common.Response commonResponse = 9999;
+  message Progress {
+    .client.common.ExamContestSituation examContestSituation = 1;
+    .client.api.TourDeck deck = 2;
+    repeated .client.api.TourScoreGradePattern scoreGradePatterns = 3;
+  }
+  message ExamEnd {
+    int32 beforeTotalScore = 1;
+    int32 score = 2;
+    .client.enums.TourScoreGrade grade = 3;
+    int32 beforeLevel = 4;
+    int32 afterLevel = 5;
+    repeated .client.api.TourStageLevel levels = 6;
+    int32 remainingRetryCount = 7;
+  }
+}
+
+message TourStartRequest {
+  string clientUuid = 1;
+  int32 stageNumber = 2;
+  bool isAuto = 3;
+}
+
+message TourStartResponse {
+  .client.common.ExamContestSituation examContestSituation = 1;
+  .client.api.TourDeck deck = 2;
+  repeated .client.api.TourScoreGradePattern scoreGradePatterns = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TourEndRequest {
+  int64 seed = 1;
+  .client.common.ExamContestResult result = 2;
+}
+
+message TourEndResponse {
+  int32 beforeTotalScore = 1;
+  int32 score = 2;
+  .client.enums.TourScoreGrade grade = 3;
+  int32 beforeLevel = 4;
+  int32 afterLevel = 5;
+  repeated .client.api.TourStageLevel levels = 6;
+  int32 remainingContinueCount = 7;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TourResultRequest {
+  string clientUuid = 1;
+}
+
+message TourResultResponse {
+  int32 beforeTotalPoint = 1;
+  int32 basePoint = 2;
+  int32 scoreBonusPoint = 3;
+  int32 scoreGradeBonusPoint = 4;
+  repeated .client.api.TourTotalPointReward totalPointRewards = 5;
+  .client.api.TourResultResponse.TotalPointRewardResult totalPointRewardResult = 6;
+  repeated .client.common.RewardResult stageLevelClearRewardResults = 7;
+  int32 eventBonusPoint = 8;
+  int32 eventBonusPermil = 9;
+  .client.api.common.Response commonResponse = 9999;
+  message TotalPointRewardResult {
+    repeated .client.common.RewardResult totalPointRewardResults = 1;
+    repeated .client.api.TourTotalPointReward totalPointRewardRanges = 2;
+  }
+}
+
+message TourContinueRequest {
+  string clientUuid = 1;
+}
+
+message TourContinueResponse {
+  int64 seed = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TourPlayTestRequest {
+  int32 stageNumber = 1;
+}
+
+message TourPlayTestResponse {
+  .client.common.ExamContestSituation examContestSituation = 1;
+  .client.api.TourDeck deck = 2;
+  repeated .client.api.TourScoreGradePattern scoreGradePatterns = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TourUpdateDeckRequest {
+  int32 stageNumber = 1;
+  .client.api.TourSetUpDeck deck = 2;
+  .client.enums.DeckRecommendType recommendType = 3;
+}
+
+message TourStageRankingResponse {
+  repeated .client.api.TourStageRankingResponse.StageRanking stageRankings = 1;
+  repeated .client.api.TourStageRankingResponse.SelfStageRank selfStageRanks = 2;
+  .client.api.common.Response commonResponse = 9999;
+  message UserRank {
+    int32 rank = 1;
+    int32 score = 2;
+    .client.common.SimpleProfile profile = 3;
+    .client.api.TourDeck deck = 4;
+  }
+  message StageRanking {
+    int32 number = 1;
+    repeated .client.api.TourStageRankingResponse.UserRank userRanks = 2;
+  }
+  message SelfStageRank {
+    int32 number = 1;
+    .client.api.TourStageRankingResponse.UserRank userRank = 2;
+  }
+}
+
+message TourSetUpDeck {
+  string mainUserMemoryId = 1;
+  repeated string subUserMemoryIds = 2;
+}
+
+message TourDeck {
+  .client.common.Memory mainMemory = 1;
+  repeated .client.common.Memory subMemories = 2;
+  int32 supportBonusPermyriad = 3;
+  bool isDefault = 4;
+  repeated .client.common.ProduceCardConversion produceCardConversions = 5;
+}
+
+message TourTotalPointReward {
+  int32 point = 1;
+  repeated .client.common.Reward rewards = 2;
+  bool repeat = 3;
+  int32 repeatPoint = 4;
+}
+
+message TourStageLevel {
+  int32 level = 1;
+  int32 scoreThreshold = 2;
+}
+
+message TourScoreGradePattern {
+  .client.enums.TourScoreGrade grade = 1;
+  int32 threshold = 2;
+}
+
+message TourRetireResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TourUpdateDeckResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Tour {
+  rpc Top(.client.api.TourTopRequest) returns (.client.api.TourTopResponse);
+  rpc GetProgress(.client.api.TourGetProgressRequest) returns (.client.api.TourGetProgressResponse);
+  rpc Start(.client.api.TourStartRequest) returns (.client.api.TourStartResponse);
+  rpc End(.client.api.TourEndRequest) returns (.client.api.TourEndResponse);
+  rpc Result(.client.api.TourResultRequest) returns (.client.api.TourResultResponse);
+  rpc Continue(.client.api.TourContinueRequest) returns (.client.api.TourContinueResponse);
+  rpc Retire(.google.protobuf.Empty) returns (.client.api.TourRetireResponse);
+  rpc PlayTest(.client.api.TourPlayTestRequest) returns (.client.api.TourPlayTestResponse);
+  rpc UpdateDeck(.client.api.TourUpdateDeckRequest) returns (.client.api.TourUpdateDeckResponse);
+  rpc StageRanking(.google.protobuf.Empty) returns (.client.api.TourStageRankingResponse);
+}

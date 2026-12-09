@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ServingStatus {
+  ServingStatus_Unknown = 0;
+  ServingStatus_UnknownServing = 1;
+  ServingStatus_Serving = 2;
+  ServingStatus_NotServing = 3;
+  ServingStatus_ServiceUnknown = 4;
+}

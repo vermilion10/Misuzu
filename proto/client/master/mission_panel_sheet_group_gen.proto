@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MissionPanelSheetGroup {
+  string id = 1;
+  string name = 2;
+  string bannerAssetId = 4;
+  string conditionSetId = 5;
+  string dearnessCharacterId = 6;
+}
+
+message MissionPanelSheetGroupList {
+  repeated .client.master.MissionPanelSheetGroup list = 1;
+}

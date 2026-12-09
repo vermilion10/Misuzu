@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ViewAreaType {
+  ViewAreaType_Unknown = 0;
+  ViewAreaType_Produce = 1;
+  ViewAreaType_OutGame = 2;
+}

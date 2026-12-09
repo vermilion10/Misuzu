@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/selection_memory_gen.proto";
+import "client/enums/idol_card_level_limit_rank_gen.proto";
+import "client/enums/idol_card_potential_rank_gen.proto";
+import "client/enums/produce_plan_type_gen.proto";
+import "client/enums/result_grade_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message SelectionMemoryListResponse {
+  repeated .client.api.SelectionMemoryListResponse.SelectionMemory selectionMemories = 1;
+  repeated string eventExpiredSelectionMemoryIds = 2;
+  .client.api.common.Response commonResponse = 9999;
+  message SelectionMemory {
+    string userSelectionMemoryId = 1;
+    string memoryTagId = 2;
+    bool isProtected = 3;
+    .client.enums.ResultGrade grade = 4;
+    string assetId = 5;
+    string imagePath = 6;
+    string produceId = 7;
+    string characterId = 8;
+    string idolCardId = 9;
+    string idolCardSkinId = 10;
+    .client.enums.ProducePlanType planType = 11;
+    .client.enums.IdolCardLevelLimitRank idolCardLevelLimitRank = 12;
+    .client.enums.IdolCardPotentialRank idolCardPotentialRank = 13;
+    bool isPrimaStella = 14;
+    int32 vocal = 30;
+    int32 dance = 31;
+    int32 visual = 32;
+    int32 vocalGrowthRatePermil = 33;
+    int32 danceGrowthRatePermil = 34;
+    int32 visualGrowthRatePermil = 35;
+    int32 stamina = 36;
+    int32 star = 37;
+    repeated .client.common.SelectionProduceCard produceCards = 50;
+    repeated .client.common.SelectionProduceItem produceItems = 51;
+    repeated .client.common.SelectionProduceCustomizeItem produceCustomizeItems = 52;
+    string produceHighScoreId = 100;
+    string researchId = 101;
+    int64 clearedTime = 200;
+    int64 lastUsedTime = 201;
+  }
+}
+
+message SelectionMemoryGetRequest {
+  string userSelectionMemoryId = 1;
+}
+
+message SelectionMemoryGetResponse {
+  .client.common.SelectionMemory selectionMemory = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message SelectionMemoryUpdateProtectionRequest {
+  string userSelectionMemoryId = 1;
+  bool isProtected = 2;
+}
+
+message SelectionMemoryUpdateTagRequest {
+  string userSelectionMemoryId = 1;
+  string memoryTagId = 2;
+}
+
+message SelectionMemoryExchangeRequest {
+  repeated string userSelectionMemoryIds = 1;
+}
+
+message SelectionMemoryUpdateProtectionResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message SelectionMemoryUpdateTagResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message SelectionMemoryExchangeResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service SelectionMemory {
+  rpc List(.google.protobuf.Empty) returns (.client.api.SelectionMemoryListResponse);
+  rpc Get(.client.api.SelectionMemoryGetRequest) returns (.client.api.SelectionMemoryGetResponse);
+  rpc UpdateProtection(.client.api.SelectionMemoryUpdateProtectionRequest) returns (.client.api.SelectionMemoryUpdateProtectionResponse);
+  rpc UpdateTag(.client.api.SelectionMemoryUpdateTagRequest) returns (.client.api.SelectionMemoryUpdateTagResponse);
+  rpc Exchange(.client.api.SelectionMemoryExchangeRequest) returns (.client.api.SelectionMemoryExchangeResponse);
+}

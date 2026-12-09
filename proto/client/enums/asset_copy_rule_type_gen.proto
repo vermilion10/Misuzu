@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum AssetCopyRuleType {
+  AssetCopyRuleType_Unknown = 0;
+  AssetCopyRuleType_Require = 1;
+  AssetCopyRuleType_Ignore = 2;
+  AssetCopyRuleType_RequireServer = 3;
+  AssetCopyRuleType_RequireClient = 4;
+}

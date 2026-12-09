@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ExamInitialDeck {
+  string id = 1;
+  repeated string produceCardIds = 2;
+  repeated int32 produceCardUpgradeCounts = 5;
+}
+
+message ExamInitialDeckList {
+  repeated .client.master.ExamInitialDeck list = 1;
+}

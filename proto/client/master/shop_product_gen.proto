@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ShopProduct {
+  string id = 1;
+  string appStoreProductId = 2;
+  string googlePlayStoreProductId = 3;
+  string dmmGamesProductId = 4;
+  int32 jewel = 10;
+  int32 priceJpy = 11;
+  string recoverName = 20;
+}
+
+message ShopProductList {
+  repeated .client.master.ShopProduct list = 1;
+}

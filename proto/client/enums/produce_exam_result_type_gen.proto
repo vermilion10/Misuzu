@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceExamResultType {
+  ProduceExamResultType_Unknown = 0;
+  ProduceExamResultType_Success = 1;
+  ProduceExamResultType_Normal = 2;
+  ProduceExamResultType_Failed = 3;
+}

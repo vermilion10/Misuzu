@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/refine_adv_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message RefineAdv {
+  .client.enums.RefineAdvType type = 1;
+  string title = 2;
+  string assetId = 3;
+}
+
+message RefineAdvList {
+  repeated .client.master.RefineAdv list = 1;
+}

@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/enums/exam_game_type_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message ExamAntiCheatTarget {
+  repeated .client.enums.ExamGameType features = 1;
+  repeated string dates = 2;
+  repeated string userIds = 3;
+  repeated string logIds = 4;
+}
+
+message AntiCheatSummaryResult {
+  repeated .client.common.AntiCheatSummaryResult.Score scores = 1;
+  message Score {
+    string id = 1;
+    int32 calculatedScore = 2;
+    int32 loggedScore = 3;
+  }
+}
+
+message AntiCheatCriticalResult {
+  repeated .client.common.AntiCheatCriticalResult.Record records = 1;
+  repeated .client.common.AntiCheatCriticalResult.Log logs = 2;
+  message Record {
+    string tag = 1;
+    string id = 2;
+    string expected = 3;
+    string actual = 4;
+  }
+  message Log {
+    string id = 1;
+    repeated string lines = 10;
+  }
+}

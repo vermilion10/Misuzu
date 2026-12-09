@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_effect_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message SupportCardProduceSkillFilter {
+  string id = 1;
+  string title = 2;
+  int32 order = 3;
+  repeated .client.enums.ProduceEffectType produceEffectTypes = 100;
+  repeated string produceTriggerIds = 101;
+}
+
+message SupportCardProduceSkillFilterList {
+  repeated .client.master.SupportCardProduceSkillFilter list = 1;
+}

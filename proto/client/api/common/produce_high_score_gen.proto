@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.api.common;
+
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api.Common";
+
+message ProduceHighScoreRushExternalProduceReward {
+  .client.enums.ProduceExamEffectType examEffectType = 1;
+  repeated string produceCardIds = 2;
+  repeated string produceItemIds = 3;
+  repeated string produceDrinkIds = 4;
+}
+
+message ProduceHighScoreRushOverrideExternalProduceReward {
+  .client.enums.ProduceExamEffectType examEffectType = 1;
+  string produceId = 2;
+  repeated string produceItemIds = 3;
+}

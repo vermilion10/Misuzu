@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum StoryEventMotionType {
+  StoryEventMotionType_Unknown = 0;
+  StoryEventMotionType_Wait = 1;
+  StoryEventMotionType_Reaction = 2;
+  StoryEventMotionType_ReactionOnce = 3;
+}

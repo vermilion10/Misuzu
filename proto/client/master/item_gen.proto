@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/exchange_type_gen.proto";
+import "client/enums/idol_card_rarity_gen.proto";
+import "client/enums/item_rarity_gen.proto";
+import "client/enums/item_type_gen.proto";
+import "client/enums/support_card_rarity_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Item {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string acquisitionRouteDescription = 4;
+  string assetId = 5;
+  .client.enums.ItemType type = 6;
+  .client.enums.ItemRarity rarity = 7;
+  int64 commonLimitTime = 8;
+  int32 personalLimitDay = 9;
+  int32 sellPrice = 10;
+  int32 effectValue = 11;
+  bool viewWithoutPossession = 12;
+  .client.enums.ExchangeType exchangeType = 13;
+  string exchangeId = 14;
+  string gashaId = 15;
+  string coinGashaId = 16;
+  string shopCoinGashaId = 17;
+  string storyEventId = 20;
+  string produceHighScoreEventId = 21;
+  string tourEventId = 26;
+  string researchEventId = 27;
+  string produceGrowthPanelSheetId = 28;
+  .client.enums.IdolCardRarity idolCardRarity = 22;
+  .client.enums.SupportCardRarity supportCardRarity = 23;
+  string characterId = 24;
+  repeated .client.master.Item.Gasha gashas = 25;
+  string viewConditionSetId = 30;
+  string unlockConditionSetId = 31;
+  int64 startTime = 32;
+  int64 endTime = 33;
+  int32 order = 99;
+  message Gasha {
+    string id = 1;
+    string bannerAssetId = 2;
+    bool hasFixReward = 3;
+    string viewConditionSetId = 4;
+    string unlockConditionSetId = 5;
+    int64 startTime = 6;
+    int64 endTime = 7;
+  }
+  message GashaList {
+    repeated .client.master.Item.Gasha list = 1;
+  }
+}
+
+message ItemList {
+  repeated .client.master.Item list = 1;
+}

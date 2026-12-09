@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_parameter_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceStepOpenLesson {
+  string id = 1;
+  int32 stamina = 3;
+  .client.enums.ProduceParameterType subParameterType = 4;
+  int32 mainParameter = 5;
+  int32 subParameter = 6;
+  int32 star = 7;
+}
+
+message ProduceStepOpenLessonList {
+  repeated .client.master.ProduceStepOpenLesson list = 1;
+}

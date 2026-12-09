@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/reward_gen.proto";
+import "client/enums/mission_type_gen.proto";
+import "client/enums/tutorial_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MainTask {
+  string mainTaskGroupId = 1;
+  int32 number = 2;
+  string title = 4;
+  string description = 5;
+  string homeDescription = 6;
+  .client.enums.MissionType missionType = 8;
+  repeated string targetIds1 = 9;
+  repeated string targetIds2 = 10;
+  repeated string targetIds3 = 11;
+  int32 targetValue = 12;
+  string missionId = 13;
+  int32 threshold = 14;
+  string viewConditionSetId = 15;
+  string unlockConditionSetId = 16;
+  repeated .client.common.Reward rewards = 20;
+  repeated .client.common.Reward additionalRewards = 24;
+  .client.enums.TutorialType unlockFeatureTutorialType = 25;
+}
+
+message MainTaskList {
+  repeated .client.master.MainTask list = 1;
+}

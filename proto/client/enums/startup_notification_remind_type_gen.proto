@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum StartupNotificationRemindType {
+  StartupNotificationRemindType_Unknown = 0;
+  StartupNotificationRemindType_CoinGasha = 1;
+  StartupNotificationRemindType_Exchange = 2;
+  StartupNotificationRemindType_PlayItem = 3;
+  StartupNotificationRemindType_GashaPoint = 4;
+  StartupNotificationRemindType_CommonLimitItem = 5;
+}

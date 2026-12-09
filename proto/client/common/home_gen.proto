@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/enums/link_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message HomeBanner {
+  string assetId = 1;
+  .client.enums.LinkType linkType = 2;
+  string linkId = 3;
+  string viewConditionSetId = 7;
+  int64 startTime = 4;
+  int64 endTime = 5;
+  int32 priority = 6;
+}
+
+message HomeNavigation {
+  string description = 1;
+  string noticeId = 2;
+  int64 startTime = 3;
+  int64 endTime = 4;
+  int32 priority = 5;
+}

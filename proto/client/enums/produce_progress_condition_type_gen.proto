@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceProgressConditionType {
+  ProduceProgressConditionType_Unknown = 0;
+  ProduceProgressConditionType_StaminaRatio = 1;
+  ProduceProgressConditionType_StaminaFix = 2;
+  ProduceProgressConditionType_ProducePoint = 3;
+  ProduceProgressConditionType_ProduceItemCount = 4;
+  ProduceProgressConditionType_ProduceDrinkCount = 5;
+  ProduceProgressConditionType_ProduceCardCount = 6;
+  ProduceProgressConditionType_Vocal = 7;
+  ProduceProgressConditionType_Dance = 8;
+  ProduceProgressConditionType_Visual = 9;
+  ProduceProgressConditionType_StepNumber = 10;
+  ProduceProgressConditionType_ProduceCardSearchCount = 11;
+  ProduceProgressConditionType_VocalPermil = 12;
+  ProduceProgressConditionType_DancePermil = 13;
+  ProduceProgressConditionType_VisualPermil = 14;
+  ProduceProgressConditionType_SectionNumber = 15;
+}

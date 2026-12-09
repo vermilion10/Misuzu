@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/common/produce_gen.proto";
+import "client/enums/produce_progress_audition_status_type_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceProgressAudition {
+  .client.enums.ProduceProgressAuditionStatusType status = 2;
+  int32 vocalPermil = 3;
+  int32 dancePermil = 4;
+  int32 visualPermil = 5;
+  int32 voteBonusPermil = 6;
+  int32 starBonusPermil = 7;
+  int32 stepSelectNumber = 99;
+  int32 rank = 100;
+  int32 score = 101;
+  int32 stamina = 102;
+  repeated string produceDrinkIds = 104;
+  repeated string produceItemIds = 105;
+  repeated int32 produceItemFireCounts = 106;
+  int32 examSkipCount = 107;
+  int32 point = 113;
+  repeated .client.common.AuditionNpcResult auditionNpcs = 117;
+}

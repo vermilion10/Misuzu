@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/common/reward_gen.proto";
+import "client/enums/resource_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message ResearchPointReward {
+  int32 point = 1;
+  .client.common.Reward reward = 2;
+  bool feature = 3;
+  bool repeat = 4;
+  int32 repeatPoint = 5;
+}
+
+message ResearchPointResult {
+  string researchId = 1;
+  int32 beforePoint = 2;
+  int32 afterPoint = 3;
+  repeated .client.common.ResearchPointReward allRewards = 4;
+  repeated .client.common.ResearchPointReward provideRewards = 5;
+}
+
+message ResearchExchangeItemRewardResult {
+  string researchId = 1;
+  .client.enums.ResourceType resourceType = 2;
+  string resourceId = 3;
+  int32 baseQuantity = 4;
+  int32 bonusQuantity = 5;
+  int32 bonusPermil = 6;
+}

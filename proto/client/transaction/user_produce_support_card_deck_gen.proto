@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/produce_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceSupportCardDeck {
+  .client.enums.ProduceType produceType = 2;
+  int32 number = 3;
+  repeated string supportCardIds = 4;
+  string name = 5;
+}

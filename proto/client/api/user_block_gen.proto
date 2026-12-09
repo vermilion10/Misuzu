@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message UserBlockBlockRequest {
+  string publicUserId = 1;
+}
+
+message UserBlockUnblockRequest {
+  string publicUserId = 1;
+}
+
+message UserBlockListBlockResponse {
+  repeated .client.common.SimpleProfile blockUserProfiles = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message UserBlockBlockResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message UserBlockUnblockResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service UserBlock {
+  rpc Block(.client.api.UserBlockBlockRequest) returns (.client.api.UserBlockBlockResponse);
+  rpc Unblock(.client.api.UserBlockUnblockRequest) returns (.client.api.UserBlockUnblockResponse);
+  rpc ListBlock(.google.protobuf.Empty) returns (.client.api.UserBlockListBlockResponse);
+}

@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/enums/produce_plan_type_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message ExamAiBaseModel {
+  string modelVersion = 1;
+  string env = 3;
+  string tag = 4;
+  string masterVersion = 5;
+  string name = 6;
+  string machineType = 7;
+  int32 trainingCount = 8;
+  .client.enums.ProducePlanType planType = 50;
+}

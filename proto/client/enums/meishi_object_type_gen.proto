@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum MeishiObjectType {
+  MeishiObjectType_Unknown = 0;
+  MeishiObjectType_UserName = 1;
+  MeishiObjectType_Achievement = 2;
+  MeishiObjectType_Illustration = 3;
+  MeishiObjectType_PublicUserID = 4;
+  MeishiObjectType_ProducerLevel = 5;
+  MeishiObjectType_Comment = 6;
+  MeishiObjectType_TotalFanCount = 7;
+  MeishiObjectType_PvpRateGrade = 8;
+  MeishiObjectType_IdolCardSkin = 9;
+  MeishiObjectType_SupportCard = 10;
+  MeishiObjectType_ProduceCard = 11;
+  MeishiObjectType_ProduceItem = 12;
+  MeishiObjectType_ProduceDrink = 13;
+  MeishiObjectType_Photo = 14;
+  MeishiObjectType_Memory = 15;
+  MeishiObjectType_Movie = 16;
+  MeishiObjectType_BaseAsset = 17;
+  MeishiObjectType_Other = 999;
+}

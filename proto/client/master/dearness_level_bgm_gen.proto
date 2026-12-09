@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message DearnessLevelBgm {
+  string characterId = 1;
+  int32 dearnessLevel = 2;
+  string bgmAssetId = 3;
+  string conditionSetId = 4;
+  int32 priority = 99;
+}
+
+message DearnessLevelBgmList {
+  repeated .client.master.DearnessLevelBgm list = 1;
+}

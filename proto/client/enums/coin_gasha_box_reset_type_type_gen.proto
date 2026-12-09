@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum CoinGashaBoxResetTypeType {
+  CoinGashaBoxResetTypeType_Unknown = 0;
+  CoinGashaBoxResetTypeType_EmptyAll = 1;
+  CoinGashaBoxResetTypeType_EmptyFeature = 2;
+  CoinGashaBoxResetTypeType_Optional = 3;
+}

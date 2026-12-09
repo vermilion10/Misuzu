@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/enums/notice_category_gen.proto";
+import "client/enums/notice_type_gen.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message NoticeInfo {
+  string id = 1;
+  string title = 2;
+  .client.enums.NoticeCategory category = 3;
+  .client.enums.NoticeType type = 4;
+  int64 startTime = 5;
+  int64 endTime = 6;
+  int64 lastUpdateTime = 7;
+  string bannerAssetId = 8;
+  string detailUrl = 97;
+  bool noti = 98;
+  bool isNew = 99;
+}
+
+message NoticeListAllResponse {
+  repeated .client.api.NoticeInfo infoList = 1;
+  repeated .client.api.NoticeInfo bugList = 2;
+  repeated .client.api.NoticeInfo prList = 3;
+  bool infoHasNext = 4;
+  bool bugHasNext = 5;
+  bool prHasNext = 6;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message NoticeFetchListRequest {
+  .client.enums.NoticeCategory category = 1;
+  int32 offset = 2;
+}
+
+message NoticeFetchListResponse {
+  repeated .client.api.NoticeInfo list = 1;
+  bool hasNext = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message NoticeGetRequest {
+  string id = 1;
+}
+
+message NoticeGetResponse {
+  .client.api.NoticeInfo info = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message NoticeUpdateCategoryTimeRequest {
+  repeated .client.enums.NoticeCategory categories = 1;
+}
+
+message NoticeUpdateDetailTimeRequest {
+  string noticeId = 1;
+}
+
+message NoticeUpdateCategoryTimeResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message NoticeUpdateDetailTimeResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Notice {
+  rpc ListAll(.google.protobuf.Empty) returns (.client.api.NoticeListAllResponse);
+  rpc FetchList(.client.api.NoticeFetchListRequest) returns (.client.api.NoticeFetchListResponse);
+  rpc Get(.client.api.NoticeGetRequest) returns (.client.api.NoticeGetResponse);
+  rpc UpdateCategoryTime(.client.api.NoticeUpdateCategoryTimeRequest) returns (.client.api.NoticeUpdateCategoryTimeResponse);
+  rpc UpdateDetailTime(.client.api.NoticeUpdateDetailTimeRequest) returns (.client.api.NoticeUpdateDetailTimeResponse);
+}

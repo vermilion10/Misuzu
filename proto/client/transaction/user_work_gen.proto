@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/work_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserWork {
+  .client.enums.WorkType type = 2;
+  int32 durationMinutes = 3;
+  int32 level = 4;
+  string characterId = 5;
+  int32 characterDearnessLevel = 6;
+  int64 startedTime = 7;
+  int64 lastSkippedTime = 8;
+  int32 skipCount = 9;
+  int32 totalFinishCount = 10;
+  bool fixedIsExcellent = 11;
+}

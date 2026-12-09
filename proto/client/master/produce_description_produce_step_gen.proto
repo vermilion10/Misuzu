@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_step_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceDescriptionProduceStep {
+  .client.enums.ProduceStepType type = 1;
+  string name = 2;
+  string produceDescriptionLabelId = 10;
+}
+
+message ProduceDescriptionProduceStepList {
+  repeated .client.master.ProduceDescriptionProduceStep list = 1;
+}

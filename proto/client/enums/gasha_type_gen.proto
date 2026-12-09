@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum GashaType {
+  GashaType_Unknown = 0;
+  GashaType_Default = 1;
+  GashaType_StepUp = 2;
+  GashaType_SelectPickup = 3;
+  GashaType_Continuous = 4;
+  GashaType_StepUpSelectPickup = 5;
+}

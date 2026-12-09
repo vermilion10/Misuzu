@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceMemoryProduceCardPhaseType {
+  ProduceMemoryProduceCardPhaseType_Unknown = 0;
+  ProduceMemoryProduceCardPhaseType_ProduceStart = 1;
+  ProduceMemoryProduceCardPhaseType_EndAuditionMid = 2;
+}

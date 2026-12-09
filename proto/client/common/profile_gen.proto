@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/common/reward_gen.proto";
+import "client/enums/meishi_object_type_gen.proto";
+import "client/enums/producer_level_unlock_type_gen.proto";
+import "client/enums/pvp_rate_grade_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message SimpleProfile {
+  string publicUserId = 1;
+  string name = 2;
+  int32 level = 3;
+  int64 lastLoginTime = 4;
+  string comment = 6;
+  .client.common.Meishi meishi = 7;
+  string badgeId = 8;
+  bool isBlocked = 9;
+}
+
+message Achievement {
+  string achievementId = 1;
+  int32 threshold = 2;
+}
+
+message Meishi {
+  string publicUserId = 1;
+  .client.common.MeishiBase meishiBase = 2;
+  repeated .client.common.MeishiObject objects = 3;
+  string imagePath = 4;
+  string timeline = 5;
+}
+
+message MeishiBase {
+  int32 layoutNumber = 1;
+  bool vertical = 2;
+  string beforeIdolCardId = 10;
+  string afterIdolCardId = 11;
+  string supportCardId = 12;
+  string meishiBaseAssetId = 13;
+  string memoryAssetId = 14;
+  string imagePath = 15;
+  string moviePath = 16;
+  string userMemoryId = 17;
+  string userPhotoId = 18;
+  string userMovieId = 19;
+  string meishiBaseColorId = 20;
+  string beforeIdolCardSkinId = 21;
+  string afterIdolCardSkinId = 22;
+}
+
+message MeishiObject {
+  .client.enums.MeishiObjectType type = 1;
+  string userName = 10;
+  bool vertical = 11;
+  bool displayPublicUserId = 20;
+  string publicUserId = 21;
+  bool displayPvpRateGrade = 22;
+  .client.enums.PvpRateGrade grade = 23;
+  bool displayProducerLevel = 24;
+  int32 producerLevel = 25;
+  bool displayFanCount = 26;
+  int64 fanCount = 27;
+  bool displayComment = 28;
+  string comment = 29;
+  string achievementId = 40;
+  .client.common.Achievement achievement = 41;
+  string meishiIllustrationAssetId = 50;
+  string idolCardSkinId = 60;
+  string supportCardId = 61;
+  string produceCardId = 62;
+  string produceItemId = 63;
+  string produceDrinkId = 64;
+  string imagePath = 65;
+  string moviePath = 66;
+  string userPhotoId = 67;
+  string userMemoryId = 68;
+  string userMovieId = 69;
+  string meishiBaseAssetId = 70;
+  string memoryAssetId = 71;
+  string meishiTextColorId = 100;
+  int32 positionX = 101;
+  int32 positionY = 102;
+  int32 size = 103;
+  bool lock = 104;
+  bool background = 105;
+  int32 layer = 106;
+  string metadata = 999;
+}
+
+message ProducerLevelUnlock {
+  int32 level = 1;
+  repeated .client.common.ProducerLevelUnlockTarget targets = 2;
+  .client.common.Reward reward = 3;
+  repeated .client.common.Reward bonusRewards = 4;
+}
+
+message ProducerLevelUnlockTarget {
+  .client.enums.ProducerLevelUnlockType type = 1;
+  string id = 2;
+  int32 quantity = 3;
+}

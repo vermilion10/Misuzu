@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/produce_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceDescriptionLabel {
+  string id = 1;
+  string name = 3;
+  string produceDescriptionSwapId = 4;
+  string iconAssetId = 5;
+  repeated .client.common.ProduceDescriptionSegment produceDescriptions = 999;
+}
+
+message ProduceDescriptionLabelList {
+  repeated .client.master.ProduceDescriptionLabel list = 1;
+}

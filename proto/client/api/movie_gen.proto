@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message MovieCreateRequest {
+  string userMovieId = 2;
+  int32 meishiNumber = 3;
+}
+
+message MovieDeleteRequest {
+  repeated string userMovieIds = 1;
+}
+
+message MovieRetakeRequest {
+  string userMovieId = 1;
+  string meishiImageId = 2;
+}
+
+message MovieCreateResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MovieDeleteResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MovieRetakeResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Movie {
+  rpc Create(.client.api.MovieCreateRequest) returns (.client.api.MovieCreateResponse);
+  rpc Delete(.client.api.MovieDeleteRequest) returns (.client.api.MovieDeleteResponse);
+  rpc Retake(.client.api.MovieRetakeRequest) returns (.client.api.MovieRetakeResponse);
+}

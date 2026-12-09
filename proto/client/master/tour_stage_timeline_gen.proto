@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message TourStageTimeline {
+  string id = 1;
+  int32 stageNumber = 2;
+  string startTimelineAssetId = 3;
+  string examTimelineAssetId = 4;
+  string resultTimelineAssetId = 5;
+  string examBgmAssetId = 6;
+  string timelineBackgroundAssetId = 7;
+  string liveOverrideAssetId = 8;
+}
+
+message TourStageTimelineList {
+  repeated .client.master.TourStageTimeline list = 1;
+}

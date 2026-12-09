@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_effect_type_gen.proto";
+import "client/enums/produce_resource_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceEffectIcon {
+  .client.enums.ProduceEffectType type = 1;
+  .client.enums.ProduceResourceType resourceType = 2;
+  string iconAssetId = 3;
+  string backgroundAssetId = 4;
+  int64 order = 99;
+}
+
+message ProduceEffectIconList {
+  repeated .client.master.ProduceEffectIcon list = 1;
+}

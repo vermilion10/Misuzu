@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CharacterTrueEndAchievement {
+  string characterId = 1;
+  .client.enums.ProduceType produceType = 2;
+  .client.master.CharacterTrueEndAchievement.Achievement trueEndAchievement = 4;
+  repeated .client.master.CharacterTrueEndAchievement.Achievement targetAchievements = 5;
+  message Achievement {
+    string id = 1;
+    int32 threshold = 2;
+  }
+  message AchievementList {
+    repeated .client.master.CharacterTrueEndAchievement.Achievement list = 1;
+  }
+}
+
+message CharacterTrueEndAchievementList {
+  repeated .client.master.CharacterTrueEndAchievement list = 1;
+}

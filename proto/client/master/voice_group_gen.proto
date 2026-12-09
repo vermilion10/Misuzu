@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message VoiceGroup {
+  string id = 1;
+  string voiceAssetId = 2;
+  string title = 3;
+  string facialAssetId = 4;
+  string bodyAssetId = 5;
+  int32 order = 99;
+}
+
+message VoiceGroupList {
+  repeated .client.master.VoiceGroup list = 1;
+}

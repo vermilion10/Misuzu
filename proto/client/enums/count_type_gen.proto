@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum CountType {
+  CountType_Unknown = 0;
+  CountType_Login = 1;
+  CountType_ProduceRentalMemory = 2;
+  CountType_ProduceContinue = 3;
+  CountType_Achievement = 4;
+  CountType_ReceivedTotalLoginBonus = 5;
+  CountType_ConfirmedTotalLoginBonus = 6;
+  CountType_MeishiUpdate = 7;
+  CountType_MeishiFollow = 8;
+  CountType_GuildDonation = 9;
+  CountType_MainTask = 10;
+  CountType_AchievementIdol = 11;
+  CountType_AchievementProduce = 12;
+  CountType_AchievementOther = 13;
+  CountType_MainTaskMainStory = 14;
+  CountType_MainTaskProducer = 15;
+  CountType_ProduceClearTimeBanWarning = 16;
+  CountType_MainTaskProducer2 = 100;
+  CountType_MainTaskProducer3 = 101;
+  CountType_MainTaskProducer4 = 102;
+}

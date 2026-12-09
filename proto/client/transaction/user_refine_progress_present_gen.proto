@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/common/produce_gen.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserRefineProgressPresent {
+  int32 number = 2;
+  int32 pickCount = 11;
+  bool received = 12;
+  repeated int32 rewardIndexes = 13;
+  repeated .client.common.ProduceRewardResult rewards = 15;
+  repeated .client.common.ProduceRewardResult rewards2 = 17;
+}

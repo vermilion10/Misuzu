@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/enums/produce_high_score_event_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceHighScore {
+  string id = 1;
+  string name = 2;
+  .client.enums.ProduceHighScoreEventType produceHighScoreEventType = 16;
+  string bannerAssetId = 5;
+  int32 order = 104;
+  message ExternalProduceReward {
+    .client.enums.ProduceExamEffectType examEffectType = 1;
+    repeated string produceCardIds = 2;
+    repeated string produceItemIds = 3;
+    repeated string produceDrinkIds = 4;
+    string produceId = 5;
+  }
+  message ExternalProduceRewardList {
+    repeated .client.master.ProduceHighScore.ExternalProduceReward list = 1;
+  }
+}
+
+message ProduceHighScoreList {
+  repeated .client.master.ProduceHighScore list = 1;
+}

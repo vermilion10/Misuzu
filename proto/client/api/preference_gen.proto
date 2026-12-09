@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/enums/photo_button_execute_type_gen.proto";
+import "client/enums/preference_type_gen.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message PreferenceUpdateRequest {
+  .client.enums.PhotoButtonExecuteType photoButtonExecuteType = 1;
+  bool produceDisableForceLiveCommon = 2;
+  bool produceNextIdolAuditionProEasyMode = 3;
+  bool produceDisableSupportCardEventProduceCardUpgrade = 4;
+  repeated .client.enums.PreferenceType preferenceTypes = 999;
+}
+
+message PreferenceUpdateResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Preference {
+  rpc Update(.client.api.PreferenceUpdateRequest) returns (.client.api.PreferenceUpdateResponse);
+}

@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/enums/exam_action_type_gen.proto";
+import "client/enums/exam_command_type_gen.proto";
+import "client/enums/exam_idol_status_type_gen.proto";
+import "client/enums/exam_phase_type_gen.proto";
+import "client/enums/exam_status_effect_type_gen.proto";
+import "client/enums/produce_parameter_type_gen.proto";
+import "client/enums/produce_resource_type_gen.proto";
+import "client/enums/produce_trigger_origin_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message ProduceCard {
+  string id = 1;
+  int32 upgradeCount = 2;
+  repeated .client.common.ProduceCardCustomize customizes = 3;
+  repeated .client.common.ProduceCardCustomize freeCustomizes = 4;
+  string produceCardSkinId = 100;
+}
+
+message ProduceCards {
+  repeated .client.common.ProduceCard produceCards = 1;
+}
+
+message ProduceCardConversion {
+  string beforeProduceCardId = 1;
+  string afterProduceCardId = 2;
+}
+
+message ProduceCardCustomize {
+  string id = 1;
+  int32 customizeCount = 2;
+}
+
+message ProduceItem {
+  string produceItemId = 1;
+  int32 fireCount = 2;
+}
+
+message ExamTriggerCount {
+  string produceExamTriggerId = 1;
+  int32 count = 2;
+}
+
+message ExamTurnEndLog {
+  int32 turn = 1;
+  int32 score = 2;
+  int32 stamina = 3;
+  int32 consumedStamina = 4;
+  int32 block = 5;
+  int32 additionBlock = 6;
+  .client.enums.ProduceParameterType parameterType = 7;
+  .client.enums.ExamIdolStatusType idolStatusType = 8;
+  int32 idolStatusStepCount = 9;
+  repeated .client.common.ProduceCard startPlayHandProduceCards = 50;
+  repeated string startPlayStatuses = 51;
+  repeated .client.common.ProduceCard startPlayHoldProduceCards = 52;
+  repeated .client.common.ExamCommandLog commands = 100;
+}
+
+message ExamAction {
+  .client.enums.ExamActionType actionType = 1;
+  repeated int32 indexes = 2;
+}
+
+message ExamCommandLog {
+  .client.enums.ExamCommandType commandType = 1;
+  .client.enums.ExamPhaseType phaseType = 2;
+  repeated int32 selectIndexes = 3;
+  int32 useIndex = 4;
+  .client.common.ProduceCard useProduceCard = 5;
+  string useProduceDrinkId = 6;
+}
+
+message ExamStatusEffect {
+  .client.enums.ExamStatusEffectType statusEffectType = 1;
+  int32 value = 2;
+  int32 turn = 3;
+  bool isPassingTurnStart = 4;
+}
+
+message ExamStatusEnchant {
+  .client.enums.ProduceTriggerOriginType originType = 1;
+  string originOwnerId = 2;
+  string originId = 3;
+  int32 originLevel = 4;
+  string id = 5;
+}
+
+message ExamSupportCard {
+  string supportCardId = 1;
+  int32 produceCardUpgradePermil = 2;
+}
+
+message ExamMission {
+  string produceExamTriggerId = 1;
+  int32 thresholdTriggerCount = 2;
+  string iconAssetId = 10;
+  string backgroundColor = 11;
+  .client.enums.ProduceResourceType resourceType = 20;
+  string resourceId = 21;
+  int32 quantity = 22;
+}

@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ShopItemLabelType {
+  ShopItemLabelType_Unknown = 0;
+  ShopItemLabelType_Sale = 1;
+  ShopItemLabelType_Recommend = 2;
+}

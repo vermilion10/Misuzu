@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/enums/support_card_level_limit_rank_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message SupportCard {
+  string id = 1;
+  int32 level = 2;
+  .client.enums.SupportCardLevelLimitRank levelLimitRank = 3;
+}

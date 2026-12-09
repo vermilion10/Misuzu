@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum AssetKind {
+  AssetKind_Unknown = 0;
+  AssetKind_AssetBundle = 1;
+  AssetKind_Resource = 2;
+}

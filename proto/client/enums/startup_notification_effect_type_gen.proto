@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum StartupNotificationEffectType {
+  StartupNotificationEffectType_Unknown = 0;
+  StartupNotificationEffectType_Confetti1 = 1;
+  StartupNotificationEffectType_Confetti2 = 2;
+  StartupNotificationEffectType_Twinkling1 = 3;
+}

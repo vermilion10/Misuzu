@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/skill_rarity_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MemoryAbility {
+  string id = 1;
+  int32 level = 2;
+  string skillId = 4;
+  int32 evaluation = 6;
+  .client.enums.SkillRarity rarity = 7;
+  repeated string produceGroupIds = 8;
+  bool isUniqueActivation = 9;
+}
+
+message MemoryAbilityList {
+  repeated .client.master.MemoryAbility list = 1;
+}

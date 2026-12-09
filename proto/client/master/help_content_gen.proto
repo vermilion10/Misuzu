@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message HelpContent {
+  string helpCategoryId = 1;
+  string id = 2;
+  string name = 3;
+  int32 order = 4;
+  string detailUrl = 99;
+}
+
+message HelpContentList {
+  repeated .client.master.HelpContent list = 1;
+}

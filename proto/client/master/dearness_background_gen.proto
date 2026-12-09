@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message DearnessBackground {
+  string characterId = 1;
+  int32 dearnessLevel = 2;
+  int32 number = 3;
+  string backgroundAssetId = 4;
+  string sceneLayoutCollectionId = 5;
+  string sceneLayoutId = 6;
+  string conditionSetId = 7;
+  bool isDearnessBoost = 8;
+}
+
+message DearnessBackgroundList {
+  repeated .client.master.DearnessBackground list = 1;
+}

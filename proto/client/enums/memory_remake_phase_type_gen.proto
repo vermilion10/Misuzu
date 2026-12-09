@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum MemoryRemakePhaseType {
+  MemoryRemakePhaseType_Unknown = 0;
+  MemoryRemakePhaseType_Ingame = 1;
+  MemoryRemakePhaseType_IngameResult = 2;
+  MemoryRemakePhaseType_MemorySelect = 3;
+}

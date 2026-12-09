@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CostumeWaitMotion {
+  string characterId = 1;
+  int32 number = 2;
+  string facialAssetId = 3;
+  string bodyAssetId = 4;
+}
+
+message CostumeWaitMotionList {
+  repeated .client.master.CostumeWaitMotion list = 1;
+}

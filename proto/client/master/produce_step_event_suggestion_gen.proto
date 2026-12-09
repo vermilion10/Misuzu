@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/produce_gen.proto";
+import "client/enums/produce_step_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceStepEventSuggestion {
+  string id = 1;
+  int32 producePoint = 2;
+  int32 stamina = 3;
+  string produceCardId = 4;
+  int32 produceCardUpgradeCount = 5;
+  repeated string produceEffectIds = 6;
+  .client.enums.ProduceStepType stepType = 7;
+  string stepId = 8;
+  int32 successProbabilityPermyriad = 9;
+  repeated string successProduceEffectIds = 10;
+  .client.enums.ProduceStepType successStepType = 11;
+  string successStepId = 12;
+  repeated string failProduceEffectIds = 13;
+  .client.enums.ProduceStepType failStepType = 14;
+  string failStepId = 15;
+  bool alwaysSuccessful = 17;
+  int32 produceEffectFireStep = 18;
+  bool isCampaign = 19;
+  repeated .client.common.ProduceDescriptionSegment produceDescriptions = 21;
+}
+
+message ProduceStepEventSuggestionList {
+  repeated .client.master.ProduceStepEventSuggestion list = 1;
+}

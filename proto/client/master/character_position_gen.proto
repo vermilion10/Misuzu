@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/character_position_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CharacterPosition {
+  string characterId = 1;
+  .client.enums.CharacterPositionType characterPositionType = 2;
+  int32 positionX = 3;
+  int32 positionY = 4;
+}
+
+message CharacterPositionList {
+  repeated .client.master.CharacterPosition list = 1;
+}

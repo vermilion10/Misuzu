@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum DeckRecommendType {
+  DeckRecommendType_Unknown = 0;
+  DeckRecommendType_Manual = 1;
+  DeckRecommendType_Recommend = 2;
+  DeckRecommendType_RecommendAndManual = 3;
+  DeckRecommendType_Reset = 4;
+}

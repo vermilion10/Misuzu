@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/api/common/user_data_gen.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message UserGetResponse {
+  .client.api.common.UserData userData = 1;
+}
+
+message UserReadForceTitleTransitionTimeRequest {
+  int64 readForceTitleTransitionTime = 1;
+}
+
+message UserListMessageRequest {
+  int32 offset = 1;
+}
+
+message UserListMessageResponse {
+  repeated .client.api.UserListMessageResponse.PersonalMessage personalMessages = 1;
+  int32 count = 2;
+  int32 offset = 3;
+  bool hasNext = 4;
+  .client.api.common.Response commonResponse = 9999;
+  message PersonalMessage {
+    string userPersonalMessageId = 1;
+    string message = 2;
+  }
+}
+
+message UserReadMessageRequest {
+  repeated string userPersonalMessageIds = 1;
+}
+
+message UserGetBalanceResponse {
+  int32 freeBalance = 1;
+  int32 paidBalance = 2;
+  int32 webStorePaidBalance = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message UserReadForceTitleTransitionTimeResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message UserReadMessageResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service User {
+  rpc Get(.google.protobuf.Empty) returns (.client.api.UserGetResponse);
+  rpc GetBalance(.google.protobuf.Empty) returns (.client.api.UserGetBalanceResponse);
+  rpc ReadForceTitleTransitionTime(.client.api.UserReadForceTitleTransitionTimeRequest) returns (.client.api.UserReadForceTitleTransitionTimeResponse);
+  rpc ListMessage(.client.api.UserListMessageRequest) returns (.client.api.UserListMessageResponse);
+  rpc ReadMessage(.client.api.UserReadMessageRequest) returns (.client.api.UserReadMessageResponse);
+}

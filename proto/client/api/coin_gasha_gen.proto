@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/coin_gasha_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message CoinGashaGetRequest {
+  string coinGashaId = 1;
+}
+
+message CoinGashaGetResponse {
+  .client.common.CoinGasha coinGasha = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CoinGashaListResponse {
+  repeated .client.common.CoinGasha coinGashas = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CoinGashaDrawRequest {
+  string coinGashaId = 1;
+  int32 drawCount = 2;
+}
+
+message CoinGashaDrawResult {
+  .client.common.RewardResult result = 1;
+  .client.common.RewardResult providedResult = 2;
+  repeated .client.common.RewardResult cardBonusRewardResults = 3;
+  bool isFeature = 4;
+  bool isFeaturePickup = 5;
+}
+
+message CoinGashaDrawResponse {
+  repeated .client.api.CoinGashaDrawResult drawResults = 1;
+  repeated .client.common.RewardResult drawCountRewardResults = 3;
+  .client.common.CoinGasha coinGasha = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message CoinGashaResetBoxRequest {
+  string coinGashaId = 1;
+}
+
+message CoinGashaResetBoxResponse {
+  .client.common.CoinGasha coinGasha = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service CoinGasha {
+  rpc Get(.client.api.CoinGashaGetRequest) returns (.client.api.CoinGashaGetResponse);
+  rpc List(.google.protobuf.Empty) returns (.client.api.CoinGashaListResponse);
+  rpc Draw(.client.api.CoinGashaDrawRequest) returns (.client.api.CoinGashaDrawResponse);
+  rpc ResetBox(.client.api.CoinGashaResetBoxRequest) returns (.client.api.CoinGashaResetBoxResponse);
+}

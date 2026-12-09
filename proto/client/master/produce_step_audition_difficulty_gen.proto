@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_step_audition_type_gen.proto";
+import "client/enums/produce_step_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceStepAuditionDifficulty {
+  string id = 1;
+  string produceId = 2;
+  .client.enums.ProduceStepType stepType = 3;
+  int32 number = 4;
+  int32 rankThreshold = 5;
+  int32 parameterBaseLine = 6;
+  int32 baseScore = 7;
+  int32 forceEndScore = 8;
+  string produceExamBattleNpcGroupId = 9;
+  string produceExamBattleConfigId = 11;
+  string produceExamGimmickEffectGroupId = 12;
+  .client.enums.ProduceStepAuditionType auditionType = 13;
+  bool isUnlockAnimation = 14;
+  int32 voteCountBaseLine = 15;
+  bool isStaticNpcScore = 17;
+  int32 dearnessLevel = 52;
+  int32 voteCount = 53;
+  int32 starScoreBonusBaseLine = 55;
+}
+
+message ProduceStepAuditionDifficultyList {
+  repeated .client.master.ProduceStepAuditionDifficulty list = 1;
+}

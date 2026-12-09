@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum IdolSkillPossessionType {
+  IdolSkillPossessionType_Unknown = 0;
+  IdolSkillPossessionType_IdolSkill1 = 1;
+  IdolSkillPossessionType_IdolSkill2 = 2;
+  IdolSkillPossessionType_IdolSkill3 = 3;
+}

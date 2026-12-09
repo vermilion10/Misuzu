@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceCharacterUnitOverrideLiveCostume {
+  string produceCharacterUnitId = 1;
+  string targetCharacterId = 2;
+  string overrideCostumeId = 3;
+  string overrideCostumeHeadId = 4;
+  string conditionSetId = 5;
+}
+
+message ProduceCharacterUnitOverrideLiveCostumeList {
+  repeated .client.master.ProduceCharacterUnitOverrideLiveCostume list = 1;
+}

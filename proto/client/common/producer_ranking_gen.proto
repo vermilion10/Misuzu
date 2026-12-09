@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message ProducerRankingResult {
+  string characterId = 1;
+  repeated .client.common.ProducerRankingResult.ProduceResult produceResults = 2;
+  repeated .client.common.ProducerRankingResult.TowerResult towerResults = 3;
+  message ProduceResult {
+    string produceGroupId = 1;
+    int64 point = 2;
+    int64 diff = 3;
+  }
+  message TowerResult {
+    string towerId = 1;
+    int64 layerNumber = 2;
+    int64 point = 3;
+    int64 diff = 4;
+  }
+}

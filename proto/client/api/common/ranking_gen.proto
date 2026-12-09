@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package client.api.common;
+
+import "client/common/reward_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api.Common";
+
+message RankReward {
+  int32 upperRank = 1;
+  int32 lowerRank = 2;
+  int64 borderScore = 3;
+  repeated .client.common.Reward rewards = 4;
+}

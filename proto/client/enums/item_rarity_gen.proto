@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ItemRarity {
+  ItemRarity_Unknown = 0;
+  ItemRarity_N = 1;
+  ItemRarity_R = 2;
+  ItemRarity_SR = 3;
+  ItemRarity_SSR = 4;
+}

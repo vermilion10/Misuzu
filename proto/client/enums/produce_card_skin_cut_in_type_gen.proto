@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceCardSkinCutInType {
+  ProduceCardSkinCutInType_Unknown = 0;
+  ProduceCardSkinCutInType_Small = 1;
+  ProduceCardSkinCutInType_Mid = 2;
+  ProduceCardSkinCutInType_Grand = 3;
+  ProduceCardSkinCutInType_High = 4;
+}

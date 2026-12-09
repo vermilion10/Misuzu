@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceCardRandomPool {
+  string id = 1;
+  string produceCardId = 2;
+  int32 upgradeCount = 3;
+  int32 ratio = 4;
+}
+
+message ProduceCardRandomPoolList {
+  repeated .client.master.ProduceCardRandomPool list = 1;
+}

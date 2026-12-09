@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MemoryRemake {
+  string id = 1;
+  int32 actionPointQuantity = 10;
+  int32 continueCount = 11;
+  int32 rerollCount = 12;
+  int32 maxSubMemoryCount = 13;
+  int64 startTime = 100;
+  int64 endTime = 101;
+}
+
+message MemoryRemakeList {
+  repeated .client.master.MemoryRemake list = 1;
+}

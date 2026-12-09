@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/count_type_gen.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserCount {
+  .client.enums.CountType type = 2;
+  int64 totalCount = 3;
+  int64 dailyCount = 4;
+  int64 updatedTime = 5;
+}

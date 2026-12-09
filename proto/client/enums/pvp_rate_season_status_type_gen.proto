@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum PvpRateSeasonStatusType {
+  PvpRateSeasonStatusType_Unknown = 0;
+  PvpRateSeasonStatusType_OutOfTerm = 1;
+  PvpRateSeasonStatusType_PrepareStartTerm = 2;
+  PvpRateSeasonStatusType_NotAttended = 3;
+  PvpRateSeasonStatusType_InTerm = 4;
+}

@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProfile {
+  string name = 2;
+  int32 bornMonth = 4;
+  int32 bornDay = 5;
+  int64 lastBirthdayUpdatedTime = 6;
+  string supportCardId = 7;
+  string userMemoryId = 8;
+  string comment = 9;
+  int64 exp = 10;
+  int64 totalFanCount = 11;
+  int32 additionFollowLimitCount = 12;
+  int32 selectedMeishiNumber = 13;
+  int32 maxPvpRateUnitPower = 14;
+  int32 maxCompetitionDeckPower = 16;
+  string badgeId = 17;
+}

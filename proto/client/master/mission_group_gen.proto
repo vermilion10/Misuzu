@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/reward_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MissionGroup {
+  string id = 1;
+  string name = 2;
+  string assetId = 3;
+  string missionPointId = 5;
+  repeated string missionIds = 6;
+  repeated .client.common.Reward rewards = 10;
+  bool showHomeLimitedMission = 11;
+  string rewardName = 12;
+  string rewardAssetId = 13;
+  string conditionSetId = 50;
+  int32 order = 99;
+}
+
+message MissionGroupList {
+  repeated .client.master.MissionGroup list = 1;
+}

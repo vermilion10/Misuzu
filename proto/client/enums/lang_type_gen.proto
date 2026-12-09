@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum LangType {
+  LangType_Unknown = 0;
+  LangType_Ja = 1;
+  LangType_Ko = 2;
+  LangType_ZhTW = 3;
+}

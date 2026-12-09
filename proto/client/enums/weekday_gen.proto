@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum Weekday {
+  Weekday_Unknown = 0;
+  Weekday_Sunday = 1;
+  Weekday_Monday = 2;
+  Weekday_Tuesday = 3;
+  Weekday_Wednesday = 4;
+  Weekday_Thursday = 5;
+  Weekday_Friday = 6;
+  Weekday_Saturday = 7;
+}

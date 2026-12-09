@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/asset_download_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message AssetDownload {
+  string id = 1;
+  .client.enums.AssetDownloadType type = 2;
+}
+
+message AssetDownloadList {
+  repeated .client.master.AssetDownload list = 1;
+}

@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message TitleAsset {
+  string id = 1;
+  int32 order = 2;
+  int32 number = 3;
+  bool noLoop = 4;
+  string movieAssetId = 5;
+  string bgmAssetId = 6;
+  string conditionSetId = 10;
+  int64 startTime = 100;
+  int64 endTime = 101;
+  int32 priority = 102;
+}
+
+message TitleAssetList {
+  repeated .client.master.TitleAsset list = 1;
+}

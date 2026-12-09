@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceNextIdolAuditionMasterRankingSeason {
+  string id = 1;
+  string produceId = 3;
+  int64 startTime = 100;
+  int64 endTime = 101;
+  int64 fixRankTime = 102;
+}
+
+message ProduceNextIdolAuditionMasterRankingSeasonList {
+  repeated .client.master.ProduceNextIdolAuditionMasterRankingSeason list = 1;
+}

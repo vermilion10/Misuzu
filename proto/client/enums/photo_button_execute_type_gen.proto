@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum PhotoButtonExecuteType {
+  PhotoButtonExecuteType_Unknown = 0;
+  PhotoButtonExecuteType_Click = 1;
+  PhotoButtonExecuteType_PressStart = 2;
+  PhotoButtonExecuteType_PressEnd = 3;
+}

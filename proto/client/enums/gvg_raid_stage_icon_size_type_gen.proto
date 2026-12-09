@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum GvgRaidStageIconSizeType {
+  GvgRaidStageIconSizeType_Unknown = 0;
+  GvgRaidStageIconSizeType_Small = 1;
+  GvgRaidStageIconSizeType_Medium = 2;
+  GvgRaidStageIconSizeType_Large = 3;
+}

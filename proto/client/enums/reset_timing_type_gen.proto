@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ResetTimingType {
+  ResetTimingType_Unknown = 0;
+  ResetTimingType_Daily = 1;
+  ResetTimingType_Weekly = 2;
+  ResetTimingType_Monthly = 3;
+  ResetTimingType_Never = 999;
+}

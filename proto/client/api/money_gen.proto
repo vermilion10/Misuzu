@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message MoneyReceiveResponse {
+  int32 quantity = 1;
+  int32 elapsedTimeSeconds = 2;
+  bool isOverflow = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Money {
+  rpc Receive(.google.protobuf.Empty) returns (.client.api.MoneyReceiveResponse);
+}

@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/produce_live_type_gen.proto";
+import "client/enums/produce_step_audition_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceGroupCharacter {
+  string characterId = 2;
+  string produceGroupId = 3;
+  repeated .client.enums.ProduceStepAuditionType viewUnlockAnimationAuditionTypes = 4;
+  .client.enums.ProduceLiveType endingLiveType = 5;
+  bool disableForceLiveCommon = 6;
+  bool enableProduceCharacterUnitOverrideLiveCostume = 7;
+}

@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/dearness_motion_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message DearnessMotion {
+  string characterId = 1;
+  .client.enums.DearnessMotionType motionType = 2;
+  int32 number = 3;
+  string conditionSetId = 4;
+  repeated string facialAssetIds = 5;
+  repeated string bodyAssetIds = 6;
+  string voiceAssetId = 7;
+  string costumeId = 8;
+  string costumeHeadId = 9;
+  bool isPrioritized = 10;
+}
+
+message DearnessMotionList {
+  repeated .client.master.DearnessMotion list = 1;
+}

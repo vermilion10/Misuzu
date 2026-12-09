@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/tutorial_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message FeatureLock {
+  .client.enums.TutorialType tutorialType = 1;
+  string name = 2;
+  string description = 3;
+  string routeDescription = 4;
+  string unlockConditionSetId = 5;
+  bool isForce = 6;
+  string viewConditionSetId = 7;
+}
+
+message FeatureLockList {
+  repeated .client.master.FeatureLock list = 1;
+}

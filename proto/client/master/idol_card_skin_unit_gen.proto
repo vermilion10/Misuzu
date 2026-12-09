@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message IdolCardSkinUnit {
+  string id = 1;
+  repeated string idolCardSkinIds = 2;
+  repeated .client.master.IdolCardSkinUnit.UnitCharacter unitCharacters = 7;
+  repeated string liveOrderCharacterIds = 8;
+  message UnitCharacter {
+    string characterId = 1;
+    string assetId = 2;
+    string costumeHeadId = 3;
+    string costumeId = 4;
+  }
+  message UnitCharacterList {
+    repeated .client.master.IdolCardSkinUnit.UnitCharacter list = 1;
+  }
+}
+
+message IdolCardSkinUnitList {
+  repeated .client.master.IdolCardSkinUnit list = 1;
+}

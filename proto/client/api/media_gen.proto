@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message MediaPlayRequest {
+  string mediaId = 1;
+  bool isFirst = 2;
+}
+
+message MediaPlayResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Media {
+  rpc Play(.client.api.MediaPlayRequest) returns (.client.api.MediaPlayResponse);
+}

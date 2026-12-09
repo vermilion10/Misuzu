@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum PvpRateMotionType {
+  PvpRateMotionType_Unknown = 0;
+  PvpRateMotionType_Win = 1;
+  PvpRateMotionType_Lose = 2;
+}

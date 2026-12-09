@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/costume_feature_type_gen.proto";
+import "client/enums/resource_origin_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Costume {
+  string id = 1;
+  string characterId = 2;
+  string name = 3;
+  string motifId = 4;
+  string description = 5;
+  string costumeColorGroupId = 12;
+  string costumeHeadId = 7;
+  string defaultCostumeHeadId = 14;
+  string voiceGroupId = 8;
+  .client.enums.ResourceOriginType resourceOriginType = 9;
+  string targetId = 10;
+  bool isTraining = 11;
+  bool isBarefoot = 15;
+  bool isCommonThumbnail = 16;
+  repeated .client.enums.CostumeFeatureType invalidCostumeFeatureTypes = 13;
+  int32 costumeWaitMotionNumber = 17;
+  string viewConditionSetId = 97;
+  int64 viewStartTime = 98;
+  int32 order = 99;
+}
+
+message CostumeList {
+  repeated .client.master.Costume list = 1;
+}

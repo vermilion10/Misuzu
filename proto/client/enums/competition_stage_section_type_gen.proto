@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum CompetitionStageSectionType {
+  CompetitionStageSectionType_Unknown = 0;
+  CompetitionStageSectionType_OP = 1;
+  CompetitionStageSectionType_MID = 2;
+  CompetitionStageSectionType_ED = 3;
+}

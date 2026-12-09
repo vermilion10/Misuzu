@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message HomeBoard {
+  string prefabId = 1;
+  string conditionSetId = 3;
+  int32 priority = 99;
+}
+
+message HomeBoardList {
+  repeated .client.master.HomeBoard list = 1;
+}

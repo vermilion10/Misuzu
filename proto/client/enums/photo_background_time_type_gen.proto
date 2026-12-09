@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum PhotoBackgroundTimeType {
+  PhotoBackgroundTimeType_Unknown = 0;
+  PhotoBackgroundTimeType_Morning = 1;
+  PhotoBackgroundTimeType_Noon = 2;
+  PhotoBackgroundTimeType_Evening = 3;
+  PhotoBackgroundTimeType_Night = 4;
+}

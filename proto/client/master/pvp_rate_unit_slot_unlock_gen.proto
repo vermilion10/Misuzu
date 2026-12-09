@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/pvp_rate_grade_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message PvpRateUnitSlotUnlock {
+  .client.enums.PvpRateGrade grade = 1;
+  repeated int32 slotCountPerStage = 2;
+}
+
+message PvpRateUnitSlotUnlockList {
+  repeated .client.master.PvpRateUnitSlotUnlock list = 1;
+}

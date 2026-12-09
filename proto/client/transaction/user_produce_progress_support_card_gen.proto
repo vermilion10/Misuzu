@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/support_card_level_limit_rank_gen.proto";
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceProgressSupportCard {
+  int32 number = 2;
+  bool isRental = 4;
+  string supportCardId = 5;
+  int32 level = 6;
+  .client.enums.SupportCardLevelLimitRank levelLimitRank = 7;
+  repeated string produceSkillIds = 8;
+  repeated int64 produceSkillLevels = 9;
+  repeated int64 produceSkillTriggerCounts = 10;
+  repeated .client.transaction.UserProduceProgressSupportCard.ProduceSkill produceSkills = 11;
+  int32 eventStaminaRecoverUpPermil = 12;
+  int32 eventProducePointAdditionValueUpPermil = 13;
+  int32 eventParameterAdditionValueUpPermil = 14;
+  int32 eventProbabilityUpPermyriad = 15;
+  int32 produceCardUpgradePermil = 16;
+  bool eventProduceCardUpgrade = 18;
+  message ProduceSkill {
+    string id = 1;
+    int32 level = 2;
+    int32 triggerCount = 3;
+  }
+}

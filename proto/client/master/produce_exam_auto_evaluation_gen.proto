@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/exam_play_type_gen.proto";
+import "client/enums/produce_exam_auto_evaluation_type_gen.proto";
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceExamAutoEvaluation {
+  .client.enums.ExamPlayType type = 1;
+  .client.enums.ProduceExamEffectType examEffectType = 2;
+  int32 remainingTerm = 3;
+  .client.enums.ProduceExamAutoEvaluationType evaluationType = 4;
+  int32 evaluation = 5;
+  int32 examStatusEnchantCoefficientPermil = 6;
+}
+
+message ProduceExamAutoEvaluationList {
+  repeated .client.master.ProduceExamAutoEvaluation list = 1;
+}

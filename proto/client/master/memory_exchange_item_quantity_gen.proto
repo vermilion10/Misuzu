@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/result_grade_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MemoryExchangeItemQuantity {
+  .client.enums.ResultGrade grade = 1;
+  int32 quantity = 2;
+}
+
+message MemoryExchangeItemQuantityList {
+  repeated .client.master.MemoryExchangeItemQuantity list = 1;
+}

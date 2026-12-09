@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/live_type_gen.proto";
+import "client/enums/produce_live_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceLive {
+  string musicId = 1;
+  .client.enums.ProduceLiveType type = 2;
+  string forceUnlockConditionSetId = 4;
+  string unlockConditionSetId = 5;
+  string thumbnailAssetId = 6;
+  string environmentAssetId = 7;
+  string timelineAssetId = 8;
+  string beforeAdvAssetId = 9;
+  string afterAdvAssetId = 10;
+  string liveMusicAssetId = 11;
+  repeated string motionAssetIds = 12;
+  repeated string unitLiveThumbnailAssetCharacterIds = 13;
+  repeated string unitLiveThumbnailAssetIds = 14;
+  string liveOverrideAssetId = 15;
+  repeated string additionalActorAssetIds = 16;
+  string costumeId = 20;
+  string costumeHeadId = 21;
+  .client.enums.LiveType liveType = 22;
+  string liveAdditionalAssetId = 23;
+}
+
+message ProduceLiveList {
+  repeated .client.master.ProduceLive list = 1;
+}

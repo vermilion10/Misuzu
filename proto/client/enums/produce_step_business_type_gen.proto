@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceStepBusinessType {
+  ProduceStepBusinessType_Unknown = 0;
+  ProduceStepBusinessType_ProduceCard = 1;
+  ProduceStepBusinessType_ProduceDrink = 2;
+  ProduceStepBusinessType_ProducePoint = 3;
+  ProduceStepBusinessType_Stamina = 4;
+}

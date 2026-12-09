@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_live_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceResultMotion {
+  string characterId = 1;
+  .client.enums.ProduceLiveType liveType = 2;
+  int32 number = 3;
+  string motionAssetId = 4;
+  string facialAssetId = 5;
+  string voiceAssetId = 6;
+  repeated string produceGroupIds = 7;
+  repeated string produceIds = 13;
+}
+
+message ProduceResultMotionList {
+  repeated .client.master.ProduceResultMotion list = 1;
+}

@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserPhoto {
+  string userPhotoId = 2;
+  string imagePath = 3;
+  string idolCardId = 4;
+  string name = 5;
+  int64 shotTime = 6;
+  bool isProtected = 7;
+  repeated string characterIds = 8;
+  string photoBackgroundId = 9;
+  int64 reshootingCount = 10;
+}

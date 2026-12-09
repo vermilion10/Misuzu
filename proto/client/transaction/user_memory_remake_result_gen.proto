@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/common/exam_gen.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserMemoryRemakeResult {
+  int32 number = 2;
+  repeated .client.common.ProduceCard examBattleProduceCards = 4;
+}

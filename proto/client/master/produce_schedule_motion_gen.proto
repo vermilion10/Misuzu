@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_schedule_location_type_gen.proto";
+import "client/enums/produce_schedule_motion_type_gen.proto";
+import "client/enums/produce_schedule_stamina_motion_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceScheduleMotion {
+  string characterId = 1;
+  .client.enums.ProduceScheduleLocationType locationType = 2;
+  .client.enums.ProduceScheduleStaminaMotionType staminaMotionType = 3;
+  .client.enums.ProduceScheduleMotionType motionType = 4;
+  int32 number = 5;
+  repeated string facialAssetIds = 6;
+  repeated string bodyAssetIds = 7;
+  string voiceAssetId = 8;
+}
+
+message ProduceScheduleMotionList {
+  repeated .client.master.ProduceScheduleMotion list = 1;
+}

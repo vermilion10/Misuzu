@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum TimeType {
+  TimeType_Unknown = 0;
+  TimeType_LastLoginTime = 1;
+  TimeType_WorkLastInitializedTime = 2;
+  TimeType_NoticeInfoViewedTime = 3;
+  TimeType_NoticeBugViewedTime = 4;
+  TimeType_NoticePRViewedTime = 5;
+  TimeType_LastFriendCoinReceiveTime = 6;
+  TimeType_GuildJoinableTime = 10;
+  TimeType_GuildEstablishableTime = 11;
+  TimeType_GuildDonationRequestableTime = 12;
+}

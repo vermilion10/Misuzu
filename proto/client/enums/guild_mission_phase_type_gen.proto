@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum GuildMissionPhaseType {
+  GuildMissionPhaseType_Unknown = 0;
+  GuildMissionPhaseType_ProduceConditionSet1Unlocked = 1;
+  GuildMissionPhaseType_ProduceConditionSet2Unlocked = 2;
+  GuildMissionPhaseType_ProduceConditionSet3Unlocked = 3;
+  GuildMissionPhaseType_Cleared = 99;
+}

@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MusicSinger {
+  string musicId = 1;
+  int32 number = 2;
+  string characterId = 3;
+  string idolCardId = 5;
+  string idolCardSkinId = 6;
+}
+
+message MusicSingerList {
+  repeated .client.master.MusicSinger list = 1;
+}

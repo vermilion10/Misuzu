@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserMeishi {
+  int32 number = 2;
+  string imagePath = 3;
+  repeated string useUserMemoryIds = 4;
+  repeated string useUserPhotoIds = 5;
+  repeated string useUserMovieIds = 6;
+  string timeline = 7;
+  int32 baseLayoutNumber = 100;
+  string baseUserMemoryId = 117;
+  string baseUserPhotoId = 118;
+  string baseUserMovieId = 119;
+}

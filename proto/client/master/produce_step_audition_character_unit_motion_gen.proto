@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_step_audition_motion_type_gen.proto";
+import "client/enums/produce_step_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceStepAuditionCharacterUnitMotion {
+  string produceCharacterUnitId = 1;
+  string characterId = 2;
+  string targetCharacterId = 3;
+  .client.enums.ProduceStepType stepType = 4;
+  .client.enums.ProduceStepAuditionMotionType motionType = 5;
+  int32 number = 6;
+  string facialAssetId = 7;
+  string bodyAssetId = 8;
+  string voiceAssetId = 9;
+  repeated string produceIds = 10;
+  string motionSeAssetId = 11;
+  int32 motionSeStartMilliseconds = 12;
+}
+
+message ProduceStepAuditionCharacterUnitMotionList {
+  repeated .client.master.ProduceStepAuditionCharacterUnitMotion list = 1;
+}

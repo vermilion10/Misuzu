@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message AdvOverrideCostume {
+  string id = 1;
+  string targetCharacterId = 2;
+  int32 number = 3;
+  string title = 4;
+  string overrideCostumeId = 5;
+  string overrideCostumeHeadId = 6;
+  string conditionSetId = 7;
+}
+
+message AdvOverrideCostumeList {
+  repeated .client.master.AdvOverrideCostume list = 1;
+}

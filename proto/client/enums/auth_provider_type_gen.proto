@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum AuthProviderType {
+  AuthProviderType_Unknown = 0;
+  AuthProviderType_BandaiNamcoID = 1;
+  AuthProviderType_DMMGamesID = 2;
+  AuthProviderType_GooglePlayGamesID = 3;
+}

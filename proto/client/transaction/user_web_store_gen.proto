@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package client.transaction;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserWebStore {
+  string latestCompletedUserPurchaseTransactionId = 11;
+  string readUserPurchaseTransactionId = 12;
+}

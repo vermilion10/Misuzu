@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ExamCostType {
+  ExamCostType_Unknown = 0;
+  ExamCostType_ExamLessonBuff = 1;
+  ExamCostType_ExamReview = 2;
+  ExamCostType_ExamCardPlayAggressive = 3;
+  ExamCostType_ExamParameterBuff = 4;
+  ExamCostType_ExamFullPowerPoint = 5;
+  ExamCostType_ExamParameterBuffMultiplePerTurn = 6;
+}

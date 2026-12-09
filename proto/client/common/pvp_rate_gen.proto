@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/common/exam_battle_auto_gen.proto";
+import "client/enums/pvp_rate_stage_type_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message PvpRateSetupUnitStageFormation {
+  .client.enums.PvpRateStageType stage = 1;
+  repeated .client.common.PvpRateSetupUnitStageFormation.Slot slots = 2;
+  message Slot {
+    string mainUserMemoryId = 1;
+    string subUserMemoryId = 2;
+  }
+}
+
+message PvpRateExamBattleResult {
+  .client.common.ExamBattleAutoRequest examBattleAutoRequest = 1;
+  repeated int32 selfStageResultScoreList = 2;
+  repeated int32 rivalStageResultScoreList = 3;
+}

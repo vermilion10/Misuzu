@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/produce_gen.proto";
+import "client/enums/produce_item_effect_type_gen.proto";
+import "client/enums/produce_plan_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceCustomizeItem {
+  string id = 1;
+  string name = 2;
+  .client.enums.ProduceItemEffectType effectType = 3;
+  .client.enums.ProducePlanType planType = 4;
+  repeated .client.common.ProduceDescriptionSegment produceDescriptions = 6;
+  string assetId1 = 10;
+  string assetId2 = 11;
+  string assetId3 = 12;
+  string assetId4 = 13;
+  string assetId5 = 14;
+  bool isBase = 50;
+  bool isTerminal = 51;
+  int32 examEffectTurn = 100;
+  int32 examEffectCount = 101;
+  string produceExamTriggerId = 102;
+  repeated string produceExamEffectIds = 103;
+  int32 produceEffectTriggerCount = 200;
+  int32 produceEffectTriggerInterval = 201;
+  string produceTriggerId = 202;
+  repeated string produceEffectIds = 203;
+  repeated string effectGroupIds = 204;
+}
+
+message ProduceCustomizeItemList {
+  repeated .client.master.ProduceCustomizeItem list = 1;
+}

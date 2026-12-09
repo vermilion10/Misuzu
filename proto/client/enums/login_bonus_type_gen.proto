@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum LoginBonusType {
+  LoginBonusType_Unknown = 0;
+  LoginBonusType_Normal = 1;
+  LoginBonusType_Event3D = 2;
+  LoginBonusType_Event2D = 3;
+}

@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.api.common;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api.Common";
+
+message Refine {
+  string refineId = 1;
+  string refineName = 2;
+  int64 startTime = 100;
+  int64 endTime = 101;
+  int64 closeTime = 102;
+}

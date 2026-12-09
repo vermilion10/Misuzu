@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceProgressAuditionStatusType {
+  ProduceProgressAuditionStatusType_Unknown = 0;
+  ProduceProgressAuditionStatusType_ReadyForExamBattle = 1;
+  ProduceProgressAuditionStatusType_InProgressExamBattle = 2;
+  ProduceProgressAuditionStatusType_ExamBattleSuccess = 3;
+  ProduceProgressAuditionStatusType_ExamBattleFailure = 4;
+}

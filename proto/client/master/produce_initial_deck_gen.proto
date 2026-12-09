@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceInitialDeck {
+  string produceId = 1;
+  .client.enums.ProduceExamEffectType examEffectType = 2;
+  string examInitialDeckId = 3;
+}
+
+message ProduceInitialDeckList {
+  repeated .client.master.ProduceInitialDeck list = 1;
+}

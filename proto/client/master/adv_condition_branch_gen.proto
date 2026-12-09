@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message AdvConditionBranch {
+  string id = 1;
+  int32 conditionIndex = 2;
+  int32 priority = 3;
+  string title = 4;
+  int32 branchIndex = 5;
+  string conditionSetId = 6;
+  string conditionAdvOverrideCostumeId = 7;
+}
+
+message AdvConditionBranchList {
+  repeated .client.master.AdvConditionBranch list = 1;
+}

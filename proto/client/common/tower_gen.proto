@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/common/exam_gen.proto";
+import "client/common/memory_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message TowerLayerHistory {
+  string userId = 1;
+  string publicUserId = 2;
+  string userName = 3;
+  int32 producerLevel = 4;
+  int32 clearRank = 5;
+  int32 score = 6;
+  repeated .client.common.Memory memories = 7;
+  bool isDefault = 8;
+  int64 playTime = 9;
+  repeated .client.common.ProduceCardConversion produceCardConversions = 10;
+}

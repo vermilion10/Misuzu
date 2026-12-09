@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message PhotoReactionVoiceGroup {
+  string id = 1;
+  int32 number = 2;
+  string poseVoiceAssetId = 3;
+  int32 poseVoiceDelayMilliseconds = 4;
+  string reactionVoiceAssetId = 5;
+  int32 reactionVoiceDelayMilliseconds = 6;
+}
+
+message PhotoReactionVoiceGroupList {
+  repeated .client.master.PhotoReactionVoiceGroup list = 1;
+}

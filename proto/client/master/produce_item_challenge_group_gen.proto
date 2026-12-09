@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceItemChallengeGroup {
+  string id = 1;
+  string produceItemId = 2;
+  int32 lessonLimitUpScore = 3;
+  int32 auditionParameterGrowthRatePermil = 4;
+}
+
+message ProduceItemChallengeGroupList {
+  repeated .client.master.ProduceItemChallengeGroup list = 1;
+}

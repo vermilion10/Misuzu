@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/produce_effect_type_gen.proto";
+import "client/enums/produce_pick_range_type_gen.proto";
+import "client/enums/produce_resource_type_gen.proto";
+import "client/enums/produce_trigger_origin_type_gen.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceProgressEffect {
+  int32 number = 2;
+  repeated int32 numbers = 3;
+  .client.enums.ProduceEffectType type = 4;
+  int32 value = 5;
+  repeated .client.transaction.UserProduceProgressEffect.Reward rewards = 10;
+  repeated int32 researchExternalIndexes = 11;
+  .client.enums.ProducePickRangeType pickRangeType = 13;
+  int32 pickCountMin = 14;
+  int32 pickCountMax = 15;
+  repeated int32 pickIndexes = 17;
+  repeated int32 pickIndexes2 = 20;
+  repeated string activatedProduceItemIds = 18;
+  bool isNext = 26;
+  string produceEffectId = 27;
+  .client.enums.ProduceTriggerOriginType originType = 28;
+  string originId = 29;
+  int32 originLevel = 30;
+  string originOwnerId = 31;
+  repeated string originProduceTriggerIds = 32;
+  message Reward {
+    .client.enums.ProduceResourceType resourceType = 1;
+    string resourceId = 2;
+    int32 resourceLevel = 3;
+    int32 quantity = 4;
+  }
+}

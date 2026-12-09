@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum RuleType {
+  RuleType_Unknown = 0;
+  RuleType_FundSettlement = 1;
+  RuleType_CommercialTransaction = 2;
+  RuleType_Copyright = 3;
+  RuleType_PrereleaseMaintenance = 4;
+}

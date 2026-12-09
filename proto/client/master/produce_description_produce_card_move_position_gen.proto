@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_card_move_position_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceDescriptionProduceCardMovePosition {
+  .client.enums.ProduceCardMovePositionType type = 1;
+  string produceDescriptionLabelId = 2;
+  string produceCardProduceDescriptionLabelId = 3;
+}
+
+message ProduceDescriptionProduceCardMovePositionList {
+  repeated .client.master.ProduceDescriptionProduceCardMovePosition list = 1;
+}

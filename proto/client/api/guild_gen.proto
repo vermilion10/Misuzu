@@ -1,0 +1,271 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/enums/guild_activity_policy_type_gen.proto";
+import "client/enums/guild_join_request_route_type_gen.proto";
+import "client/enums/guild_notification_type_gen.proto";
+import "client/enums/guild_role_type_gen.proto";
+import "client/enums/guild_search_member_count_range_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message GuildInfo {
+  string publicGuildId = 1;
+  string name = 2;
+  .client.common.Achievement achievement = 3;
+  int32 memberCount = 4;
+  int32 joinRequestCount = 5;
+  bool isAutoApproveJoinRequest = 6;
+  .client.enums.GuildActivityPolicyType activityPolicyType = 7;
+  string description = 8;
+  .client.enums.GuildSearchMemberCountRangeType memberCountRangeType = 9;
+}
+
+message GuildMemberInfo {
+  .client.common.SimpleProfile profile = 1;
+  .client.enums.GuildRoleType roleType = 2;
+  bool isFollowing = 3;
+  bool isFollower = 4;
+}
+
+message GuildReactionInfo {
+  string reactionId = 1;
+  repeated string publicUserIds = 2;
+  bool isReacted = 3;
+}
+
+message GuildTopResponse {
+  .client.api.GuildTopResponse.HomeInfo homeInfo = 1;
+  repeated .client.api.GuildInfo list = 2;
+  repeated .client.api.GuildInfo joinRequestList = 3;
+  .client.enums.GuildNotificationType notificationType = 100;
+  .client.api.common.Response commonResponse = 9999;
+  message HomeInfo {
+    string publicGuildId = 1;
+    string name = 2;
+    .client.common.Achievement achievement = 3;
+    bool isAutoApproveJoinRequest = 4;
+    .client.enums.GuildActivityPolicyType activityPolicyType = 5;
+    string description = 6;
+    string leaderMessage = 7;
+    int64 leaderMessageEditedTime = 8;
+    bool leaderMessageBySystem = 9;
+    bool isLeaderMessageUpdated = 10;
+    repeated .client.api.GuildReactionInfo leaderMessageReactionList = 11;
+    repeated .client.api.GuildMemberInfo memberList = 12;
+    repeated .client.api.GuildMemberInfo joinRequestList = 13;
+    repeated .client.api.DonationRequest donationRequestList = 14;
+    .client.api.GuildTopResponse.HomeInfo.ReceivedDonationInfo receivedDonationInfo = 15;
+    bool isInEvent = 16;
+    message ReceivedDonationInfo {
+      string guildDonationItemId = 1;
+      repeated .client.api.GuildDonationInfo donationList = 2;
+      int32 totalDonationCount = 3;
+    }
+  }
+}
+
+message GuildSearchRequest {
+  bool searchByAutoApprove = 1;
+  bool searchByManualApprove = 2;
+  repeated .client.enums.GuildActivityPolicyType activityPolicyTypes = 3;
+  repeated .client.enums.GuildSearchMemberCountRangeType memberCountRangeTypes = 4;
+}
+
+message GuildSearchResponse {
+  repeated .client.api.GuildInfo list = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildGetRequest {
+  string publicGuildId = 1;
+}
+
+message GuildGetResponse {
+  .client.api.GuildInfo info = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildEstablishRequest {
+  string name = 1;
+  string description = 2;
+  bool isAutoApproveJoinRequest = 3;
+  .client.enums.GuildActivityPolicyType activityPolicyType = 4;
+  string achievementId = 5;
+}
+
+message GuildEditDetailRequest {
+  string name = 1;
+  string description = 2;
+  bool isAutoApproveJoinRequest = 3;
+  .client.enums.GuildActivityPolicyType activityPolicyType = 4;
+  string achievementId = 5;
+}
+
+message GuildEditLeaderMessageRequest {
+  string leaderMessage = 1;
+}
+
+message GuildApplyJoinRequestRequest {
+  string publicGuildId = 1;
+  .client.enums.GuildJoinRequestRouteType routeType = 2;
+}
+
+message GuildCancelJoinRequestRequest {
+  string publicGuildId = 1;
+}
+
+message GuildListJoinRequestResponse {
+  repeated .client.api.GuildInfo list = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildApproveJoinRequestRequest {
+  string publicUserId = 1;
+}
+
+message GuildRejectJoinRequestRequest {
+  repeated string publicUserIds = 1;
+}
+
+message GuildListMemberResponse {
+  repeated .client.api.GuildMemberInfo list = 1;
+  repeated .client.api.GuildMemberInfo joinRequestList = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildDismissRequest {
+  string publicUserId = 1;
+}
+
+message GuildChangeLeaderRequest {
+  string publicUserId = 1;
+}
+
+message GuildDonationInfo {
+  string publicUserId = 1;
+  int64 donatedTime = 2;
+  string userName = 3;
+}
+
+message DonationRequest {
+  string publicUserId = 1;
+  string guildDonationItemId = 2;
+  int64 endTime = 3;
+  repeated .client.api.GuildDonationInfo donationList = 4;
+  int32 receivableCount = 5;
+}
+
+message GuildListDonationRequestResponse {
+  repeated .client.api.DonationRequest requestList = 1;
+  repeated .client.api.GuildMemberInfo memberList = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildRequestDonationRequest {
+  string guildDonationItemId = 1;
+}
+
+message GuildDonateRequest {
+  string publicUserId = 1;
+}
+
+message GuildDonateResponse {
+  repeated .client.common.RewardResult rewardResults = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildReceiveDonationResponse {
+  string guildDonationItemId = 1;
+  repeated .client.api.GuildDonationInfo list = 2;
+  int32 totalDonationCount = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildUpdateLeaderMessageReactionRequest {
+  repeated string guildReactionIds = 1;
+}
+
+message GuildUpdateLeaderMessageReactionResponse {
+  repeated .client.api.GuildReactionInfo reactionList = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildEstablishResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildEditDetailResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildEditLeaderMessageResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildApplyJoinRequestResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildCancelJoinRequestResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildApproveJoinRequestResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildRejectJoinRequestResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildLeaveResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildDismissResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildChangeLeaderResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildDissolveResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message GuildRequestDonationResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Guild {
+  rpc Top(.google.protobuf.Empty) returns (.client.api.GuildTopResponse);
+  rpc Search(.client.api.GuildSearchRequest) returns (.client.api.GuildSearchResponse);
+  rpc Get(.client.api.GuildGetRequest) returns (.client.api.GuildGetResponse);
+  rpc Establish(.client.api.GuildEstablishRequest) returns (.client.api.GuildEstablishResponse);
+  rpc EditDetail(.client.api.GuildEditDetailRequest) returns (.client.api.GuildEditDetailResponse);
+  rpc EditLeaderMessage(.client.api.GuildEditLeaderMessageRequest) returns (.client.api.GuildEditLeaderMessageResponse);
+  rpc ApplyJoinRequest(.client.api.GuildApplyJoinRequestRequest) returns (.client.api.GuildApplyJoinRequestResponse);
+  rpc CancelJoinRequest(.client.api.GuildCancelJoinRequestRequest) returns (.client.api.GuildCancelJoinRequestResponse);
+  rpc ListJoinRequest(.google.protobuf.Empty) returns (.client.api.GuildListJoinRequestResponse);
+  rpc ApproveJoinRequest(.client.api.GuildApproveJoinRequestRequest) returns (.client.api.GuildApproveJoinRequestResponse);
+  rpc RejectJoinRequest(.client.api.GuildRejectJoinRequestRequest) returns (.client.api.GuildRejectJoinRequestResponse);
+  rpc Leave(.google.protobuf.Empty) returns (.client.api.GuildLeaveResponse);
+  rpc Dismiss(.client.api.GuildDismissRequest) returns (.client.api.GuildDismissResponse);
+  rpc ChangeLeader(.client.api.GuildChangeLeaderRequest) returns (.client.api.GuildChangeLeaderResponse);
+  rpc ListMember(.google.protobuf.Empty) returns (.client.api.GuildListMemberResponse);
+  rpc Dissolve(.google.protobuf.Empty) returns (.client.api.GuildDissolveResponse);
+  rpc ListDonationRequest(.google.protobuf.Empty) returns (.client.api.GuildListDonationRequestResponse);
+  rpc RequestDonation(.client.api.GuildRequestDonationRequest) returns (.client.api.GuildRequestDonationResponse);
+  rpc Donate(.client.api.GuildDonateRequest) returns (.client.api.GuildDonateResponse);
+  rpc ReceiveDonation(.google.protobuf.Empty) returns (.client.api.GuildReceiveDonationResponse);
+  rpc UpdateLeaderMessageReaction(.client.api.GuildUpdateLeaderMessageReactionRequest) returns (.client.api.GuildUpdateLeaderMessageReactionResponse);
+}

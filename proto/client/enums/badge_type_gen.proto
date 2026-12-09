@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum BadgeType {
+  BadgeType_Unknown = 0;
+  BadgeType_ProducerRanking = 1;
+}

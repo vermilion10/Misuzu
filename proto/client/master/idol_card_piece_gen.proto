@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/reward_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message IdolCardPiece {
+  string idolCardId = 1;
+  string itemId = 2;
+  int32 releaseConsumptionQuantity = 3;
+  .client.common.Reward exchangeReward = 7;
+}
+
+message IdolCardPieceList {
+  repeated .client.master.IdolCardPiece list = 1;
+}

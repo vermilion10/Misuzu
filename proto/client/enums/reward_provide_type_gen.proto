@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum RewardProvideType {
+  RewardProvideType_Unknown = 0;
+  RewardProvideType_PatternA = 1;
+  RewardProvideType_PatternB = 2;
+  RewardProvideType_PatternC = 3;
+  RewardProvideType_PatternD = 4;
+  RewardProvideType_PatternE = 5;
+}

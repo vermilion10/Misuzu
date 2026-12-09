@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum FeatureMaintenanceType {
+  FeatureMaintenanceType_Unknown = 0;
+  FeatureMaintenanceType_Exchange = 1;
+  FeatureMaintenanceType_Shop = 2;
+  FeatureMaintenanceType_Work = 3;
+  FeatureMaintenanceType_Mission = 4;
+  FeatureMaintenanceType_CoinGasha = 5;
+  FeatureMaintenanceType_MissionPass = 6;
+  FeatureMaintenanceType_Gasha = 7;
+  FeatureMaintenanceType_Guild = 8;
+  FeatureMaintenanceType_Produce = 9;
+  FeatureMaintenanceType_PvpRate = 10;
+  FeatureMaintenanceType_Tower = 11;
+  FeatureMaintenanceType_TicketExchange = 12;
+  FeatureMaintenanceType_ShopTop = 13;
+  FeatureMaintenanceType_StoryEvent = 14;
+  FeatureMaintenanceType_ProduceHighScore = 15;
+  FeatureMaintenanceType_MissionPanel = 16;
+  FeatureMaintenanceType_MissionDailyRelease = 17;
+  FeatureMaintenanceType_StoryCampaign = 18;
+  FeatureMaintenanceType_GvgRaid = 19;
+  FeatureMaintenanceType_Dearness = 20;
+  FeatureMaintenanceType_Tour = 21;
+  FeatureMaintenanceType_Research = 22;
+  FeatureMaintenanceType_ProducerRanking = 23;
+  FeatureMaintenanceType_ProduceEvent = 24;
+  FeatureMaintenanceType_Competition = 25;
+  FeatureMaintenanceType_Trail = 26;
+  FeatureMaintenanceType_GradeMission = 27;
+  FeatureMaintenanceType_MemoryRemake = 28;
+  FeatureMaintenanceType_Refine = 29;
+}

@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/achievement_category_gen.proto";
+import "client/enums/mission_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Achievement {
+  string id = 1;
+  .client.enums.AchievementCategory category = 2;
+  string name = 3;
+  string description = 4;
+  .client.enums.MissionType missionType = 6;
+  repeated string targetIds1 = 7;
+  repeated string targetIds2 = 8;
+  repeated string targetIds3 = 9;
+  int32 targetValue = 10;
+  string viewConditionSetId = 11;
+  string unlockConditionSetId = 12;
+  int32 masterAchievementInitialRank = 13;
+  bool isTrueEndAchievement = 15;
+  bool isMasterAchievement = 16;
+  string characterId = 17;
+  bool viewProduceResult = 18;
+  int32 order = 99;
+}
+
+message AchievementList {
+  repeated .client.master.Achievement list = 1;
+}

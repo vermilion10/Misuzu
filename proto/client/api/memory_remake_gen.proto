@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message MemoryRemakeStartRequest {
+  string clientUuid = 1;
+  string mainUserMemoryId = 2;
+  repeated string subUserMemoryIds = 3;
+}
+
+message MemoryRemakeEndRequest {
+  string clientUuid = 1;
+}
+
+message MemoryRemakeResultRequest {
+  string clientUuid = 1;
+}
+
+message MemoryRemakeStartResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MemoryRemakeEndResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MemoryRemakeResultResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service MemoryRemake {
+  rpc Start(.client.api.MemoryRemakeStartRequest) returns (.client.api.MemoryRemakeStartResponse);
+  rpc End(.client.api.MemoryRemakeEndRequest) returns (.client.api.MemoryRemakeEndResponse);
+  rpc Result(.client.api.MemoryRemakeResultRequest) returns (.client.api.MemoryRemakeResultResponse);
+}

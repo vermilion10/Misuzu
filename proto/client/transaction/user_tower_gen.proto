@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserTower {
+  string towerId = 2;
+  int32 layerCount = 3;
+  int32 clearLayerCount = 4;
+  int32 totalClearRank = 5;
+  int32 receivedLayerCount = 6;
+  repeated string userMemoryIds = 11;
+}

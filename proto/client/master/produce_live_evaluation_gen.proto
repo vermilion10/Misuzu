@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_live_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceLiveEvaluation {
+  string produceId = 1;
+  string characterId = 2;
+  .client.enums.ProduceLiveType liveType = 3;
+}
+
+message ProduceLiveEvaluationList {
+  repeated .client.master.ProduceLiveEvaluation list = 1;
+}

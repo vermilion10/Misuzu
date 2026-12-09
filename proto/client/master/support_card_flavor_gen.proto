@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message SupportCardFlavor {
+  string supportCardId = 1;
+  int32 number = 2;
+  repeated string characterIds = 3;
+  string text = 5;
+  string voiceAssetId = 6;
+}
+
+message SupportCardFlavorList {
+  repeated .client.master.SupportCardFlavor list = 1;
+}

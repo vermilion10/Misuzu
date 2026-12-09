@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message TowerLayer {
+  string towerId = 1;
+  int32 number = 2;
+  int32 maxSubMemoryCount = 3;
+  string viewConditionSetId = 4;
+  string unlockConditionSetId = 5;
+  string bgmAssetId = 40;
+  string winTimelineAssetId = 41;
+  string loseTimelineAssetId = 42;
+  string examTimelineAssetId = 43;
+}
+
+message TowerLayerList {
+  repeated .client.master.TowerLayer list = 1;
+}

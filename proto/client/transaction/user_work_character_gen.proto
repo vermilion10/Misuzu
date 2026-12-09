@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserWorkCharacter {
+  string characterId = 2;
+  bool isFine = 4;
+  int32 totalFinishCount = 9;
+}

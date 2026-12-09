@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.api.common;
+
+import "client/common/story_event_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api.Common";
+
+message StoryEventReward {
+  string storyEventId = 1;
+  repeated .client.common.StoryEventPointReward pointRewards = 2;
+}

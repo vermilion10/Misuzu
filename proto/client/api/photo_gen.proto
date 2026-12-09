@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message PhotoCreateRequest {
+  string idolCardId = 1;
+  repeated string userPhotoIds = 2;
+  string costumeId = 3;
+  string costumeHeadId = 4;
+  string characterId = 5;
+  repeated .client.api.PhotoCreateRequest.UnitCharacter unitCharacters = 6;
+  message UnitCharacter {
+    string characterId = 1;
+    string costumeId = 2;
+    string costumeHeadId = 3;
+  }
+}
+
+message PhotoCreateIdolRequest {
+  repeated .client.api.PhotoCreateIdolRequest.CharacterSetting characterSettings = 1;
+  repeated string userPhotoIds = 2;
+  string photoBackgroundId = 3;
+  repeated .client.api.PhotoCreateIdolRequest.Photo photos = 4;
+  message CharacterSetting {
+    string characterId = 1;
+    string costumeId = 2;
+    string costumeHeadId = 3;
+  }
+  message Photo {
+    repeated .client.api.PhotoCreateIdolRequest.Photo.CharacterSetting characterSettings = 1;
+    repeated string userPhotoIds = 2;
+    message CharacterSetting {
+      string characterId = 1;
+      string costumeId = 2;
+      string costumeHeadId = 3;
+    }
+  }
+}
+
+message PhotoCreateByMemoryRequest {
+  string userMemoryId = 1;
+  string userSelectionMemoryId = 2;
+}
+
+message PhotoCreateByMemoryResponse {
+  string userPhotoId = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message PhotoUpdateNameRequest {
+  string userPhotoId = 1;
+  string name = 2;
+}
+
+message PhotoUpdateProtectionRequest {
+  string userPhotoId = 1;
+  bool isProtected = 2;
+}
+
+message PhotoDeleteRequest {
+  repeated string userPhotoIds = 1;
+}
+
+message PhotoReportMissionRequest {
+  repeated .client.api.PhotoReportMissionRequest.CharacterCount characterCounts = 1;
+  message CharacterCount {
+    string characterId = 1;
+    int32 count = 2;
+  }
+}
+
+message PhotoCreateResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message PhotoCreateIdolResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message PhotoUpdateNameResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message PhotoUpdateProtectionResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message PhotoDeleteResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message PhotoReportMissionResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Photo {
+  rpc Create(.client.api.PhotoCreateRequest) returns (.client.api.PhotoCreateResponse);
+  rpc CreateIdol(.client.api.PhotoCreateIdolRequest) returns (.client.api.PhotoCreateIdolResponse);
+  rpc CreateByMemory(.client.api.PhotoCreateByMemoryRequest) returns (.client.api.PhotoCreateByMemoryResponse);
+  rpc UpdateName(.client.api.PhotoUpdateNameRequest) returns (.client.api.PhotoUpdateNameResponse);
+  rpc UpdateProtection(.client.api.PhotoUpdateProtectionRequest) returns (.client.api.PhotoUpdateProtectionResponse);
+  rpc Delete(.client.api.PhotoDeleteRequest) returns (.client.api.PhotoDeleteResponse);
+  rpc ReportMission(.client.api.PhotoReportMissionRequest) returns (.client.api.PhotoReportMissionResponse);
+}

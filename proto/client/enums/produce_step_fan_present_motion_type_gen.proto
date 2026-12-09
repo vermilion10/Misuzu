@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceStepFanPresentMotionType {
+  ProduceStepFanPresentMotionType_Unknown = 0;
+  ProduceStepFanPresentMotionType_Reaction = 1;
+  ProduceStepFanPresentMotionType_Wait = 2;
+}

@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/home_time_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message HomeBackgroundPrefabGroup {
+  string id = 1;
+  string prefabId = 2;
+  repeated .client.enums.HomeTimeType homeTimeTypes = 3;
+}
+
+message HomeBackgroundPrefabGroupList {
+  repeated .client.master.HomeBackgroundPrefabGroup list = 1;
+}

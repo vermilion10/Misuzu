@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message MasterGetResponse {
+  .client.api.MasterGetResponse.MasterTag masterTag = 1;
+  string protoHash = 2;
+  message MasterTagPack {
+    string type = 1;
+    string fileName = 2;
+    int32 fileSize = 3;
+    string cryptoKey = 4;
+    string downloadUrl = 5;
+  }
+  message MasterTag {
+    string version = 1;
+    repeated .client.api.MasterGetResponse.MasterTagPack masterTagPacks = 2;
+  }
+}
+
+service Master {
+  rpc Get(.google.protobuf.Empty) returns (.client.api.MasterGetResponse);
+}

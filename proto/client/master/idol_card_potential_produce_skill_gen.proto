@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/idol_card_potential_rank_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message IdolCardPotentialProduceSkill {
+  string id = 1;
+  string produceSkillId = 2;
+  int32 produceSkillLevel = 3;
+  .client.enums.IdolCardPotentialRank rank = 4;
+  int32 order = 5;
+}
+
+message IdolCardPotentialProduceSkillList {
+  repeated .client.master.IdolCardPotentialProduceSkill list = 1;
+}

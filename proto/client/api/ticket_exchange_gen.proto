@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message TicketExchangeItem {
+  string id = 1;
+  repeated .client.common.Reward rewards = 2;
+  int32 exchangedCount = 3;
+  bool unlocked = 4;
+  string unlockConditionSetId = 5;
+  int32 order = 99;
+}
+
+message TicketExchangeListItemsRequest {
+  string ticketItemId = 1;
+}
+
+message TicketExchangeListItemsResponse {
+  repeated .client.api.TicketExchangeItem items = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TicketExchangeExecuteRequest {
+  string ticketExchangeItemId = 1;
+}
+
+message TicketExchangeExecuteResponse {
+  .client.api.TicketExchangeItem item = 1;
+  repeated .client.common.RewardResult rewardResults = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service TicketExchange {
+  rpc ListItems(.client.api.TicketExchangeListItemsRequest) returns (.client.api.TicketExchangeListItemsResponse);
+  rpc Execute(.client.api.TicketExchangeExecuteRequest) returns (.client.api.TicketExchangeExecuteResponse);
+}

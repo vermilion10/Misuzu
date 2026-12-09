@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/enums/friend_status_type_gen.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message InvitationEnterInvitationCodeRequest {
+  string publicUserId = 1;
+}
+
+message InviteUser {
+  .client.common.SimpleProfile profile = 1;
+  .client.enums.FriendStatusType friendStatusType = 2;
+  int32 thresholdProducerLevel = 3;
+  bool isReceivedAll = 4;
+}
+
+message InvitationListInviteUserResponse {
+  repeated .client.api.InviteUser list = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message InvitationReceiveInvitationPointRequest {
+  repeated string publicUserIds = 1;
+}
+
+message InvitationReceiveInvitationPointResponse {
+  repeated .client.api.InviteUser list = 1;
+  repeated .client.common.RewardResult rewardResults = 2;
+  int32 beforeThreshold = 3;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message InvitationEnterInvitationCodeResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Invitation {
+  rpc EnterInvitationCode(.client.api.InvitationEnterInvitationCodeRequest) returns (.client.api.InvitationEnterInvitationCodeResponse);
+  rpc ListInviteUser(.google.protobuf.Empty) returns (.client.api.InvitationListInviteUserResponse);
+  rpc ReceiveInvitationPoint(.client.api.InvitationReceiveInvitationPointRequest) returns (.client.api.InvitationReceiveInvitationPointResponse);
+}

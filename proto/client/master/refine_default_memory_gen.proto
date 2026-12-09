@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_plan_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message RefineDefaultMemory {
+  .client.enums.ProducePlanType planType = 1;
+  int32 vocal = 10;
+  int32 dance = 11;
+  int32 visual = 12;
+  int32 stamina = 13;
+  repeated string produceCardIds = 20;
+  repeated string produceItemIds = 21;
+}
+
+message RefineDefaultMemoryList {
+  repeated .client.master.RefineDefaultMemory list = 1;
+}

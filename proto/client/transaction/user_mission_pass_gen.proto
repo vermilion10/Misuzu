@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserMissionPass {
+  string missionPassId = 2;
+  repeated int32 receivedNormalThresholds = 4;
+  repeated int32 receivedPremiumThresholds = 5;
+  bool hasPremiumPass = 6;
+  bool providedReceivedWeeklyMissionPassPoint = 7;
+}

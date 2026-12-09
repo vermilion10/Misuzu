@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_exam_effect_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message TowerLayerExam {
+  string towerId = 1;
+  int32 number = 2;
+  .client.enums.ProduceExamEffectType examEffectType = 3;
+  int32 parameterBaseLine = 4;
+  int32 baseScore = 5;
+  repeated string produceItemIds = 6;
+  string produceExamGimmickEffectGroupId = 7;
+  string produceExamBattleConfigId = 8;
+  string produceExamBattleNpcGroupId = 9;
+}
+
+message TowerLayerExamList {
+  repeated .client.master.TowerLayerExam list = 1;
+}

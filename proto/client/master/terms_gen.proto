@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/terms_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Terms {
+  .client.enums.TermsType type = 1;
+  string name = 2;
+  string url = 3;
+}
+
+message TermsList {
+  repeated .client.master.Terms list = 1;
+}

@@ -1,0 +1,118 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/memory_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/common/support_card_gen.proto";
+import "client/enums/competition_grade_gen.proto";
+import "client/enums/friend_status_type_gen.proto";
+import "client/enums/produce_type_gen.proto";
+import "client/enums/pvp_rate_grade_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message ProfileGetRequest {
+  string publicUserId = 1;
+}
+
+message ProfileBirthday {
+  int32 month = 1;
+  int32 day = 2;
+}
+
+message ProfileGetResponse {
+  string publicUserId = 1;
+  int32 producerLevel = 2;
+  string name = 3;
+  string comment = 4;
+  .client.api.ProfileBirthday birthday = 5;
+  .client.enums.FriendStatusType friendStatus = 6;
+  bool followable = 7;
+  string joinedGuildName = 8;
+  bool isBlocked = 9;
+  int64 totalFanCount = 100;
+  int32 achievementCount = 101;
+  int32 mainTaskMainStoryClearCount = 102;
+  int32 mainTaskProducerClearCount = 103;
+  int32 mainTaskProducer2ClearCount = 104;
+  int32 mainTaskProducer3ClearCount = 105;
+  int32 mainTaskProducer4ClearCount = 106;
+  repeated .client.api.ProfileGetResponse.ProduceRecord produceRecords = 120;
+  int32 maxPvpRateUnitPower = 130;
+  .client.enums.PvpRateGrade pvpRateGrade = 131;
+  int32 maxCompetitionDeckPower = 132;
+  .client.enums.CompetitionGrade competitionGrade = 133;
+  string badgeId = 134;
+  .client.common.SupportCard supportCard = 201;
+  .client.common.Memory memory = 202;
+  .client.common.Meishi meishi = 204;
+  .client.api.common.Response commonResponse = 9999;
+  message ProduceRecord {
+    .client.enums.ProduceType produceType = 1;
+    int32 trueEndCount = 2;
+    int32 highScore = 3;
+  }
+}
+
+message ProfileUpdateNameRequest {
+  string name = 1;
+}
+
+message ProfileUpdateCommentRequest {
+  string comment = 1;
+}
+
+message ProfileUpdateBirthdayRequest {
+  int32 month = 1;
+  int32 day = 2;
+}
+
+message ProfileUpdateSupportCardRequest {
+  string supportCardId = 1;
+}
+
+message ProfileUpdateMemoryRequest {
+  string userMemoryId = 1;
+}
+
+message ProfileUpdateBadgeRequest {
+  string badgeId = 1;
+}
+
+message ProfileUpdateNameResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProfileUpdateCommentResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProfileUpdateBirthdayResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProfileUpdateSupportCardResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProfileUpdateMemoryResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ProfileUpdateBadgeResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Profile {
+  rpc Get(.client.api.ProfileGetRequest) returns (.client.api.ProfileGetResponse);
+  rpc UpdateName(.client.api.ProfileUpdateNameRequest) returns (.client.api.ProfileUpdateNameResponse);
+  rpc UpdateComment(.client.api.ProfileUpdateCommentRequest) returns (.client.api.ProfileUpdateCommentResponse);
+  rpc UpdateBirthday(.client.api.ProfileUpdateBirthdayRequest) returns (.client.api.ProfileUpdateBirthdayResponse);
+  rpc UpdateSupportCard(.client.api.ProfileUpdateSupportCardRequest) returns (.client.api.ProfileUpdateSupportCardResponse);
+  rpc UpdateMemory(.client.api.ProfileUpdateMemoryRequest) returns (.client.api.ProfileUpdateMemoryResponse);
+  rpc UpdateBadge(.client.api.ProfileUpdateBadgeRequest) returns (.client.api.ProfileUpdateBadgeResponse);
+}

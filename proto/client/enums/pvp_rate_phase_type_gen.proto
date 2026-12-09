@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum PvpRatePhaseType {
+  PvpRatePhaseType_Unknown = 0;
+  PvpRatePhaseType_MatchedRivals = 1;
+  PvpRatePhaseType_BeforeFirstStage = 2;
+  PvpRatePhaseType_BeforeSecondStage = 3;
+  PvpRatePhaseType_BeforeThirdStage = 4;
+  PvpRatePhaseType_Result = 5;
+}

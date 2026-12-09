@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/idol_card_level_limit_rank_gen.proto";
+import "client/enums/idol_card_potential_rank_gen.proto";
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserIdolCard {
+  string idolCardId = 2;
+  .client.enums.IdolCardLevelLimitRank levelLimitRank = 3;
+  .client.enums.IdolCardPotentialRank potentialRank = 4;
+  string idolCardSkinId = 5;
+  int64 primaStellaUpgradedTime = 10;
+  int64 createdTime = 999;
+}

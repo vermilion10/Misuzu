@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+package client.master.common;
+
+import "google/protobuf/descriptor.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master.Common";

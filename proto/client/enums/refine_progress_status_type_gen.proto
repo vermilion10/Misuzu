@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum RefineProgressStatusType {
+  RefineProgressStatusType_Unknown = 0;
+  RefineProgressStatusType_OpeningAdv = 1;
+  RefineProgressStatusType_SectionStart = 10;
+  RefineProgressStatusType_SectionStepSelect = 11;
+  RefineProgressStatusType_SectionStepStart = 12;
+  RefineProgressStatusType_SectionStepEnd = 13;
+  RefineProgressStatusType_SectionEnd = 14;
+  RefineProgressStatusType_Result = 90;
+  RefineProgressStatusType_Finished = 99;
+}

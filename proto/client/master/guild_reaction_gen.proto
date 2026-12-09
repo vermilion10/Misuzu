@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message GuildReaction {
+  string id = 1;
+  string assetId = 2;
+  int32 order = 3;
+}
+
+message GuildReactionList {
+  repeated .client.master.GuildReaction list = 1;
+}

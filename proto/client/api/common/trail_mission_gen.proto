@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package client.api.common;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api.Common";
+
+message TrailMission {
+  string name = 1;
+  int32 threshold = 2;
+}

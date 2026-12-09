@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/support_card_level_limit_rank_gen.proto";
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserSupportCard {
+  string supportCardId = 2;
+  int32 stockQuantity = 3;
+  int32 level = 4;
+  .client.enums.SupportCardLevelLimitRank levelLimitRank = 5;
+  int64 createdTime = 999;
+}

@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_start_motion_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceStartMotion {
+  string characterId = 1;
+  .client.enums.ProduceStartMotionType motionType = 2;
+  int32 number = 3;
+  string motionAssetId = 4;
+  string facialAssetId = 5;
+  string voiceAssetId = 6;
+}
+
+message ProduceStartMotionList {
+  repeated .client.master.ProduceStartMotion list = 1;
+}

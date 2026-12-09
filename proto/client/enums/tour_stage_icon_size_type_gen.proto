@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum TourStageIconSizeType {
+  TourStageIconSizeType_Unknown = 0;
+  TourStageIconSizeType_Small = 1;
+  TourStageIconSizeType_Medium = 2;
+  TourStageIconSizeType_Large = 3;
+}

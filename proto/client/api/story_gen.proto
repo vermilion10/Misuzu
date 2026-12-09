@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message StoryReadRequest {
+  string storyId = 1;
+  bool isAuto = 2;
+  bool isSkip = 3;
+}
+
+message StoryReadResponse {
+  repeated .client.common.RewardResult rewardResults = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message StoryReadProduceStoryRequest {
+  string produceStoryId = 1;
+  bool isAuto = 2;
+  bool isSkip = 3;
+}
+
+message StoryReadDearnessStoryRequest {
+  string characterId = 1;
+  int32 dearnessLevel = 2;
+  bool isAuto = 3;
+  bool isSkip = 4;
+}
+
+message StoryReadDearnessStoryResponse {
+  string characterId = 1;
+  int32 beforeDearnessLevel = 2;
+  int32 afterDearnessLevel = 3;
+  repeated .client.common.RewardResult rewardResults = 4;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message StoryUnlockRequest {
+  string storyId = 1;
+}
+
+message StoryUnlockProduceStoryRequest {
+  string produceStoryId = 1;
+}
+
+message StoryUnlockDearnessStoryRequest {
+  string characterId = 1;
+  int32 dearnessLevel = 2;
+}
+
+message StoryReadProduceStoryResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message StoryUnlockResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message StoryUnlockProduceStoryResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message StoryUnlockDearnessStoryResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Story {
+  rpc Read(.client.api.StoryReadRequest) returns (.client.api.StoryReadResponse);
+  rpc ReadProduceStory(.client.api.StoryReadProduceStoryRequest) returns (.client.api.StoryReadProduceStoryResponse);
+  rpc ReadDearnessStory(.client.api.StoryReadDearnessStoryRequest) returns (.client.api.StoryReadDearnessStoryResponse);
+  rpc Unlock(.client.api.StoryUnlockRequest) returns (.client.api.StoryUnlockResponse);
+  rpc UnlockProduceStory(.client.api.StoryUnlockProduceStoryRequest) returns (.client.api.StoryUnlockProduceStoryResponse);
+  rpc UnlockDearnessStory(.client.api.StoryUnlockDearnessStoryRequest) returns (.client.api.StoryUnlockDearnessStoryResponse);
+}

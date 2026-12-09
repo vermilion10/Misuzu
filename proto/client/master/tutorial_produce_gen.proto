@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/tutorial_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message TutorialProduce {
+  .client.enums.TutorialType tutorialType = 1;
+  string idolCardId = 2;
+  repeated string produceCardIds = 3;
+  string examSettingId = 4;
+  string produceSettingId = 5;
+  int32 idolCardParameterGrowthLimit = 6;
+  string produceNavigationNormalId = 7;
+  string produceNavigationAuditionId = 8;
+  string musicId = 9;
+  string environmentAssetId = 10;
+  string timelineAssetId = 11;
+  string memoryGiftId = 14;
+}
+
+message TutorialProduceList {
+  repeated .client.master.TutorialProduce list = 1;
+}

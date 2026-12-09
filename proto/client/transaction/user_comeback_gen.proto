@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserComeback {
+  string comebackId = 2;
+  int64 endTime = 4;
+}

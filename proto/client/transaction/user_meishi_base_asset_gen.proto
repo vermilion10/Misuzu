@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserMeishiBaseAsset {
+  string meishiBaseAssetId = 2;
+}

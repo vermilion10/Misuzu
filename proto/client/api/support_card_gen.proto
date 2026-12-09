@@ -1,0 +1,61 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/enums/support_card_level_limit_rank_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message SupportCardEnhanceRequest {
+  string supportCardId = 1;
+  int32 level = 2;
+}
+
+message SupportCardUpgradeLevelLimitRankRequest {
+  string supportCardId = 1;
+  .client.enums.SupportCardLevelLimitRank afterRank = 2;
+}
+
+message SupportCardExchangeRequest {
+  repeated .client.api.SupportCardExchangeRequest.Parameter parameters = 1;
+  message Parameter {
+    string supportCardId = 1;
+    int32 quantity = 2;
+  }
+}
+
+message SupportCardListDeckRankingResponse {
+  repeated .client.api.SupportCardListDeckRankingResponse.Ranking rankings = 1;
+  .client.api.common.Response commonResponse = 9999;
+  message SupportCardRank {
+    string supportCardId = 1;
+    int32 rank = 2;
+  }
+  message Ranking {
+    string produceGroupId = 1;
+    repeated .client.api.SupportCardListDeckRankingResponse.SupportCardRank supportCardRanks = 2;
+  }
+}
+
+message SupportCardEnhanceResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message SupportCardUpgradeLevelLimitRankResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message SupportCardExchangeResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service SupportCard {
+  rpc Enhance(.client.api.SupportCardEnhanceRequest) returns (.client.api.SupportCardEnhanceResponse);
+  rpc UpgradeLevelLimitRank(.client.api.SupportCardUpgradeLevelLimitRankRequest) returns (.client.api.SupportCardUpgradeLevelLimitRankResponse);
+  rpc Exchange(.client.api.SupportCardExchangeRequest) returns (.client.api.SupportCardExchangeResponse);
+  rpc ListDeckRanking(.google.protobuf.Empty) returns (.client.api.SupportCardListDeckRankingResponse);
+}

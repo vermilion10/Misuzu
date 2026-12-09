@@ -1,0 +1,162 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/profile_gen.proto";
+import "client/enums/meishi_object_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message MeishiGetRequest {
+  string publicUserId = 1;
+}
+
+message MeishiGetResponse {
+  .client.common.Meishi meishi = 1;
+  bool followable = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MeishiGetDetailRequest {
+  string publicUserId = 1;
+  int32 number = 2;
+}
+
+message MeishiGetDetailResponse {
+  .client.common.Meishi meishi = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MeishiListResponse {
+  repeated .client.api.MeishiListResponse.MeishiInfo meishiList = 1;
+  .client.api.common.Response commonResponse = 9999;
+  message MeishiInfo {
+    int32 number = 1;
+    int32 order = 3;
+    .client.common.Meishi meishi = 10;
+  }
+}
+
+message MeishiListFollowResponse {
+  repeated .client.api.MeishiListFollowResponse.Follow follows = 1;
+  .client.api.common.Response commonResponse = 9999;
+  message Follow {
+    .client.common.Meishi meishi = 1;
+    int64 followTime = 2;
+    int64 lastLoginTime = 3;
+    string userName = 4;
+    bool isBlocked = 5;
+  }
+}
+
+message MeishiSetRequest {
+  int32 number = 1;
+}
+
+message MeishiUpdateRequest {
+  int32 number = 1;
+  .client.api.MeishiUpdateRequest.MeishiBase meishiBase = 2;
+  repeated .client.api.MeishiUpdateRequest.Object objects = 3;
+  int32 order = 4;
+  string meishiImageId = 5;
+  string timeline = 6;
+  message MeishiBase {
+    int32 layoutNumber = 1;
+    bool vertical = 2;
+    string beforeIdolCardId = 10;
+    string afterIdolCardId = 11;
+    string supportCardId = 12;
+    string meishiBaseAssetId = 13;
+    string userMemoryId = 14;
+    string userPhotoId = 15;
+    string userMovieId = 16;
+    string meishiBaseColorId = 17;
+    string beforeIdolCardSkinId = 18;
+    string afterIdolCardSkinId = 19;
+  }
+  message Object {
+    .client.enums.MeishiObjectType objectType = 1;
+    bool vertical = 11;
+    bool displayPublicUserId = 20;
+    bool displayPvpRateGrade = 22;
+    bool displayProducerLevels = 24;
+    bool displayFanCounts = 26;
+    bool displayComment = 28;
+    string achievementId = 40;
+    string meishiIllustrationAssetId = 51;
+    string idolCardSkinId = 60;
+    string supportCardId = 61;
+    string produceCardId = 62;
+    string produceItemId = 63;
+    string produceDrinkId = 64;
+    string userPhotoId = 65;
+    string userMemoryId = 66;
+    string userMovieId = 67;
+    string meishiBaseAssetId = 68;
+    string meishiTextColorId = 100;
+    int32 positionX = 101;
+    int32 positionY = 102;
+    int32 size = 103;
+    bool lock = 104;
+    bool background = 105;
+    int32 layer = 106;
+    string metadata = 999;
+  }
+}
+
+message MeishiDeleteRequest {
+  int32 number = 1;
+}
+
+message MeishiFollowRequest {
+  string publicUserId = 1;
+}
+
+message MeishiUnfollowRequest {
+  repeated string publicUserIds = 1;
+}
+
+message MeishiReportXPostMissionRequest {
+  int32 number = 1;
+}
+
+message MeishiSetResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MeishiUpdateResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MeishiDeleteResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MeishiFollowResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MeishiUnfollowResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message MeishiReportXPostMissionResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Meishi {
+  rpc Get(.client.api.MeishiGetRequest) returns (.client.api.MeishiGetResponse);
+  rpc GetDetail(.client.api.MeishiGetDetailRequest) returns (.client.api.MeishiGetDetailResponse);
+  rpc List(.google.protobuf.Empty) returns (.client.api.MeishiListResponse);
+  rpc ListFollow(.google.protobuf.Empty) returns (.client.api.MeishiListFollowResponse);
+  rpc Set(.client.api.MeishiSetRequest) returns (.client.api.MeishiSetResponse);
+  rpc Update(.client.api.MeishiUpdateRequest) returns (.client.api.MeishiUpdateResponse);
+  rpc Delete(.client.api.MeishiDeleteRequest) returns (.client.api.MeishiDeleteResponse);
+  rpc Follow(.client.api.MeishiFollowRequest) returns (.client.api.MeishiFollowResponse);
+  rpc Unfollow(.client.api.MeishiUnfollowRequest) returns (.client.api.MeishiUnfollowResponse);
+  rpc ReportXPostMission(.client.api.MeishiReportXPostMissionRequest) returns (.client.api.MeishiReportXPostMissionResponse);
+}

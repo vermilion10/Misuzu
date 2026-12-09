@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/reward_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message AchievementProgress {
+  string achievementId = 1;
+  int32 threshold = 2;
+  string assetId = 3;
+  repeated .client.common.Reward rewards = 7;
+  repeated bool featureRewards = 8;
+  int32 index = 99;
+}
+
+message AchievementProgressList {
+  repeated .client.master.AchievementProgress list = 1;
+}

@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/enums/work_type_gen.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message WorkFinishResult {
+  .client.enums.WorkType type = 1;
+  repeated .client.common.RewardResult rewardResults = 2;
+  bool isExcellent = 3;
+  bool isFined = 4;
+}
+
+message WorkTopResponse {
+  repeated .client.api.WorkFinishResult finishResults = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message WorkStartRequest {
+  .client.enums.WorkType type = 1;
+  int32 durationMinutes = 2;
+  string characterId = 3;
+}
+
+message WorkStopRequest {
+  .client.enums.WorkType type = 1;
+}
+
+message WorkSkipRequest {
+  .client.enums.WorkType type = 1;
+}
+
+message WorkSkipResponse {
+  .client.api.WorkFinishResult finishResult = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message WorkFinishResponse {
+  repeated .client.api.WorkFinishResult finishResults = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message WorkStartResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message WorkStopResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Work {
+  rpc Top(.google.protobuf.Empty) returns (.client.api.WorkTopResponse);
+  rpc Start(.client.api.WorkStartRequest) returns (.client.api.WorkStartResponse);
+  rpc Stop(.client.api.WorkStopRequest) returns (.client.api.WorkStopResponse);
+  rpc Skip(.client.api.WorkSkipRequest) returns (.client.api.WorkSkipResponse);
+  rpc Finish(.google.protobuf.Empty) returns (.client.api.WorkFinishResponse);
+}

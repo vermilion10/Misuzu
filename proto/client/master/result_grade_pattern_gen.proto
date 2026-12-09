@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/result_grade_gen.proto";
+import "client/enums/result_grade_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ResultGradePattern {
+  .client.enums.ResultGradeType type = 1;
+  .client.enums.ResultGrade grade = 2;
+  int32 threshold = 3;
+}
+
+message ResultGradePatternList {
+  repeated .client.master.ResultGradePattern list = 1;
+}

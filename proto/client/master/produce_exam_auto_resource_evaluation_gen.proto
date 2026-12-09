@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/exam_play_type_gen.proto";
+import "client/enums/produce_exam_auto_evaluation_type_gen.proto";
+import "client/enums/produce_resource_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceExamAutoResourceEvaluation {
+  .client.enums.ExamPlayType type = 1;
+  .client.enums.ProduceResourceType resourceType = 2;
+  string resourceId = 3;
+  int32 remainingTerm = 4;
+  .client.enums.ProduceExamAutoEvaluationType evaluationType = 5;
+  int32 addition = 6;
+  int32 multiplication = 7;
+}
+
+message ProduceExamAutoResourceEvaluationList {
+  repeated .client.master.ProduceExamAutoResourceEvaluation list = 1;
+}

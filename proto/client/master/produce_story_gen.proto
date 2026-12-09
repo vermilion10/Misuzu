@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_story_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceStory {
+  string id = 1;
+  .client.enums.ProduceStoryType type = 2;
+  string title = 3;
+  string advAssetId = 4;
+  repeated string produceEventHintProduceConditionDescriptions = 5;
+  string viewConditionSetId = 6;
+  string unlockConditionSetId = 7;
+  bool isBusinessExcellent = 8;
+  bool libraryHidden = 9;
+  int32 order = 99;
+}
+
+message ProduceStoryList {
+  repeated .client.master.ProduceStory list = 1;
+}

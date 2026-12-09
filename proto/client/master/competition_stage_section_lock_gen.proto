@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/competition_grade_gen.proto";
+import "client/enums/competition_stage_section_type_gen.proto";
+import "client/enums/competition_stage_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CompetitionStageSectionLock {
+  .client.enums.CompetitionGrade grade = 1;
+  .client.enums.CompetitionStageType stageType = 2;
+  repeated .client.enums.CompetitionStageSectionType sectionTypes = 3;
+}
+
+message CompetitionStageSectionLockList {
+  repeated .client.master.CompetitionStageSectionLock list = 1;
+}

@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ResearchMemoryRerollCost {
+  int32 lockCount = 1;
+  int32 rerollCount = 2;
+  int32 quantity = 3;
+}
+
+message ResearchMemoryRerollCostList {
+  repeated .client.master.ResearchMemoryRerollCost list = 1;
+}

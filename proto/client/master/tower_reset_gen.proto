@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message TowerReset {
+  string towerId = 1;
+  int32 layerNumber = 2;
+  int32 number = 3;
+}
+
+message TowerResetList {
+  repeated .client.master.TowerReset list = 1;
+}

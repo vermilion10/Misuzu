@@ -1,0 +1,188 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/common/startup_notification_gen.proto";
+import "client/enums/payment_pending_receipt_dialog_timing_type_gen.proto";
+import "client/enums/shop_item_label_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message ShopItem {
+  string shopId = 1;
+  string id = 2;
+  int32 purchasedCount = 3;
+  bool unlocked = 4;
+  bool noti = 5;
+  repeated .client.enums.ShopItemLabelType labelTypes = 6;
+  int64 endTime = 7;
+  int64 nextResetTime = 8;
+  int32 order = 9;
+}
+
+message ShopTopResponse {
+  repeated .client.api.ShopTopResponse.Shop shopList = 1;
+  repeated .client.api.ShopItem shopItemList = 2;
+  bool itemExchangeNoti = 3;
+  bool dailyExchangeNoti = 4;
+  bool coinGashaNoti = 5;
+  bool ticketExchangeNoti = 7;
+  repeated .client.common.StartupNotification startupNotifications = 6;
+  .client.api.common.Response commonResponse = 9999;
+  message Shop {
+    string id = 1;
+    int64 endTime = 2;
+    int64 nextResetTime = 3;
+    repeated .client.api.ShopItem shopItems = 4;
+  }
+}
+
+message ShopListItemsRequest {
+  string shopId = 1;
+}
+
+message ShopListItemsResponse {
+  repeated .client.api.ShopItem list = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ShopPurchaseRequest {
+  string shopItemId = 1;
+  int32 freeBalance = 50;
+  int32 paidBalance = 51;
+}
+
+message ShopPurchaseResponse {
+  repeated .client.common.RewardResult rewardResults = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ShopCheckPurchaseJewelRequest {
+  string shopItemId = 1;
+}
+
+message ShopCheckPurchaseJewelResponse {
+  bool birthdayNotRegistered = 1;
+  bool exceedMaxJewelQuantity = 2;
+  bool exceedPurchaseThreshold = 3;
+  bool exceedAlertThreshold = 4;
+  bool isUnderage = 5;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ShopCheckBirthdayResponse {
+  bool registered = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ShopRegisterBirthdayRequest {
+  int32 year = 1;
+  int32 month = 2;
+  int32 day = 3;
+}
+
+message ShopRegisterPurchaseTransactionRequest {
+  string shopItemId = 1;
+  bool force = 2;
+}
+
+message ShopRegisterPurchaseTransactionResponse {
+  string transactionId = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ShopCancelPurchaseTransactionRequest {
+  string transactionId = 1;
+}
+
+message ShopPurchaseJewelRequest {
+  string productId = 1;
+  string transactionId = 2;
+  string receipt = 3;
+  string signature = 4;
+  string currencyCode = 5;
+  int64 localizedPricePermyriad = 6;
+  string storeTransactionId = 7;
+  string accountId = 8;
+  string accountSignature = 9;
+}
+
+message ShopPurchaseJewelResponse {
+  repeated .client.common.RewardResult rewardResults = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ShopRecoverPurchaseJewelRequest {
+  string productId = 1;
+  string receipt = 2;
+  string signature = 3;
+  string currencyCode = 4;
+  int64 localizedPricePermyriad = 5;
+  string storeTransactionId = 6;
+  string accountId = 7;
+  string accountSignature = 8;
+}
+
+message ShopRecoverPurchaseJewelResponse {
+  repeated .client.common.RewardResult rewardResults = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ShopRegisterDelayPurchaseTransactionRequest {
+  string transactionId = 1;
+  string storeTransactionId = 2;
+}
+
+message ShopGetPurchasePlatformTransactionRequest {
+  repeated string storeTransactionIds = 1;
+}
+
+message ShopGetPurchasePlatformTransactionResponse {
+  repeated .client.api.ShopGetPurchasePlatformTransactionResponse.PlatformTransaction platformTransactions = 1;
+  .client.api.common.Response commonResponse = 9999;
+  message PlatformTransaction {
+    string storeTransactionId = 1;
+    .client.enums.PaymentPendingReceiptDialogTimingType paymentPendingReceiptDialogTimingType = 2;
+  }
+}
+
+message ShopReadWebStoreUserPurchaseTransactionRequest {
+  string userPurchaseTransactionId = 1;
+}
+
+message ShopRegisterBirthdayResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ShopCancelPurchaseTransactionResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ShopRegisterDelayPurchaseTransactionResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message ShopReadWebStoreUserPurchaseTransactionResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Shop {
+  rpc Top(.google.protobuf.Empty) returns (.client.api.ShopTopResponse);
+  rpc ListItems(.client.api.ShopListItemsRequest) returns (.client.api.ShopListItemsResponse);
+  rpc Purchase(.client.api.ShopPurchaseRequest) returns (.client.api.ShopPurchaseResponse);
+  rpc CheckPurchaseJewel(.client.api.ShopCheckPurchaseJewelRequest) returns (.client.api.ShopCheckPurchaseJewelResponse);
+  rpc CheckBirthday(.google.protobuf.Empty) returns (.client.api.ShopCheckBirthdayResponse);
+  rpc RegisterBirthday(.client.api.ShopRegisterBirthdayRequest) returns (.client.api.ShopRegisterBirthdayResponse);
+  rpc RegisterPurchaseTransaction(.client.api.ShopRegisterPurchaseTransactionRequest) returns (.client.api.ShopRegisterPurchaseTransactionResponse);
+  rpc CancelPurchaseTransaction(.client.api.ShopCancelPurchaseTransactionRequest) returns (.client.api.ShopCancelPurchaseTransactionResponse);
+  rpc PurchaseJewel(.client.api.ShopPurchaseJewelRequest) returns (.client.api.ShopPurchaseJewelResponse);
+  rpc RecoverPurchaseJewel(.client.api.ShopRecoverPurchaseJewelRequest) returns (.client.api.ShopRecoverPurchaseJewelResponse);
+  rpc RegisterDelayPurchaseTransaction(.client.api.ShopRegisterDelayPurchaseTransactionRequest) returns (.client.api.ShopRegisterDelayPurchaseTransactionResponse);
+  rpc GetPurchasePlatformTransaction(.client.api.ShopGetPurchasePlatformTransactionRequest) returns (.client.api.ShopGetPurchasePlatformTransactionResponse);
+  rpc ReadWebStoreUserPurchaseTransaction(.client.api.ShopReadWebStoreUserPurchaseTransactionRequest) returns (.client.api.ShopReadWebStoreUserPurchaseTransactionResponse);
+}

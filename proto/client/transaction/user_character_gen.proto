@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/produce_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserCharacter {
+  string characterId = 2;
+  int64 fanCount = 3;
+  repeated .client.enums.ProduceType trueEndProduceTypes = 4;
+  int32 dearnessPoint = 7;
+}

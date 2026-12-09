@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/tutorial_type_gen.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserTutorial {
+  .client.enums.TutorialType type = 2;
+  int32 step = 3;
+}

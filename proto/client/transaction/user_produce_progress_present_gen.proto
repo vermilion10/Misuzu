@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/produce_display_type_gen.proto";
+import "client/enums/produce_resource_type_gen.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceProgressPresent {
+  int32 positionNumber = 2;
+  bool received = 3;
+  .client.enums.ProduceDisplayType displayType = 4;
+  int32 rewardCount = 5;
+  int32 pickCount = 6;
+  repeated .client.transaction.UserProduceProgressPresent.Reward rewards = 11;
+  repeated int32 rewardIndexes = 12;
+  bool isVoteBonus = 14;
+  repeated int32 researchExternalIndexes = 15;
+  message Reward {
+    .client.enums.ProduceResourceType resourceType = 1;
+    string resourceId = 2;
+    int32 resourceLevel = 3;
+    int32 quantity = 4;
+  }
+}

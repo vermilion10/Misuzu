@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/common/pvp_rate_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserPvpRateUnit {
+  repeated .client.common.PvpRateSetupUnitStageFormation stageFormations = 3;
+}

@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceEventType {
+  ProduceEventType_Unknown = 0;
+  ProduceEventType_Activity = 1;
+  ProduceEventType_School = 2;
+  ProduceEventType_Character = 3;
+  ProduceEventType_CharacterGrowth = 4;
+  ProduceEventType_IdolCard = 5;
+  ProduceEventType_SupportCard = 6;
+  ProduceEventType_Business = 7;
+}

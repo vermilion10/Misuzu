@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CharacterActorLookEffector {
+  string characterId = 1;
+  string jointLimitAssetId = 2;
+}
+
+message CharacterActorLookEffectorList {
+  repeated .client.master.CharacterActorLookEffector list = 1;
+}

@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.transaction;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserInvitation {
+  int64 totalInvitationPoint = 2;
+  int64 receivedInvitationPointRewardThreshold = 3;
+  bool isCodeEntered = 5;
+  int64 codeEntryEndTime = 6;
+}

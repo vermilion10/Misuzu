@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum NoticeCategory {
+  NoticeCategory_Unknown = 0;
+  NoticeCategory_Info = 1;
+  NoticeCategory_Bug = 2;
+  NoticeCategory_PR = 3;
+}

@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/enums/idol_card_level_limit_rank_gen.proto";
+import "client/enums/idol_card_potential_rank_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message IdolCardUpgradeLevelLimitRankRequest {
+  string idolCardId = 1;
+  .client.enums.IdolCardLevelLimitRank afterRank = 2;
+}
+
+message IdolCardUpgradePotentialRankRequest {
+  string idolCardId = 1;
+  .client.enums.IdolCardPotentialRank afterRank = 2;
+}
+
+message IdolCardUpgradePrimaStellaRequest {
+  string idolCardId = 1;
+}
+
+message IdolCardReleaseRequest {
+  string idolCardId = 1;
+}
+
+message IdolCardChangeSkinRequest {
+  string idolCardSkinId = 1;
+  string idolCardId = 2;
+}
+
+message IdolCardUpgradeLevelLimitRankResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message IdolCardUpgradePotentialRankResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message IdolCardUpgradePrimaStellaResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message IdolCardReleaseResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message IdolCardChangeSkinResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service IdolCard {
+  rpc UpgradeLevelLimitRank(.client.api.IdolCardUpgradeLevelLimitRankRequest) returns (.client.api.IdolCardUpgradeLevelLimitRankResponse);
+  rpc UpgradePotentialRank(.client.api.IdolCardUpgradePotentialRankRequest) returns (.client.api.IdolCardUpgradePotentialRankResponse);
+  rpc UpgradePrimaStella(.client.api.IdolCardUpgradePrimaStellaRequest) returns (.client.api.IdolCardUpgradePrimaStellaResponse);
+  rpc Release(.client.api.IdolCardReleaseRequest) returns (.client.api.IdolCardReleaseResponse);
+  rpc ChangeSkin(.client.api.IdolCardChangeSkinRequest) returns (.client.api.IdolCardChangeSkinResponse);
+}

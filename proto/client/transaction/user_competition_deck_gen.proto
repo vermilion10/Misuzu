@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/common/competition_gen.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserCompetitionDeck {
+  int32 number = 2;
+  string name = 3;
+  repeated .client.common.CompetitionDeckSetupMemorySlot memorySlots = 100;
+}

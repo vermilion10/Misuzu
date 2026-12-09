@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message GuildDonationItem {
+  string itemId = 1;
+  int32 order = 2;
+}
+
+message GuildDonationItemList {
+  repeated .client.master.GuildDonationItem list = 1;
+}

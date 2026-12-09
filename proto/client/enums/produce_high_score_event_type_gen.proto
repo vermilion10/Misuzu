@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceHighScoreEventType {
+  ProduceHighScoreEventType_Unknown = 0;
+  ProduceHighScoreEventType_Normal = 1;
+  ProduceHighScoreEventType_Rush = 2;
+}

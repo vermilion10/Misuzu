@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum RefineGradeType {
+  RefineGradeType_Unknown = 0;
+  RefineGradeType_Class = 1;
+  RefineGradeType_Dan = 2;
+}

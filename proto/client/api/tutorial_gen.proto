@@ -1,0 +1,148 @@
+syntax = "proto3";
+
+package client.api;
+
+import "client/api/common/response_gen.proto";
+import "client/common/memory_gen.proto";
+import "client/common/produce_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/enums/tutorial_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message TutorialUnlockFeatureRequest {
+  .client.enums.TutorialType type = 1;
+}
+
+message TutorialSetNameRequest {
+  string name = 1;
+}
+
+message TutorialProgressRequest {
+  .client.enums.TutorialType type = 1;
+  int32 step = 2;
+}
+
+message TutorialSkipRequest {
+  string name = 1;
+  string idolCardId = 2;
+}
+
+message TutorialReadDearnessStoryRequest {
+  string characterId = 1;
+  int32 dearnessLevel = 2;
+  bool isAuto = 3;
+  bool isSkip = 4;
+}
+
+message TutorialReceiveIdolCardRequest {
+  string idolCardSkinId = 1;
+}
+
+message TutorialReceiveIdolCardResponse {
+  repeated .client.common.RewardResult results = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TutorialProduceStartRequest {
+  string idolCardId = 1;
+}
+
+message TutorialProduceNextResponse {
+  int32 beforeStamina = 1;
+  int32 afterStamina = 2;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TutorialProduceStepLessonEndRequest {
+  int32 resultTargetValue = 1;
+  int32 stamina = 2;
+  repeated string produceCardIds = 3;
+}
+
+message TutorialProduceStepPresentReceiveRequest {
+  int32 positionNumber = 1;
+  repeated int32 rewardIndexes = 2;
+}
+
+message TutorialProduceStepPresentReceiveResponse {
+  repeated .client.common.ProduceRewardResult providedRewards = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TutorialProduceStepAuditionExamEndRequest {
+  int32 rank = 1;
+  int32 score = 2;
+  int32 stamina = 3;
+  repeated string produceCardIds = 4;
+}
+
+message TutorialProduceResultRequest {
+  string userMemoryId = 1;
+  bool isDefaultImageMemory = 2;
+}
+
+message TutorialProduceResultResponse {
+  .client.common.Memory memory = 1;
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TutorialUnlockFeatureResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TutorialSetNameResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TutorialProgressResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TutorialSkipResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TutorialReadDearnessStoryResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TutorialProduceStartResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TutorialProduceStepLessonEndResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TutorialProduceStepAuditionExamEndResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TutorialProduceStepAuditionEndResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+message TutorialCheckBeforeLiveProduceEvaluationResponse {
+  .client.api.common.Response commonResponse = 9999;
+}
+
+service Tutorial {
+  rpc UnlockFeature(.client.api.TutorialUnlockFeatureRequest) returns (.client.api.TutorialUnlockFeatureResponse);
+  rpc SetName(.client.api.TutorialSetNameRequest) returns (.client.api.TutorialSetNameResponse);
+  rpc Progress(.client.api.TutorialProgressRequest) returns (.client.api.TutorialProgressResponse);
+  rpc Skip(.client.api.TutorialSkipRequest) returns (.client.api.TutorialSkipResponse);
+  rpc ReadDearnessStory(.client.api.TutorialReadDearnessStoryRequest) returns (.client.api.TutorialReadDearnessStoryResponse);
+  rpc ReceiveIdolCard(.client.api.TutorialReceiveIdolCardRequest) returns (.client.api.TutorialReceiveIdolCardResponse);
+  rpc ProduceStart(.client.api.TutorialProduceStartRequest) returns (.client.api.TutorialProduceStartResponse);
+  rpc ProduceNext(.google.protobuf.Empty) returns (.client.api.TutorialProduceNextResponse);
+  rpc ProduceStepLessonEnd(.client.api.TutorialProduceStepLessonEndRequest) returns (.client.api.TutorialProduceStepLessonEndResponse);
+  rpc ProduceStepPresentReceive(.client.api.TutorialProduceStepPresentReceiveRequest) returns (.client.api.TutorialProduceStepPresentReceiveResponse);
+  rpc ProduceStepAuditionExamEnd(.client.api.TutorialProduceStepAuditionExamEndRequest) returns (.client.api.TutorialProduceStepAuditionExamEndResponse);
+  rpc ProduceStepAuditionEnd(.google.protobuf.Empty) returns (.client.api.TutorialProduceStepAuditionEndResponse);
+  rpc CheckBeforeLiveProduceEvaluation(.google.protobuf.Empty) returns (.client.api.TutorialCheckBeforeLiveProduceEvaluationResponse);
+  rpc ProduceResult(.client.api.TutorialProduceResultRequest) returns (.client.api.TutorialProduceResultResponse);
+}

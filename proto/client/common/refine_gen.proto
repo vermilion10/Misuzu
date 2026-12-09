@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/common/exam_contest_gen.proto";
+import "client/common/exam_gen.proto";
+import "client/enums/idol_card_level_limit_rank_gen.proto";
+import "client/enums/idol_card_potential_rank_gen.proto";
+import "client/enums/refine_action_type_gen.proto";
+import "client/enums/refine_grade_type_gen.proto";
+import "client/enums/refine_step_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message RefineAction {
+  .client.enums.RefineActionType actionType = 1;
+  string actionId = 2;
+}
+
+message RefineLesson {
+  .client.enums.RefineStepType stepType = 1;
+  int32 limitTurn = 2;
+  int32 successThreshold = 3;
+  int32 perfectThreshold = 4;
+  int64 seed = 5;
+  string produceExamGimmickEffectGroupId = 10;
+}
+
+message RefineLessonResult {
+  int32 score = 1;
+  int32 remainingTurn = 2;
+  int32 stamina = 3;
+  repeated string produceDrinkIds = 10;
+}
+
+message RefineHistory {
+  string refineId = 1;
+  string refineName = 2;
+  int32 halfSectionNumber = 3;
+  .client.enums.RefineGradeType refineGradeType = 10;
+  int32 gradeNumber = 11;
+  int64 refineScore = 12;
+  int64 clearedTime = 13;
+  int32 producerLevel = 15;
+  string idolCardId = 20;
+  string idolCardSkinId = 21;
+  .client.enums.IdolCardLevelLimitRank levelLimitRank = 22;
+  .client.enums.IdolCardPotentialRank potentialRank = 23;
+  bool isPrimaStella = 24;
+  repeated .client.common.ProduceCard produceCards = 40;
+  repeated string produceItemIds = 41;
+  repeated string refineParkIds = 42;
+  int32 vocalPermil = 50;
+  int32 dancePermil = 51;
+  int32 visualPermil = 52;
+  int32 maxStamina = 60;
+  repeated .client.common.RefineHistory.Section sections = 100;
+  message Section {
+    int32 sectionNumber = 1;
+    int32 auditionRank = 2;
+    int32 auditionScore = 3;
+    int32 refineScore = 4;
+    .client.common.ExamContestSituation examContestSituation = 99;
+  }
+}

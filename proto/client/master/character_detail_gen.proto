@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/character_detail_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CharacterDetail {
+  string characterId = 1;
+  .client.enums.CharacterDetailType type = 2;
+  string content = 3;
+  int32 order = 4;
+}
+
+message CharacterDetailList {
+  repeated .client.master.CharacterDetail list = 1;
+}

@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceResourceOriginType {
+  ProduceResourceOriginType_Unknown = 0;
+  ProduceResourceOriginType_Produce = 1;
+  ProduceResourceOriginType_IdolCard = 2;
+  ProduceResourceOriginType_SupportCard = 3;
+  ProduceResourceOriginType_MemoryAbility = 4;
+  ProduceResourceOriginType_ProduceCard = 5;
+  ProduceResourceOriginType_ProduceItem = 6;
+  ProduceResourceOriginType_ProduceCustomizeItem = 7;
+  ProduceResourceOriginType_Character = 8;
+  ProduceResourceOriginType_StepAudition = 10;
+  ProduceResourceOriginType_StepEvent = 11;
+  ProduceResourceOriginType_StepPresent = 12;
+  ProduceResourceOriginType_StepShop = 13;
+  ProduceResourceOriginType_ExamGimmick = 14;
+  ProduceResourceOriginType_StepInterval = 15;
+}

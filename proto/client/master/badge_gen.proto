@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/badge_grade_gen.proto";
+import "client/enums/badge_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Badge {
+  string id = 1;
+  string characterId = 2;
+  string name = 3;
+  string description = 4;
+  .client.enums.BadgeType type = 5;
+  string targetId = 6;
+  .client.enums.BadgeGrade grade = 8;
+  string producerRankingId = 50;
+  string targetIdentityName = 100;
+  string targetContentName = 101;
+  string targetGradeName = 102;
+  int32 order = 999;
+}
+
+message BadgeList {
+  repeated .client.master.Badge list = 1;
+}

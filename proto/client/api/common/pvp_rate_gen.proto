@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package client.api.common;
+
+import "client/common/reward_gen.proto";
+import "client/enums/pvp_rate_grade_gen.proto";
+import "client/enums/pvp_rate_season_status_type_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api.Common";
+
+message PvpRateSeasonTop {
+  .client.enums.PvpRateSeasonStatusType statusType = 1;
+  int32 rate = 2;
+  int32 rank = 3;
+  int32 maxDailyPlayCount = 4;
+  int32 remainingDailyPlayCount = 5;
+  int64 currentSeasonStartTime = 6;
+  int64 currentSeasonEndTime = 7;
+  int64 nextSeasonPrepareStartTime = 8;
+}
+
+message PvpRateSeasonResult {
+  int64 seasonStartTime = 1;
+  int64 seasonEndTime = 2;
+  .client.enums.PvpRateGrade beforeGrade = 3;
+  .client.enums.PvpRateGrade afterGrade = 4;
+  int32 rank = 5;
+  int32 rate = 6;
+  repeated .client.common.Reward rewards = 7;
+  .client.enums.PvpRateGrade prevSeasonGrade = 8;
+  bool isNotPlayPrevSeason = 9;
+}

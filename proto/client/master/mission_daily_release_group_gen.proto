@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MissionDailyReleaseGroup {
+  string id = 1;
+  string name = 2;
+  string logoAssetId = 4;
+  string bannerAssetId = 5;
+  string gradientColor1 = 6;
+  string gradientColor2 = 7;
+  string gradientColor3 = 8;
+  string missionPointId = 9;
+  string conditionSetId = 10;
+  bool fromStartTimeUnlock = 12;
+  int64 startTime = 100;
+  int64 endTime = 101;
+}
+
+message MissionDailyReleaseGroupList {
+  repeated .client.master.MissionDailyReleaseGroup list = 1;
+}

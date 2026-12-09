@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceGrowthPanel {
+  string produceGrowthPanelId = 2;
+  int32 level = 3;
+  bool enable = 4;
+}

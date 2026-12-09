@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum RefineStepAuditionStatusType {
+  RefineStepAuditionStatusType_Unknown = 0;
+  RefineStepAuditionStatusType_Start = 1;
+  RefineStepAuditionStatusType_ExamEnd = 2;
+  RefineStepAuditionStatusType_ExamResult = 3;
+  RefineStepAuditionStatusType_End = 4;
+}

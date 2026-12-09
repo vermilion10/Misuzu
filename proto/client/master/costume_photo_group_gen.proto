@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CostumePhotoGroup {
+  string id = 1;
+  string characterId = 2;
+  int32 number = 3;
+  repeated string costumeIds = 4;
+}
+
+message CostumePhotoGroupList {
+  repeated .client.master.CostumePhotoGroup list = 1;
+}

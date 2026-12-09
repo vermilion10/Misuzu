@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message Tour {
+  string id = 1;
+  string name = 2;
+  string titleAssetId = 3;
+  string bannerAssetId = 5;
+  string storyGroupId = 10;
+  string examSettingId = 17;
+  string tourStageTimelineId = 26;
+  string tourMotionId = 35;
+  repeated string aprilFoolAssetIds = 51;
+  int32 order = 103;
+}
+
+message TourList {
+  repeated .client.master.Tour list = 1;
+}

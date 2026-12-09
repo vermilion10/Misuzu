@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/exam_play_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceExamAutoPlayProduceCardEvaluation {
+  .client.enums.ExamPlayType type = 1;
+  string produceCardId = 2;
+  int32 remainingTerm = 3;
+  int32 evaluation = 4;
+}
+
+message ProduceExamAutoPlayProduceCardEvaluationList {
+  repeated .client.master.ProduceExamAutoPlayProduceCardEvaluation list = 1;
+}

@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum PvpRateRivalType {
+  PvpRateRivalType_Unknown = 0;
+  PvpRateRivalType_High = 1;
+  PvpRateRivalType_Middle = 2;
+  PvpRateRivalType_Low = 3;
+}

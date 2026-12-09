@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum LiveType {
+  LiveType_Unknown = 0;
+  LiveType_Normal = 1;
+  LiveType_Panorama = 2;
+}

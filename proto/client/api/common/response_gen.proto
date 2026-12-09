@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package client.api.common;
+
+import "client/api/common/character_gen.proto";
+import "client/api/common/mission_gen.proto";
+import "client/api/common/story_event_gen.proto";
+import "client/api/common/trail_mission_gen.proto";
+import "client/api/common/user_data_gen.proto";
+import "client/common/profile_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Api.Common";
+
+message Response {
+  .client.api.common.UserData updatedData = 1;
+  .client.api.common.UserData deletedData = 2;
+  repeated .client.api.common.Mission clearMissions = 3;
+  repeated .client.common.ProducerLevelUnlock producerLevelUnlocks = 4;
+  repeated .client.api.common.DearnessStoryUnlock dearnessStoryUnlocks = 5;
+  repeated string anotherCostumeIds = 6;
+  repeated string anotherCostumeHeadIds = 7;
+  repeated .client.api.common.StoryEventReward storyEventRewards = 8;
+  repeated .client.api.common.TrailMission clearTrailMissions = 9;
+}

@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message CharacterDearnessStoryGashaCampaign {
+  string characterId = 1;
+  string storyGroupId = 2;
+}
+
+message CharacterDearnessStoryGashaCampaignList {
+  repeated .client.master.CharacterDearnessStoryGashaCampaign list = 1;
+}

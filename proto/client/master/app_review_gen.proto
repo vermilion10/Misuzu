@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/app_review_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message AppReview {
+  .client.enums.AppReviewType type = 1;
+  string conditionSetId = 2;
+  string gashaId = 3;
+  string mainTaskGroupId = 4;
+  int32 mainTaskNumber = 5;
+  string achievementId = 6;
+  int32 achievementProgressThreshold = 7;
+  string produceId = 8;
+}
+
+message AppReviewList {
+  repeated .client.master.AppReview list = 1;
+}

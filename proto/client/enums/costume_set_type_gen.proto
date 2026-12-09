@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum CostumeSetType {
+  CostumeSetType_Unknown = 0;
+  CostumeSetType_Home = 1;
+  CostumeSetType_ProduceSchedule = 2;
+  CostumeSetType_ProduceLive = 3;
+  CostumeSetType_ProduceTraining = 4;
+}

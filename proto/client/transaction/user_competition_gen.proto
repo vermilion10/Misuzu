@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/competition_grade_gen.proto";
+import "client/enums/competition_phase_type_gen.proto";
+import "client/enums/competition_stage_type_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserCompetition {
+  .client.enums.CompetitionGrade grade = 3;
+  .client.enums.CompetitionGrade bestGrade = 4;
+  int64 lastPlayTime = 5;
+  int64 remainingPlayCount = 7;
+  int64 remainingContinueCount = 9;
+  bool isInitializedCurrentSeason = 10;
+  .client.enums.CompetitionStageType stageType = 101;
+  .client.enums.CompetitionPhaseType phaseType = 102;
+  bool isAuto = 103;
+}

@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum IdolCardRarity {
+  IdolCardRarity_Unknown = 0;
+  IdolCardRarity_R = 1;
+  IdolCardRarity_SR = 2;
+  IdolCardRarity_SSR = 3;
+}

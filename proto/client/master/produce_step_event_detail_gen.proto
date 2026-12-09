@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/common/produce_gen.proto";
+import "client/enums/produce_event_character_type_gen.proto";
+import "client/enums/produce_event_suggestion_type_gen.proto";
+import "client/enums/produce_event_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceStepEventDetail {
+  string id = 1;
+  .client.enums.ProduceEventSuggestionType suggestionType = 2;
+  string produceStoryId = 3;
+  string produceStoryGroupId = 20;
+  repeated string produceEffectIds = 4;
+  repeated string produceStepEventSuggestionIds = 5;
+  string supportCardId = 9;
+  .client.enums.ProduceEventType eventType = 12;
+  .client.enums.ProduceEventCharacterType eventCharacterType = 13;
+  bool isBusinessExcellent = 14;
+  repeated .client.common.ProduceDescriptionSegment produceDescriptions = 15;
+}
+
+message ProduceStepEventDetailList {
+  repeated .client.master.ProduceStepEventDetail list = 1;
+}

@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ProduceExamBattleNpcGroup {
+  string id = 1;
+  int32 number = 2;
+  string characterId = 3;
+  string produceExamBattleNpcMobId = 4;
+  int32 scoreMin = 5;
+  int32 scoreMax = 6;
+  int32 vocalPermil = 7;
+  int32 dancePermil = 8;
+  int32 visualPermil = 9;
+  int32 opScorePermil = 10;
+  int32 midScorePermil = 11;
+  int32 edScorePermil = 12;
+}
+
+message ProduceExamBattleNpcGroupList {
+  repeated .client.master.ProduceExamBattleNpcGroup list = 1;
+}

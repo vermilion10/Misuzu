@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/exam_motion_target_type_gen.proto";
+import "client/enums/exam_out_game_motion_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message ExamOutGameMotion {
+  string characterId = 1;
+  .client.enums.ExamMotionTargetType type = 2;
+  .client.enums.ExamOutGameMotionType motionType = 3;
+  int32 number = 4;
+  repeated string facialAssetIds = 5;
+  repeated string bodyAssetIds = 6;
+  string voiceAssetId = 7;
+  string sceneLayoutId = 8;
+  string cameraId = 9;
+  repeated string targetIds = 10;
+}
+
+message ExamOutGameMotionList {
+  repeated .client.master.ExamOutGameMotion list = 1;
+}

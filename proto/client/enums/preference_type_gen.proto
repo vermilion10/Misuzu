@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum PreferenceType {
+  PreferenceType_Unknown = 0;
+  PreferenceType_PhotoButtonExecuteType = 1;
+  PreferenceType_ProduceDisableForceLiveCommon = 2;
+  PreferenceType_ProduceNextIdolAuditionProEasyMode = 3;
+  PreferenceType_ProduceDisableSupportCardEventProduceCardUpgrade = 4;
+}

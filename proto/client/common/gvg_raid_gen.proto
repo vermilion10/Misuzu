@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/common/profile_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message GvgRaidSlot {
+  string mainUserMemoryId = 1;
+  repeated string subUserMemoryIds = 2;
+}
+
+message GvgRaidSetUpDeck {
+  repeated .client.common.GvgRaidSlot slots = 1;
+}
+
+message GvgRaidGuild {
+  string name = 1;
+  .client.common.Achievement achievement = 2;
+  int32 point = 3;
+  int32 rank = 4;
+}

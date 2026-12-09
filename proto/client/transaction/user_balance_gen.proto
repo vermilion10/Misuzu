@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package client.transaction;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserBalance {
+  int32 freeBalance = 1;
+  int32 paidBalance = 2;
+}

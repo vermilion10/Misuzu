@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/common/gasha_gen.proto";
+import "client/enums/link_type_gen.proto";
+import "client/enums/startup_notification_effect_type_gen.proto";
+import "client/enums/startup_notification_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message StartupNotification {
+  string id = 1;
+  .client.enums.StartupNotificationType type = 2;
+  .client.enums.StartupNotificationEffectType effectType = 14;
+  string horizontalMovieAssetId = 3;
+  string verticalMovieAssetId = 4;
+  string linkTitle = 5;
+  .client.enums.LinkType linkType = 6;
+  string linkId = 7;
+  string storyId = 8;
+  string imageAssetId = 9;
+  string noticeId = 10;
+  string shopItemId = 11;
+  int32 shopItemPurchasedCount = 12;
+  int64 shopItemNextResetTime = 13;
+  .client.common.GashaPoint gashaPoint = 15;
+  repeated .client.common.GashaBanner gashaPointBanners = 16;
+  string coinGashaItemId = 17;
+  string exchangeItemId = 18;
+  string playItemId = 22;
+  string freeText = 23;
+  string freeTextTitle = 24;
+  string freeTextCloseButtonText = 25;
+  int32 priority = 99;
+}

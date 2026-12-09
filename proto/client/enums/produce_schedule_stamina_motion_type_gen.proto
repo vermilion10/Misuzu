@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceScheduleStaminaMotionType {
+  ProduceScheduleStaminaMotionType_Unknown = 0;
+  ProduceScheduleStaminaMotionType_Enough = 1;
+  ProduceScheduleStaminaMotionType_NotEnough = 2;
+}

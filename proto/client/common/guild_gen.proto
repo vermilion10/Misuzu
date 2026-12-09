@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package client.common;
+
+import "client/common/profile_gen.proto";
+import "client/common/reward_gen.proto";
+import "client/enums/guild_mission_phase_type_gen.proto";
+import "client/enums/produce_condition_type_gen.proto";
+import "client/enums/result_grade_gen.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Common";
+
+message GuildMission {
+  int32 number = 1;
+  string storyEventGuildMissionId = 2;
+  string produceConditionSetDescription1 = 3;
+  string produceConditionSetDescription2 = 4;
+  string produceConditionSetDescription3 = 5;
+  int32 produceConditionSetCount = 6;
+  int32 threshold = 7;
+  int32 progress = 8;
+  .client.common.Reward reward = 9;
+  bool received = 10;
+  .client.common.SimpleProfile mvpProfile = 11;
+  .client.common.GuildMission.Icon icon = 12;
+  message Icon {
+    .client.enums.ProduceConditionType type = 1;
+    string resourceId1 = 2;
+    string resourceId2 = 3;
+    .client.enums.ResultGrade grade = 4;
+  }
+}
+
+message GuildMissionHistory {
+  int32 number = 1;
+  string storyEventGuildMissionId = 2;
+  .client.common.SimpleProfile profile = 3;
+  .client.enums.GuildMissionPhaseType phaseType = 4;
+  int64 progressedTime = 5;
+}

@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package client.master;
+
+import "client/enums/produce_plan_type_gen.proto";
+import "client/master/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Master";
+
+message MemoryExchangeItem {
+  .client.enums.ProducePlanType planType = 1;
+  string itemId = 2;
+}
+
+message MemoryExchangeItemList {
+  repeated .client.master.MemoryExchangeItem list = 1;
+}

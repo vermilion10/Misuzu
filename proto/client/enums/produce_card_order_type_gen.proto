@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package client.enums;
+
+option csharp_namespace = "Campus.Common.Proto.Client.Enums";
+
+enum ProduceCardOrderType {
+  ProduceCardOrderType_Unknown = 0;
+  ProduceCardOrderType_First = 1;
+  ProduceCardOrderType_Last = 2;
+  ProduceCardOrderType_Random = 3;
+}

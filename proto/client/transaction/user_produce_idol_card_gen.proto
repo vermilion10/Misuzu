@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package client.transaction;
+
+import "client/enums/produce_live_type_gen.proto";
+import "client/master/common/options.proto";
+import "client/transaction/common/options.proto";
+
+option csharp_namespace = "Campus.Common.Proto.Client.Transaction";
+
+message UserProduceIdolCard {
+  string produceId = 2;
+  string idolCardId = 3;
+  int32 clearCount = 5;
+  int32 highestScore = 6;
+  int32 seasonHighestScore = 7;
+  repeated string challengeProduceItemIds = 10;
+  .client.enums.ProduceLiveType liveType = 11;
+  int32 eventHighestScore = 12;
+}
