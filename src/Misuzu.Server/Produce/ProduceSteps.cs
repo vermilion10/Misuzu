@@ -58,6 +58,9 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
             case ProduceProgressStatus.BeforeStepCharacterEvent:
                 run.Progress.Status = ProduceProgressStatus.StepAction;
                 break;
+            case ProduceProgressStatus.CharacterEventFailure:
+                run.Progress.Status = ProduceProgressStatus.CharacterEventFailure;
+                break;
             case ProduceProgressStatus.StepAction:
                 EndStep(run);
                 break;
@@ -174,6 +177,11 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         else if (request.StepType == ProduceStepType.EventActivity)
         {
             p.StepId = ActivityEvent(run) ?? "";
+        }
+        else if (Audition.IsAudition(request.StepType))
+        {
+            Audition.Prepare(run, schedule, request.SelectNumber);
+            run.Transaction.Put(schedule);
         }
         SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.StartStep), logger);
         if (SupportCardEventStep(request.StepType) && EventEngine.NextSupportCardEvent(run, false) is { } supportEvent)
@@ -350,6 +358,70 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         var response = new ProduceStepCustomizeEndResponse();
         response.EffectResults.AddRange(run.EffectResults);
         return response;
+    }
+
+    public ProduceStepAuditionRefreshResponse StepAuditionRefresh(UserTransaction tx, ProduceStepAuditionRefreshRequest request)
+    {
+        var run = Load(tx);
+        if (run.Progress.Status != ProduceProgressStatus.BeforeAuditionRefresh)
+        {
+            throw GameErrorException.Invalid($"audition refresh while {run.Progress.Status}");
+        }
+        var (before, after) = Audition.Refresh(run);
+        run.SaveProgress();
+        var response = new ProduceStepAuditionRefreshResponse { BeforeStamina = before, AfterStamina = after };
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceStepAuditionStartResponse StepAuditionStart(UserTransaction tx, ProduceStepAuditionStartRequest request)
+    {
+        var run = Load(tx);
+        RequireAudition(run);
+        Audition.Start(run);
+        run.SaveProgress();
+        var response = new ProduceStepAuditionStartResponse();
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceStepAuditionEndExamBattleResponse StepAuditionEndExamBattle(UserTransaction tx, ProduceStepAuditionEndExamBattleRequest request)
+    {
+        var run = Load(tx);
+        RequireAudition(run);
+        Audition.EndExamBattle(run, request.Result ?? new ExamBattleResult(), request.NpcResults.Select(n => (n.Number, n.Score)));
+        run.SaveProgress();
+        return new ProduceStepAuditionEndExamBattleResponse();
+    }
+
+    public ProduceContinueResponse Continue(UserTransaction tx, ProduceContinueRequest request)
+    {
+        var run = Load(tx);
+        RequireAudition(run);
+        Audition.Continue(run, request.AuditionStepSelectNumber);
+        run.SaveProgress();
+        return new ProduceContinueResponse();
+    }
+
+    public ProduceStepAuditionEndResponse StepAuditionEnd(UserTransaction tx, ProduceStepAuditionEndRequest request)
+    {
+        var run = Load(tx);
+        RequireAudition(run);
+        var (rewards, memoryRewards) = Audition.End(run);
+        run.SaveProgress();
+        var response = new ProduceStepAuditionEndResponse();
+        response.RewardResults.AddRange(rewards);
+        response.MemoryRewardResults.AddRange(memoryRewards);
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    private static void RequireAudition(ProduceRun run)
+    {
+        if (run.Progress.Status != ProduceProgressStatus.StepAction || !Audition.IsAudition(run.Progress.StepType))
+        {
+            throw GameErrorException.Invalid($"audition action while {run.Progress.Status} {run.Progress.StepType}");
+        }
     }
 
     private string? ActivityEvent(ProduceRun run)

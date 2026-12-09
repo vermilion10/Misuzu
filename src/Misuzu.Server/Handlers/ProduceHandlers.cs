@@ -30,6 +30,11 @@ public static class ProduceHandlers
         dispatcher.Map<ProduceStepCustomizeStartRequest>("/client.api.Produce/StepCustomizeStart", (request, tx) => steps.StepCustomizeStart(tx, request));
         dispatcher.Map<ProduceStepCustomizeSelectRequest>("/client.api.Produce/StepCustomizeSelect", (request, tx) => steps.StepCustomizeSelect(tx, request));
         dispatcher.Map<ProduceStepCustomizeEndRequest>("/client.api.Produce/StepCustomizeEnd", (request, tx) => steps.StepCustomizeEnd(tx, request));
+        dispatcher.Map<ProduceStepAuditionRefreshRequest>("/client.api.Produce/StepAuditionRefresh", (request, tx) => steps.StepAuditionRefresh(tx, request));
+        dispatcher.Map<ProduceStepAuditionStartRequest>("/client.api.Produce/StepAuditionStart", (request, tx) => steps.StepAuditionStart(tx, request));
+        dispatcher.Map<ProduceStepAuditionEndExamBattleRequest>("/client.api.Produce/StepAuditionEndExamBattle", (request, tx) => steps.StepAuditionEndExamBattle(tx, request));
+        dispatcher.Map<ProduceContinueRequest>("/client.api.Produce/Continue", (request, tx) => steps.Continue(tx, request));
+        dispatcher.Map<ProduceStepAuditionEndRequest>("/client.api.Produce/StepAuditionEnd", (request, tx) => steps.StepAuditionEnd(tx, request));
         dispatcher.Map<ProduceStepRefreshRequest>("/client.api.Produce/StepRefresh", (request, tx) => steps.StepRefresh(tx, request));
     }
 }
