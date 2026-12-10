@@ -1,5 +1,6 @@
 using Campus.Common.Proto.Client.Enums;
 using Campus.Common.Proto.Client.Transaction;
+using Common = Campus.Common.Proto.Client.Common;
 
 namespace Misuzu.Server.State;
 
@@ -44,5 +45,18 @@ public static class Counters
         count.UpdatedTime = tx.Now.ToUnixTimeMilliseconds();
         tx.Put(count);
         return count;
+    }
+}
+
+public static class Grants
+{
+    public static Common.RewardResult Item(UserTransaction tx, string itemId, int quantity)
+    {
+        var now = tx.Now.ToUnixTimeMilliseconds();
+        var before = tx.All<UserItem>().Where(i => i.ItemId == itemId && (i.ExpiryTime == 0 || i.ExpiryTime > now)).Sum(i => i.Quantity);
+        var stack = tx.All<UserItem>().FirstOrDefault(i => i.ItemId == itemId && i.ExpiryTime == 0) ?? new UserItem { ItemId = itemId };
+        stack.Quantity += quantity;
+        tx.Put(stack);
+        return new Common.RewardResult { ResourceType = ResourceType.Item, ResourceId = itemId, Quantity = quantity, BeforeQuantity = before, AfterQuantity = before + quantity, IsNew = before == 0 };
     }
 }

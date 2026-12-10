@@ -1,3 +1,4 @@
+using Google.Protobuf.WellKnownTypes;
 using Campus.Common.Proto.Client.Api;
 using Misuzu.Server.Produce;
 using Misuzu.Server.State;
@@ -35,6 +36,17 @@ public static class ProduceHandlers
         dispatcher.Map<ProduceStepAuditionEndExamBattleRequest>("/client.api.Produce/StepAuditionEndExamBattle", (request, tx) => steps.StepAuditionEndExamBattle(tx, request));
         dispatcher.Map<ProduceContinueRequest>("/client.api.Produce/Continue", (request, tx) => steps.Continue(tx, request));
         dispatcher.Map<ProduceStepAuditionEndRequest>("/client.api.Produce/StepAuditionEnd", (request, tx) => steps.StepAuditionEnd(tx, request));
+        dispatcher.Map<ProduceStartBeforeLiveEvaluationRequest>("/client.api.Produce/StartBeforeLiveEvaluation", (request, tx) => steps.StartBeforeLiveEvaluation(tx, request));
+        dispatcher.Map<ProduceEndBeforeLiveEvaluationRequest>("/client.api.Produce/EndBeforeLiveEvaluation", (request, tx) => steps.EndBeforeLiveEvaluation(tx, request));
+        dispatcher.Map<ProduceReadDearnessStoryRequest>("/client.api.Produce/ReadDearnessStory", (request, tx) => steps.ReadDearnessStory(tx, request));
+        dispatcher.Map<ProduceEndRequest>("/client.api.Produce/End", (request, tx) => steps.End(tx, request));
+        dispatcher.Map<ProduceRerollMemoryRequest>("/client.api.Produce/RerollMemory", (request, tx) => steps.RerollMemory(tx, request));
+        dispatcher.Map<ProduceResultRequest>("/client.api.Produce/Result", (request, tx) => steps.Result(tx, request));
+        dispatcher.Map<ProduceExcludeProduceCardRequest>("/client.api.Produce/ExcludeProduceCard", (request, tx) => steps.ExcludeProduceCard(tx, request));
+        dispatcher.Map<ProduceStepShopRerollRequest>("/client.api.Produce/StepShopReroll", (request, tx) => steps.StepShopReroll(tx, request));
+        dispatcher.Map<ProduceSaveRequest>("/client.api.Produce/Save", (request, tx) => steps.Save(tx, request));
+        dispatcher.Map<ProduceCheckProgressRequest>("/client.api.Produce/CheckProgress", (request, tx) => steps.CheckProgress(tx, request));
+        dispatcher.Map<Empty>("/client.api.Produce/Retire", (_, tx) => steps.Retire(tx));
         dispatcher.Map<ProduceStepRefreshRequest>("/client.api.Produce/StepRefresh", (request, tx) => steps.StepRefresh(tx, request));
     }
 }

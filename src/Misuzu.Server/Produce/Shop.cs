@@ -20,12 +20,42 @@ public static class Shop
     {
         var layout = ProduceLayouts.For(run.Progress.ProduceId);
         var slot = layout is null ? 1 : layout.Take(run.Progress.StepNumber).Count(w => w.Steps.Contains(ProduceStepType.Shop));
-        run.Progress.StepId = $"shop-{run.Progress.ProduceId.Replace('-', '_')}-{slot:00}";
+        run.Progress.StepId = $"shop-{ProduceLayouts.SharedContentId(run.Progress.ProduceId)}-{slot:00}";
     }
 
     public static void Start(ProduceRun run)
     {
         run.Transaction.DeleteAll(UserTables.For<UserProduceProgressShop>());
+        var position = StockGoods(run);
+        var p = run.Progress;
+        var upgrade = p.ShopProduceCardUpgradePrice > 0 ? p.ShopProduceCardUpgradePrice : ServicePrice;
+        var delete = p.ShopProduceCardDeletePrice > 0 ? p.ShopProduceCardDeletePrice : ServicePrice;
+        Put(run, new UserProduceProgressShop { PositionNumber = position++, ResourceType = ProduceResourceType.CardUpgrade, Price = upgrade, NextPrice = upgrade + ServicePriceStep }, false);
+        Put(run, new UserProduceProgressShop { PositionNumber = position, ResourceType = ProduceResourceType.CardDelete, Price = delete, NextPrice = delete + ServicePriceStep }, false);
+        p.InProgressStep = true;
+    }
+
+    public static void Reroll(ProduceRun run)
+    {
+        var p = run.Progress;
+        if (run.Progress.StepType != ProduceStepType.Shop || !p.InProgressStep)
+        {
+            throw GameErrorException.Invalid($"shop reroll during {p.StepType}");
+        }
+        if (p.ShopRemainRerollCount <= 0)
+        {
+            throw GameErrorException.Invalid("no shop rerolls left");
+        }
+        foreach (var row in run.Transaction.All<UserProduceProgressShop>().Where(r => r.ResourceType is ProduceResourceType.ProduceCard or ProduceResourceType.ProduceDrink).ToList())
+        {
+            run.Transaction.Delete(row);
+        }
+        StockGoods(run);
+        p.ShopRemainRerollCount--;
+    }
+
+    private static int StockGoods(ProduceRun run)
+    {
         var period = Business.Period(run);
         var position = 1;
         foreach (var card in RewardPools.RandomCards(run, CardSlots, period, CardUpgradePermil))
@@ -36,12 +66,7 @@ public static class Shop
         {
             Put(run, new UserProduceProgressShop { PositionNumber = position++, ResourceType = ProduceResourceType.ProduceDrink, ResourceId = drink.ResourceId, Price = DrinkPrice(run, drink.ResourceId) }, true);
         }
-        var p = run.Progress;
-        var upgrade = p.ShopProduceCardUpgradePrice > 0 ? p.ShopProduceCardUpgradePrice : ServicePrice;
-        var delete = p.ShopProduceCardDeletePrice > 0 ? p.ShopProduceCardDeletePrice : ServicePrice;
-        Put(run, new UserProduceProgressShop { PositionNumber = position++, ResourceType = ProduceResourceType.CardUpgrade, Price = upgrade, NextPrice = upgrade + ServicePriceStep }, false);
-        Put(run, new UserProduceProgressShop { PositionNumber = position, ResourceType = ProduceResourceType.CardDelete, Price = delete, NextPrice = delete + ServicePriceStep }, false);
-        p.InProgressStep = true;
+        return position;
     }
 
     public static (ProduceRewardResult? Provided, int Before, int After) Buy(ProduceRun run, int positionNumber, int deckIndex)
@@ -52,6 +77,10 @@ public static class Shop
         if (row.Purchased)
         {
             throw GameErrorException.Invalid($"shop item {positionNumber} was already bought");
+        }
+        if (row.ResourceType == ProduceResourceType.ProduceDrink && p.ProduceDrinkIds.Count >= run.DrinkLimit)
+        {
+            throw GameErrorException.Invalid($"drink slots are full ({p.ProduceDrinkIds.Count}/{run.DrinkLimit})");
         }
         var price = row.Price * (1000 - row.DiscountPermil) / 1000;
         if (p.ProducePoint < price)
@@ -72,7 +101,7 @@ public static class Shop
             case ProduceResourceType.CardUpgrade:
             {
                 var card = DeckCard(run, deckIndex);
-                if (run.Master.Find<Master.ProduceCard>(card.ProduceCardId, card.UpgradeCount + 1) is null)
+                if (card.UpgradeCount >= 1 || run.Master.Find<Master.ProduceCard>(card.ProduceCardId, card.UpgradeCount + 1) is null)
                 {
                     throw GameErrorException.Invalid($"{card.ProduceCardId} cannot be upgraded");
                 }

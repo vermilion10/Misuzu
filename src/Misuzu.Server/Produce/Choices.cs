@@ -7,16 +7,23 @@ namespace Misuzu.Server.Produce;
 
 public static class Choices
 {
+    private const int OfferCount = 3;
+
     public static bool IsChoice(Master.ProduceEffect effect)
     {
-        return effect.PickRangeType == ProducePickRangeType.Select
-            && effect.ProduceEffectType is ProduceEffectType.ProduceRewardSet or ProduceEffectType.ProduceCardUpgrade or ProduceEffectType.ProduceCardDelete;
+        return IsCardChange(effect.ProduceEffectType)
+            || (effect.PickRangeType == ProducePickRangeType.Select
+                && effect.ProduceEffectType is ProduceEffectType.ProduceRewardSet or ProduceEffectType.ProduceCardUpgrade or ProduceEffectType.ProduceCardDelete);
     }
 
     public static bool HasPendingChoice(ProduceRun run)
     {
-        return run.Transaction.All<UserProduceProgressEffect>().Any(e => e.PickRangeType == ProducePickRangeType.Select);
+        return run.Transaction.All<UserProduceProgressEffect>().Any(IsPending);
     }
+
+    private static bool IsCardChange(ProduceEffectType type) => type is ProduceEffectType.ProduceCardChange or ProduceEffectType.ProduceCardChangeSelect;
+
+    private static bool IsPending(UserProduceProgressEffect row) => row.PickRangeType == ProducePickRangeType.Select || IsCardChange(row.Type);
 
     public static bool TryHandle(ProduceRun run, Master.ProduceEffect effect, ProduceTriggerOrigin origin, ProduceEffectResult result)
     {
@@ -76,16 +83,83 @@ public static class Choices
                 }
                 return true;
             }
+            case ProduceEffectType.ProduceCardChange:
+            case ProduceEffectType.ProduceCardChangeSelect:
+                QueueCardChange(run, effect, origin, result);
+                return true;
             default:
                 return false;
         }
     }
 
-    public static IReadOnlyList<ProduceEffectResult> Activate(ProduceRun run, IReadOnlyList<int> pickIndexes, ILogger? logger)
+    private static void QueueCardChange(ProduceRun run, Master.ProduceEffect effect, ProduceTriggerOrigin origin, ProduceEffectResult result)
+    {
+        result.EffectValue = 0;
+        var search = effect.ProduceCardSearchId;
+        var targets = DeckIndexes(run, c => search.Length == 0 || run.Master.All<Master.ProduceCard>().FirstOrDefault(m => m.Id == c.ProduceCardId && m.UpgradeCount == c.UpgradeCount) is not { } card || CardSearch.Matches(run, search, card)).ToList();
+        var offered = RewardPools.Offer(run, effect);
+        if (targets.Count == 0 || offered.Count == 0)
+        {
+            return;
+        }
+        var row = Row(effect, origin, result);
+        row.PickCountMin = 1;
+        row.PickCountMax = 1;
+        row.IsNext = !HasPendingChoice(run);
+        if (effect.ProduceEffectType == ProduceEffectType.ProduceCardChangeSelect)
+        {
+            row.PickRangeType = ProducePickRangeType.Select;
+            row.Rewards.AddRange(offered.Take(OfferCount));
+            row.PickIndexes.AddRange(Enumerable.Range(0, row.Rewards.Count));
+            row.PickIndexes2.AddRange(targets);
+        }
+        else
+        {
+            row.PickRangeType = effect.PickRangeType == ProducePickRangeType.Unknown ? ProducePickRangeType.Random : effect.PickRangeType;
+            var reward = offered[0];
+            if (row.PickRangeType == ProducePickRangeType.Random)
+            {
+                var target = targets[run.Random.Next(targets.Count)];
+                reward.ResourceLevel = run.ActiveDeck()[target].UpgradeCount;
+                row.PickIndexes.Add(target);
+            }
+            else
+            {
+                row.PickIndexes.AddRange(targets);
+            }
+            row.Rewards.Add(reward);
+        }
+        run.Transaction.Put(row);
+        run.DiscardEffectResult(result);
+    }
+
+    private static void ChangeCard(ProduceRun run, ProduceEffectResult result, int deckIndex, UserProduceProgressEffect.Types.Reward reward)
+    {
+        var deck = run.ActiveDeck();
+        if (deckIndex < 0 || deckIndex >= deck.Count)
+        {
+            throw GameErrorException.Invalid($"deck index {deckIndex}");
+        }
+        var old = deck[deckIndex];
+        old.Deleted = true;
+        run.Transaction.Put(old);
+        var added = run.AddCard(reward.ResourceId, old.UpgradeCount, ProduceResourceOriginType.Unknown);
+        result.BeforeProduceCards.Add(new ProduceCard { Id = old.ProduceCardId, UpgradeCount = old.UpgradeCount });
+        result.AfterProduceCards.Add(new ProduceCard { Id = added.ProduceCardId, UpgradeCount = added.UpgradeCount });
+    }
+
+    public static IReadOnlyList<ProduceEffectResult> Activate(ProduceRun run, IReadOnlyList<int> pickIndexes, IReadOnlyList<int> pickIndexes2, ILogger? logger)
     {
         var rows = run.Transaction.All<UserProduceProgressEffect>().OrderBy(e => e.Number).ToList();
-        var pending = rows.FirstOrDefault(e => e.PickRangeType == ProducePickRangeType.Select)
-            ?? throw GameErrorException.Invalid("no effect is waiting for a choice");
+        var pending = rows.FirstOrDefault(IsPending);
+        if (pending is null)
+        {
+            if (rows.Count == 0)
+            {
+                throw GameErrorException.Invalid("no effect is waiting for a choice");
+            }
+            return rows.Select(row => ApplyQueued(run, row, logger)).ToList();
+        }
         var picks = pickIndexes.Where(i => pending.PickIndexes.Contains(i)).Distinct().ToList();
         if (picks.Count < pending.PickCountMin || (pending.PickCountMax > 0 && picks.Count > pending.PickCountMax))
         {
@@ -97,6 +171,7 @@ public static class Choices
             results.Add(ApplyQueued(run, row, logger));
         }
         var result = Snapshot(run, pending);
+        run.Transaction.Delete(pending);
         switch (pending.Type)
         {
             case ProduceEffectType.ProduceRewardSet:
@@ -119,13 +194,24 @@ public static class Choices
                     run.Transaction.Put(deck[index]);
                 }
                 break;
+            case ProduceEffectType.ProduceCardChange:
+                ChangeCard(run, result, picks[0], pending.Rewards[0]);
+                break;
+            case ProduceEffectType.ProduceCardChangeSelect:
+                var target = pickIndexes2.FirstOrDefault(i => pending.PickIndexes2.Contains(i), -1);
+                if (target < 0 || picks[0] >= pending.Rewards.Count)
+                {
+                    throw GameErrorException.Invalid($"card change pick {string.Join(",", pickIndexes)} / {string.Join(",", pickIndexes2)}");
+                }
+                ChangeCard(run, result, target, pending.Rewards[picks[0]]);
+                break;
         }
-        run.Transaction.Delete(pending);
         After(run, result);
         results.Add(result);
-        foreach (var row in rows.Where(r => r.Number > pending.Number))
+        var queued = run.Transaction.All<UserProduceProgressEffect>().OrderBy(e => e.Number).ToList();
+        foreach (var row in queued)
         {
-            if (row.PickRangeType == ProducePickRangeType.Select)
+            if (IsPending(row))
             {
                 row.IsNext = true;
                 run.Transaction.Put(row);
@@ -136,17 +222,91 @@ public static class Choices
         return results;
     }
 
+    public static void Exclude(ProduceRun run, int pickIndex)
+    {
+        var p = run.Progress;
+        if (p.ProduceCardRemainExcludeCount <= 0)
+        {
+            throw GameErrorException.Invalid("no card exclusions left");
+        }
+        var pending = run.Transaction.All<UserProduceProgressEffect>().Where(e => e.PickRangeType == ProducePickRangeType.Select && e.Type is ProduceEffectType.ProduceRewardSet or ProduceEffectType.ProduceCardChangeSelect)
+            .OrderBy(e => e.Number).FirstOrDefault();
+        if (pending is not null)
+        {
+            if (pickIndex < 0 || pickIndex >= pending.Rewards.Count || pending.Rewards[pickIndex].ResourceType != ProduceResourceType.ProduceCard)
+            {
+                throw GameErrorException.Invalid($"exclude index {pickIndex}");
+            }
+            var effect = run.Master.Get<Master.ProduceEffect>(pending.ProduceEffectId);
+            var replacement = Replacement(run, pending.Rewards.Select(r => r.ResourceId), pending.Rewards[pickIndex].ResourceId, () => RewardPools.Offer(run, effect));
+            p.ExcludeProduceCardIds.Add(pending.Rewards[pickIndex].ResourceId);
+            if (replacement is null)
+            {
+                pending.Rewards.RemoveAt(pickIndex);
+                pending.PickIndexes.Clear();
+                pending.PickIndexes.AddRange(Enumerable.Range(0, pending.Rewards.Count));
+            }
+            else
+            {
+                pending.Rewards[pickIndex] = replacement;
+            }
+            run.Transaction.Put(pending);
+        }
+        else
+        {
+            var present = run.Transaction.All<UserProduceProgressPresent>().Where(r => !r.Received && r.DisplayType == ProduceDisplayType.Choice && r.Rewards.Count > 0 && r.Rewards.All(w => w.ResourceType == ProduceResourceType.ProduceCard))
+                .OrderBy(r => r.PositionNumber).FirstOrDefault()
+                ?? throw GameErrorException.Invalid("no card offer to exclude from");
+            if (pickIndex < 0 || pickIndex >= present.Rewards.Count)
+            {
+                throw GameErrorException.Invalid($"exclude index {pickIndex}");
+            }
+            var excluded = present.Rewards[pickIndex].ResourceId;
+            var replacement = Replacement(run, present.Rewards.Select(r => r.ResourceId), excluded, () => RewardPools.RandomCards(run, OfferCount, Business.Period(run), 600));
+            p.ExcludeProduceCardIds.Add(excluded);
+            if (replacement is null)
+            {
+                present.Rewards.RemoveAt(pickIndex);
+            }
+            else
+            {
+                present.Rewards[pickIndex] = new UserProduceProgressPresent.Types.Reward { ResourceType = replacement.ResourceType, ResourceId = replacement.ResourceId, ResourceLevel = replacement.ResourceLevel, Quantity = Math.Max(1, replacement.Quantity) };
+            }
+            present.RewardCount = present.Rewards.Count;
+            run.Transaction.Put(present);
+        }
+        p.ProduceCardRemainExcludeCount--;
+    }
+
+    private static UserProduceProgressEffect.Types.Reward? Replacement(ProduceRun run, IEnumerable<string> offered, string excluded, Func<List<UserProduceProgressEffect.Types.Reward>> draw)
+    {
+        var taken = offered.Append(excluded).ToHashSet(StringComparer.Ordinal);
+        for (var attempt = 0; attempt < 8; attempt++)
+        {
+            var candidate = draw().FirstOrDefault(r => r.ResourceType == ProduceResourceType.ProduceCard && !taken.Contains(r.ResourceId));
+            if (candidate is not null)
+            {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
     public static void Reroll(ProduceRun run)
     {
         var p = run.Progress;
         var pending = run.Transaction.All<UserProduceProgressEffect>().Where(e => e.PickRangeType == ProducePickRangeType.Select).OrderBy(e => e.Number).FirstOrDefault()
             ?? throw GameErrorException.Invalid("no choice to reroll");
-        if (pending.Type != ProduceEffectType.ProduceRewardSet || p.ProduceCardRemainSelectRerollCount <= 0)
+        if (pending.Type is not (ProduceEffectType.ProduceRewardSet or ProduceEffectType.ProduceCardChangeSelect) || p.ProduceCardRemainSelectRerollCount <= 0)
         {
             throw GameErrorException.Invalid("this choice cannot be rerolled");
         }
         var effect = run.Master.Get<Master.ProduceEffect>(pending.ProduceEffectId);
         var offered = RewardPools.Offer(run, effect);
+        if (pending.Type == ProduceEffectType.ProduceCardChangeSelect)
+        {
+            offered = offered.Take(OfferCount).ToList();
+        }
         pending.Rewards.Clear();
         pending.Rewards.AddRange(offered);
         pending.PickIndexes.Clear();
@@ -192,7 +352,7 @@ public static class Choices
                 run.AddCard(reward.ResourceId, reward.ResourceLevel, origin);
                 break;
             case ProduceResourceType.ProduceDrink:
-                if (p.ProduceDrinkGetDisableTurn > 0) return null;
+                if (p.ProduceDrinkGetDisableTurn > 0 || p.ProduceDrinkIds.Count >= run.DrinkLimit) return null;
                 p.ProduceDrinkIds.Add(reward.ResourceId);
                 break;
             case ProduceResourceType.ProduceItem:
@@ -319,7 +479,7 @@ public static class Choices
 
     private static bool CanUpgrade(ProduceRun run, UserProduceProgressProduceCard card)
     {
-        return run.Master.Find<Master.ProduceCard>(card.ProduceCardId, card.UpgradeCount + 1) is not null;
+        return card.UpgradeCount < 1 && run.Master.Find<Master.ProduceCard>(card.ProduceCardId, card.UpgradeCount + 1) is not null;
     }
 
     private static void Upgrade(ProduceRun run, int index, ProduceEffectResult result)

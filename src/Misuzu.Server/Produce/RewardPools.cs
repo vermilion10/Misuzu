@@ -94,6 +94,7 @@ public static class RewardPools
             .Where(c => c.PlanType == ProducePlanType.Common || c.PlanType == plan)
             .Where(c => c.UnlockProducerLevel <= run.Progress.ProducerLevel)
             .Where(c => category == ProduceCardCategory.Unknown || c.Category == category)
+            .Where(c => !run.Progress.ExcludeProduceCardIds.Contains(c.Id))
             .Where(c => examGroup is null || c.EffectGroupIds.Any(g => g.EndsWith(examGroup, StringComparison.Ordinal) || g.Contains(examGroup + "-", StringComparison.Ordinal)))
             .ToList();
         var picked = new List<UserProduceProgressEffect.Types.Reward>();

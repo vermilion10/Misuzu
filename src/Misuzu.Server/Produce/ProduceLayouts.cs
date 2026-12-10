@@ -35,6 +35,20 @@ public static class ProduceLayouts
             Week(Present, Activity), Lesson(3), Week(Business), new([Present, Shop, Refresh, Customize]), Lesson(3), Week(Business), Lesson(3), new([Activity, Shop, Refresh, Customize]),
             Audition(ProduceStepType.AuditionFinal, 4),
         ],
+        ["produce-005"] =
+        [
+            Lesson(1), Week(Business), Week(Present, Activity), Lesson(1), Week(Business), Week(Activity, Shop), Week(Business), Refreshable(Customize),
+            Audition(ProduceStepType.AuditionMid1, 3),
+            Week(Present, Activity), Lesson(2), Week(Business), Week(Present, Activity, Shop), Lesson(2), Week(Business), Refreshable(Customize),
+            Audition(ProduceStepType.AuditionMid2, 3),
+            Week(Present, Activity), Lesson(3), Week(Business), new([Present, Shop, Refresh, Customize]), Lesson(3), Week(Business), Lesson(3), new([Activity, Shop, Refresh, Customize]),
+            Audition(ProduceStepType.AuditionFinal, 4),
+        ],
+    };
+
+    private static readonly Dictionary<string, string> SharedContent = new(StringComparer.Ordinal)
+    {
+        ["produce-005"] = "produce-004",
     };
 
     public static LayoutWeek[]? For(string produceId)
@@ -42,10 +56,15 @@ public static class ProduceLayouts
         return Layouts.GetValueOrDefault(produceId);
     }
 
+    public static string SharedContentId(string produceId)
+    {
+        return SharedContent.GetValueOrDefault(produceId, produceId).Replace('-', '_');
+    }
+
     public static int SelfLessonProducePoint(int progressLevel) => 15 + 5 * Math.Max(1, progressLevel);
 
     public static string SelfLessonId(string produceId, int period, bool sp)
     {
-        return $"self_lesson-{produceId.Replace('-', '_')}-{period:00}-{(sp ? "sp" : "normal")}";
+        return $"self_lesson-{SharedContentId(produceId)}-{period:00}-{(sp ? "sp" : "normal")}";
     }
 }

@@ -81,6 +81,7 @@ public static class Effects
             case ProduceEffectType.StaminaReduceValueUp: p.StaminaReduceValueRatePermil += value; break;
             case ProduceEffectType.StaminaReduceValueDown: p.StaminaReduceValueRatePermil -= value; break;
             case ProduceEffectType.AuditionParameterBonusMultiple: p.AuditionEffectParameterBonusPermil += value; break;
+            case ProduceEffectType.StarPermilUp: p.StarPermil += value; break;
             case ProduceEffectType.LessonSpChangeRatePermilAddition:
                 p.LessonVocalSpChangeRatePermil += value;
                 p.LessonDanceSpChangeRatePermil += value;

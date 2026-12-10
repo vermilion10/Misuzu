@@ -103,7 +103,8 @@ public static class Audition
             var gain = Math.Min(baseline / 2, (int)Math.Round(Math.Sqrt(score)));
             var bonus = gain * run.GrowthRate(type) / 1000;
             var extra = (gain + bonus) * p.AuditionParameterGrowthRatePermil / 1000;
-            run.AddParameter(type, gain + bonus + extra);
+            var applied = run.AddParameter(type, gain + bonus + extra);
+            (gain, bonus, extra) = ProduceRun.FitGrowth(gain, bonus, extra, applied);
             switch (type)
             {
                 case ProduceParameterType.Vocal:
@@ -226,6 +227,7 @@ public static class Audition
         }
         else if (!success)
         {
+            p.IsFailedProduce = true;
             var story = EventEngine.CharacterEvent(run, "after-audition-mid-failure");
             if (story is not null)
             {

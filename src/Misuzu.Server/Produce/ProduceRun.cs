@@ -133,21 +133,38 @@ public sealed class ProduceRun
 
     public int ParameterLimit => Produce.IdolCardParameterGrowthLimit;
 
-    public void AddParameter(ProduceParameterType type, int amount)
+    public int AddParameter(ProduceParameterType type, int amount)
     {
         var limit = ParameterLimit;
+        int before;
+        int after;
         switch (type)
         {
             case ProduceParameterType.Vocal:
-                Progress.Vocal = Math.Clamp(Progress.Vocal + amount, 0, limit + Progress.VocalAdditionalLimit);
+                before = Progress.Vocal;
+                after = Progress.Vocal = amount < 0 ? Math.Max(0, before + amount) : Math.Clamp(before + amount, 0, Math.Max(before, limit + Progress.VocalAdditionalLimit));
                 break;
             case ProduceParameterType.Dance:
-                Progress.Dance = Math.Clamp(Progress.Dance + amount, 0, limit + Progress.DanceAdditionalLimit);
+                before = Progress.Dance;
+                after = Progress.Dance = amount < 0 ? Math.Max(0, before + amount) : Math.Clamp(before + amount, 0, Math.Max(before, limit + Progress.DanceAdditionalLimit));
                 break;
             case ProduceParameterType.Visual:
-                Progress.Visual = Math.Clamp(Progress.Visual + amount, 0, limit + Progress.VisualAdditionalLimit);
+                before = Progress.Visual;
+                after = Progress.Visual = amount < 0 ? Math.Max(0, before + amount) : Math.Clamp(before + amount, 0, Math.Max(before, limit + Progress.VisualAdditionalLimit));
                 break;
+            default:
+                return 0;
         }
+        return after - before;
+    }
+
+    public static (int Gain, int Bonus, int Extra) FitGrowth(int gain, int bonus, int extra, int applied)
+    {
+        var over = gain + bonus + extra - applied;
+        var cut = Math.Min(extra, over); extra -= cut; over -= cut;
+        cut = Math.Min(bonus, over); bonus -= cut; over -= cut;
+        gain -= Math.Min(gain, over);
+        return (gain, bonus, extra);
     }
 
     public int GrowthRate(ProduceParameterType type) => type switch

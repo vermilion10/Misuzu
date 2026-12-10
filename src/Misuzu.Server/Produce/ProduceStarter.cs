@@ -198,8 +198,12 @@ public static class ProduceStarter
         var upgraded = master.All<Master.IdolCardLevelLimitStatusUp>()
             .Any(r => r.Id == card.IdolCardLevelLimitStatusUpId && (int)r.Rank <= (int)owned.LevelLimitRank && r.EffectTypes.Contains(IdolCardLevelLimitEffectType.ProduceCardUpgrade));
         yield return new UserProduceProgressProduceCard { Number = 1, ProduceCardId = card.ProduceCardId, UpgradeCount = upgraded ? 1 : 0, OriginType = ProduceResourceOriginType.IdolCard };
-        var deckId = master.All<Master.ProduceInitialDeck>().FirstOrDefault(d => d.ProduceId == produce.Id && d.ExamEffectType == card.ExamEffectType)?.ExamInitialDeckId ?? card.ExamInitialDeckId;
         var number = 2;
+        if (card.SecondProduceCardId.Length > 0)
+        {
+            yield return new UserProduceProgressProduceCard { Number = number++, ProduceCardId = card.SecondProduceCardId, UpgradeCount = upgraded ? 1 : 0, OriginType = ProduceResourceOriginType.IdolCard };
+        }
+        var deckId = master.All<Master.ProduceInitialDeck>().FirstOrDefault(d => d.ProduceId == produce.Id && d.ExamEffectType == card.ExamEffectType)?.ExamInitialDeckId ?? card.ExamInitialDeckId;
         foreach (var id in master.Find<Master.ExamInitialDeck>(deckId)?.ProduceCardIds ?? [])
         {
             yield return new UserProduceProgressProduceCard { Number = number++, ProduceCardId = id, OriginType = ProduceResourceOriginType.Produce };

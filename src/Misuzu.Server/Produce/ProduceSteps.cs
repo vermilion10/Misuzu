@@ -59,7 +59,9 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
                 run.Progress.Status = ProduceProgressStatus.StepAction;
                 break;
             case ProduceProgressStatus.CharacterEventFailure:
-                run.Progress.Status = ProduceProgressStatus.CharacterEventFailure;
+            case ProduceProgressStatus.CharacterEventEnding:
+            case ProduceProgressStatus.IdolCardEvent:
+                Ending.AfterEvent(run, status);
                 break;
             case ProduceProgressStatus.StepAction:
                 EndStep(run);
@@ -77,7 +79,7 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
     public ProduceActivateEffectResponse ActivateEffect(UserTransaction tx, ProduceActivateEffectRequest request)
     {
         var run = Load(tx);
-        var results = Choices.Activate(run, request.PickIndexes, logger);
+        var results = Choices.Activate(run, request.PickIndexes, request.PickIndexes2, logger);
         run.SaveProgress();
         var response = new ProduceActivateEffectResponse();
         response.EffectResults.AddRange(results);
@@ -220,20 +222,22 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         var lesson = CurrentSelfLesson(run);
         var kind = SelfLesson(p.StepType)!.Value;
         var bonus = lesson.Parameter * run.GrowthRate(kind.Parameter) / 1000;
-        run.AddParameter(kind.Parameter, lesson.Parameter + bonus);
+        var applied = run.AddParameter(kind.Parameter, lesson.Parameter + bonus);
+        var (gain, fitted, _) = ProduceRun.FitGrowth(lesson.Parameter, bonus, 0, applied);
+        bonus = fitted;
         var growth = new ProduceLessonGrowthResult();
         switch (kind.Parameter)
         {
             case ProduceParameterType.Vocal:
-                growth.Vocal = lesson.Parameter;
+                growth.Vocal = gain;
                 growth.GrowthRateBonusVocal = bonus;
                 break;
             case ProduceParameterType.Dance:
-                growth.Dance = lesson.Parameter;
+                growth.Dance = gain;
                 growth.GrowthRateBonusDance = bonus;
                 break;
             case ProduceParameterType.Visual:
-                growth.Visual = lesson.Parameter;
+                growth.Visual = gain;
                 growth.GrowthRateBonusVisual = bonus;
                 break;
         }
@@ -416,6 +420,102 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         return response;
     }
 
+    public ProduceStartBeforeLiveEvaluationResponse StartBeforeLiveEvaluation(UserTransaction tx, ProduceStartBeforeLiveEvaluationRequest request)
+    {
+        var run = Load(tx);
+        Ending.StartLiveEvaluation(run);
+        run.SaveProgress();
+        return new ProduceStartBeforeLiveEvaluationResponse();
+    }
+
+    public ProduceEndBeforeLiveEvaluationResponse EndBeforeLiveEvaluation(UserTransaction tx, ProduceEndBeforeLiveEvaluationRequest request)
+    {
+        var run = Load(tx);
+        Ending.EndLiveEvaluation(run);
+        run.SaveProgress();
+        return new ProduceEndBeforeLiveEvaluationResponse();
+    }
+
+    public ProduceReadDearnessStoryResponse ReadDearnessStory(UserTransaction tx, ProduceReadDearnessStoryRequest request)
+    {
+        var run = Load(tx);
+        Ending.ReadDearnessStory(run);
+        run.SaveProgress();
+        return new ProduceReadDearnessStoryResponse();
+    }
+
+    public ProduceEndResponse End(UserTransaction tx, ProduceEndRequest request)
+    {
+        var run = Load(tx);
+        var memory = ProduceFinish.End(run, request.UserMemoryId, request.IsDefaultImageMemory);
+        run.SaveProgress();
+        return new ProduceEndResponse { Memory = memory };
+    }
+
+    public ProduceRerollMemoryResponse RerollMemory(UserTransaction tx, ProduceRerollMemoryRequest request)
+    {
+        var run = Load(tx);
+        ProduceFinish.Reroll(run);
+        run.SaveProgress();
+        return new ProduceRerollMemoryResponse();
+    }
+
+    public ProduceResultResponse Result(UserTransaction tx, ProduceResultRequest request)
+    {
+        var run = Load(tx);
+        var rewards = ProduceFinish.Result(run, request);
+        run.SaveProgress();
+        var response = new ProduceResultResponse();
+        response.RewardResults.AddRange(rewards);
+        return response;
+    }
+
+    public ProduceExcludeProduceCardResponse ExcludeProduceCard(UserTransaction tx, ProduceExcludeProduceCardRequest request)
+    {
+        var run = Load(tx);
+        Choices.Exclude(run, request.PickIndex);
+        run.SaveProgress();
+        return new ProduceExcludeProduceCardResponse();
+    }
+
+    public ProduceStepShopRerollResponse StepShopReroll(UserTransaction tx, ProduceStepShopRerollRequest request)
+    {
+        var run = Load(tx);
+        Shop.Reroll(run);
+        run.SaveProgress();
+        return new ProduceStepShopRerollResponse();
+    }
+
+    public ProduceSaveResponse Save(UserTransaction tx, ProduceSaveRequest request)
+    {
+        var run = Load(tx);
+        run.SaveProgress();
+        return new ProduceSaveResponse();
+    }
+
+    public ProduceCheckProgressResponse CheckProgress(UserTransaction tx, ProduceCheckProgressRequest request)
+    {
+        var run = new ProduceRun(tx, master, random) { Logger = logger };
+        if (!run.IsActive)
+        {
+            return new ProduceCheckProgressResponse();
+        }
+        return new ProduceCheckProgressResponse { IsCurrentProduce = true, IsInterrupted = true };
+    }
+
+    public ProduceRetireResponse Retire(UserTransaction tx)
+    {
+        var run = Load(tx);
+        foreach (var row in tx.All<UserProduceRerollMemory>().ToList())
+        {
+            tx.Delete(row);
+        }
+        run.Progress.InProgressStep = false;
+        run.Progress.Status = ProduceProgressStatus.Finished;
+        run.SaveProgress();
+        return new ProduceRetireResponse();
+    }
+
     private static void RequireAudition(ProduceRun run)
     {
         if (run.Progress.Status != ProduceProgressStatus.StepAction || !Audition.IsAudition(run.Progress.StepType))
@@ -428,7 +528,7 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
     {
         var layout = ProduceLayouts.For(run.Progress.ProduceId);
         var slot = layout is null ? 1 : layout.Take(run.Progress.StepNumber).Count(w => w.Steps.Contains(ProduceStepType.EventActivity));
-        var produce = run.Progress.ProduceId.Replace('-', '_');
+        var produce = ProduceLayouts.SharedContentId(run.Progress.ProduceId);
         var prefix = $"event-detail-activity-{produce}-{slot:00}-";
         var plan = Business.PlanToken(run);
         var pool = master.All<Master.ProduceStepEventDetail>()

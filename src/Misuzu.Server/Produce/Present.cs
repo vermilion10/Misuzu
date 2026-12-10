@@ -52,7 +52,7 @@ public static class Present
             throw GameErrorException.Invalid($"present {positionNumber} was already received");
         }
         var picks = rewardIndexes.Where(i => i >= 0 && i < row.Rewards.Count).Distinct().Take(Math.Max(1, row.PickCount)).ToList();
-        if (picks.Count == 0)
+        if (picks.Count == 0 && row.DisplayType != ProduceDisplayType.Choice)
         {
             picks.Add(0);
         }
