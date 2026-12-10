@@ -2,9 +2,11 @@ using Campus.Common.Proto.Client.Enums;
 
 namespace Misuzu.Server.Produce;
 
-public sealed record LayoutWeek(ProduceStepType[] Steps, int LessonPeriod = 0, int AuditionChoices = 0)
+public sealed record LayoutWeek(ProduceStepType[] Steps, int LessonPeriod = 0, int AuditionChoices = 0, int LegendLesson = 0)
 {
     public bool IsLesson => LessonPeriod > 0;
+
+    public bool IsLegendLesson => LegendLesson > 0;
 }
 
 public static class ProduceLayouts
@@ -23,6 +25,13 @@ public static class ProduceLayouts
     private static LayoutWeek Refreshable(params ProduceStepType[] steps) => new([Refresh, .. steps]);
 
     private static LayoutWeek Audition(ProduceStepType type, int choices) => new([type], 0, choices);
+
+    private static LayoutWeek LegendLesson(int number) => new([], 0, 0, number);
+
+    private static LayoutWeek Steps(params ProduceStepType[] steps) => new(steps);
+
+    private const ProduceStepType School = ProduceStepType.EventSchool;
+    private const ProduceStepType Gift = ProduceStepType.Present;
 
     private static readonly Dictionary<string, LayoutWeek[]> Layouts = new(StringComparer.Ordinal)
     {
@@ -46,6 +55,17 @@ public static class ProduceLayouts
         ],
     };
 
+    private static readonly Dictionary<string, LayoutWeek[]> FirstStarLayouts = new(StringComparer.Ordinal)
+    {
+        ["produce-006"] =
+        [
+            Steps(School), Steps(School), Steps(Gift, Activity), LegendLesson(1), Steps(Gift, Activity, Shop, Refresh), Steps(School), LegendLesson(2), Steps(Shop, Refresh), Steps(Customize),
+            Audition(ProduceStepType.AuditionMid1, 1),
+            Steps(Gift, Activity, Refresh), LegendLesson(3), Steps(Gift, Activity, Shop, Refresh), LegendLesson(4), Steps(School, Refresh), LegendLesson(5), Steps(Shop, Refresh, Customize),
+            Audition(ProduceStepType.AuditionFinal, 1),
+        ],
+    };
+
     private static readonly Dictionary<string, string> SharedContent = new(StringComparer.Ordinal)
     {
         ["produce-005"] = "produce-004",
@@ -53,7 +73,7 @@ public static class ProduceLayouts
 
     public static LayoutWeek[]? For(string produceId)
     {
-        return Layouts.GetValueOrDefault(produceId);
+        return Layouts.GetValueOrDefault(produceId) ?? FirstStarLayouts.GetValueOrDefault(produceId);
     }
 
     public static string SharedContentId(string produceId)

@@ -46,6 +46,8 @@ public static class ProduceHandlers
         dispatcher.Map<ProduceStepShopRerollRequest>("/client.api.Produce/StepShopReroll", (request, tx) => steps.StepShopReroll(tx, request));
         dispatcher.Map<ProduceSaveRequest>("/client.api.Produce/Save", (request, tx) => steps.Save(tx, request));
         dispatcher.Map<ProduceCheckProgressRequest>("/client.api.Produce/CheckProgress", (request, tx) => steps.CheckProgress(tx, request));
+        dispatcher.Map<ProduceStepLessonStartRequest>("/client.api.Produce/StepLessonStart", (request, tx) => steps.StepLessonStart(tx, request));
+        dispatcher.Map<ProduceStepLessonEndRequest>("/client.api.Produce/StepLessonEnd", (request, tx) => steps.StepLessonEnd(tx, request));
         dispatcher.Map<Empty>("/client.api.Produce/Retire", (_, tx) => steps.Retire(tx));
         dispatcher.Map<ProduceStepRefreshRequest>("/client.api.Produce/StepRefresh", (request, tx) => steps.StepRefresh(tx, request));
     }

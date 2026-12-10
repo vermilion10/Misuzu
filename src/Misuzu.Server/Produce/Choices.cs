@@ -13,7 +13,8 @@ public static class Choices
     {
         return IsCardChange(effect.ProduceEffectType)
             || (effect.PickRangeType == ProducePickRangeType.Select
-                && effect.ProduceEffectType is ProduceEffectType.ProduceRewardSet or ProduceEffectType.ProduceCardUpgrade or ProduceEffectType.ProduceCardDelete);
+                && effect.ProduceEffectType is ProduceEffectType.ProduceRewardSet or ProduceEffectType.ProduceCardUpgrade or ProduceEffectType.ProduceCardDelete)
+            || (effect.PickRangeType == ProducePickRangeType.Select && effect.ProduceEffectType == ProduceEffectType.ProduceReward && effect.ProduceRewards.Count > 1);
     }
 
     public static bool HasPendingChoice(ProduceRun run)
@@ -29,6 +30,26 @@ public static class Choices
     {
         switch (effect.ProduceEffectType)
         {
+            case ProduceEffectType.ProduceReward when IsChoice(effect):
+            {
+                var offered = effect.ProduceRewards
+                    .Select(r => new UserProduceProgressEffect.Types.Reward { ResourceType = r.ResourceType, ResourceId = r.ResourceId, ResourceLevel = r.ResourceLevel, Quantity = 1 })
+                    .ToList();
+                if (effect.Id.Contains("card_set-legend", StringComparison.Ordinal))
+                {
+                    var allowed = LegendCards(run);
+                    if (allowed.Count > 0)
+                    {
+                        offered = offered.Where(r => allowed.Contains(r.ResourceId)).ToList();
+                    }
+                }
+                result.EffectValue = 0;
+                if (offered.Count > 0)
+                {
+                    Queue(run, effect, origin, result, offered, Enumerable.Range(0, offered.Count));
+                }
+                return true;
+            }
             case ProduceEffectType.ProduceReward:
                 foreach (var reward in effect.ProduceRewards)
                 {
@@ -161,7 +182,8 @@ public static class Choices
             return rows.Select(row => ApplyQueued(run, row, logger)).ToList();
         }
         var picks = pickIndexes.Where(i => pending.PickIndexes.Contains(i)).Distinct().ToList();
-        if (picks.Count < pending.PickCountMin || (pending.PickCountMax > 0 && picks.Count > pending.PickCountMax))
+        var declined = picks.Count == 0 && pending.Type is ProduceEffectType.ProduceCardChange or ProduceEffectType.ProduceRewardSet or ProduceEffectType.ProduceReward;
+        if (!declined && (picks.Count < pending.PickCountMin || (pending.PickCountMax > 0 && picks.Count > pending.PickCountMax)))
         {
             throw GameErrorException.Invalid($"pick {string.Join(",", pickIndexes)} for {pending.ProduceEffectId}");
         }
@@ -175,6 +197,7 @@ public static class Choices
         switch (pending.Type)
         {
             case ProduceEffectType.ProduceRewardSet:
+            case ProduceEffectType.ProduceReward:
                 foreach (var index in picks.Where(i => i < pending.Rewards.Count))
                 {
                     Provide(run, result, pending.Rewards[index]);
@@ -194,7 +217,7 @@ public static class Choices
                     run.Transaction.Put(deck[index]);
                 }
                 break;
-            case ProduceEffectType.ProduceCardChange:
+            case ProduceEffectType.ProduceCardChange when !declined:
                 ChangeCard(run, result, picks[0], pending.Rewards[0]);
                 break;
             case ProduceEffectType.ProduceCardChangeSelect:
@@ -278,6 +301,34 @@ public static class Choices
         p.ProduceCardRemainExcludeCount--;
     }
 
+    private static HashSet<string> LegendCards(ProduceRun run)
+    {
+        var idolCard = run.Master.Get<Master.IdolCard>(run.Progress.IdolCardId);
+        var produceId = ProduceLayouts.SharedContentId(run.Progress.ProduceId).Replace('_', '-');
+        return run.Master.All<Master.ProduceLegendProduceCard>()
+            .Where(l => l.ProduceId == produceId && l.ExamEffectType == idolCard.ExamEffectType)
+            .SelectMany(l => l.ProduceCardIds)
+            .ToHashSet(StringComparer.Ordinal);
+    }
+
+    private static void RerollPresent(ProduceRun run)
+    {
+        var p = run.Progress;
+        var present = run.Transaction.All<UserProduceProgressPresent>().Where(r => !r.Received && r.DisplayType == ProduceDisplayType.Choice && r.Rewards.Count > 0 && r.Rewards.All(w => w.ResourceType == ProduceResourceType.ProduceCard))
+            .OrderBy(r => r.PositionNumber).FirstOrDefault()
+            ?? throw GameErrorException.Invalid("no choice to reroll");
+        if (p.ProduceCardRemainSelectRerollCount <= 0)
+        {
+            throw GameErrorException.Invalid("no rerolls left");
+        }
+        var offered = RewardPools.RandomCards(run, Math.Max(OfferCount, present.Rewards.Count), Business.Period(run), 600);
+        present.Rewards.Clear();
+        present.Rewards.AddRange(offered.Select(c => new UserProduceProgressPresent.Types.Reward { ResourceType = c.ResourceType, ResourceId = c.ResourceId, ResourceLevel = c.ResourceLevel, Quantity = 1 }));
+        present.RewardCount = present.Rewards.Count;
+        run.Transaction.Put(present);
+        p.ProduceCardRemainSelectRerollCount--;
+    }
+
     private static UserProduceProgressEffect.Types.Reward? Replacement(ProduceRun run, IEnumerable<string> offered, string excluded, Func<List<UserProduceProgressEffect.Types.Reward>> draw)
     {
         var taken = offered.Append(excluded).ToHashSet(StringComparer.Ordinal);
@@ -295,8 +346,12 @@ public static class Choices
     public static void Reroll(ProduceRun run)
     {
         var p = run.Progress;
-        var pending = run.Transaction.All<UserProduceProgressEffect>().Where(e => e.PickRangeType == ProducePickRangeType.Select).OrderBy(e => e.Number).FirstOrDefault()
-            ?? throw GameErrorException.Invalid("no choice to reroll");
+        var pending = run.Transaction.All<UserProduceProgressEffect>().Where(e => e.PickRangeType == ProducePickRangeType.Select).OrderBy(e => e.Number).FirstOrDefault();
+        if (pending is null)
+        {
+            RerollPresent(run);
+            return;
+        }
         if (pending.Type is not (ProduceEffectType.ProduceRewardSet or ProduceEffectType.ProduceCardChangeSelect) || p.ProduceCardRemainSelectRerollCount <= 0)
         {
             throw GameErrorException.Invalid("this choice cannot be rerolled");

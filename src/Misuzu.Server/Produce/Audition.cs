@@ -27,7 +27,7 @@ public static class Audition
         var before = p.Stamina;
         run.ChangeStamina(p.MaxStamina * run.Setting.BeforeAuditionRefreshStaminaRecoveryPermil / 1000);
         SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.EndBeforeAuditionRefresh), run.Logger);
-        var letter = Letter(p.StepType);
+        var letter = Letter(run, p.StepType);
         if (EventEngine.CharacterEvent(run, $"before-audition-{letter}") is { } story)
         {
             EventEngine.Begin(run, story, ProduceProgressStatus.BeforeStepCharacterEvent);
@@ -218,7 +218,12 @@ public static class Audition
         run.Transaction.Put(new UserProduceProgressAudition { StepSelectNumber = 1 });
         p.InProgressStep = false;
         p.ExamSeedValue = 0;
-        if (type == ProduceStepType.AuditionFinal)
+        if (type == ProduceStepType.AuditionFinal && success && FirstStar.Is(run) && EventEngine.CharacterEvent(run, "after-audition-final-normal") is { } finalStory)
+        {
+            p.IsFailedProduce = false;
+            EventEngine.Begin(run, finalStory, ProduceProgressStatus.AfterStepAuditionCharacterEvent);
+        }
+        else if (type == ProduceStepType.AuditionFinal)
         {
             p.IsFailedProduce = !success;
             p.Status = ProduceProgressStatus.StartBeforeLiveEvaluation;
@@ -240,10 +245,11 @@ public static class Audition
         }
         else
         {
-            var letter = Letter(type);
+            var letter = Letter(run, type);
             var hardest = p.StepSelectNumber >= Math.Max(1, schedule.MaxAuditionStepSelectNumber);
-            var story = EventEngine.CharacterEvent(run, $"after-audition-{letter}-normal-{(hardest ? "02" : "03")}")
-                ?? EventEngine.CharacterEvent(run, $"after-audition-{letter}");
+            var story = FirstStar.Is(run)
+                ? EventEngine.CharacterEvent(run, $"after-audition-{letter}-normal")
+                : EventEngine.CharacterEvent(run, $"after-audition-{letter}-normal-{(hardest ? "02" : "03")}") ?? EventEngine.CharacterEvent(run, $"after-audition-{letter}");
             if (story is not null)
             {
                 EventEngine.Begin(run, story, ProduceProgressStatus.AfterStepAuditionCharacterEvent);
@@ -343,6 +349,8 @@ public static class Audition
         var fraction = Math.Min(750L, 510L * row.Score / difficulty.BaseScore);
         return (int)(difficulty.VoteCount * fraction / 1000);
     }
+
+    private static string Letter(ProduceRun run, ProduceStepType type) => FirstStar.Is(run) ? (type == ProduceStepType.AuditionFinal ? "final" : "mid") : Letter(type);
 
     private static string Letter(ProduceStepType type) => type switch
     {

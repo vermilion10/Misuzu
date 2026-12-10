@@ -100,6 +100,9 @@ public static class Effects
             case ProduceEffectType.EventActivityProducePointUp: p.EventActivityProducePointPermil += value; break;
             case ProduceEffectType.EventActivityProducePointDown: p.EventActivityProducePointPermil -= value; break;
             case ProduceEffectType.AuditionNpcEnhance: p.AuditionNpcEnhancePermil += value; break;
+            case ProduceEffectType.ExamPermanentAuditionStatusEnchant:
+                p.ExamPermanentAuditionStatusEnchants.Add(new UserProduceProgress.Types.ExamStatusEnchant { OriginType = origin.OriginType, OriginOwnerId = origin.OriginOwnerId, OriginId = origin.OriginId, Id = effect.ProduceExamStatusEnchantId });
+                break;
             case ProduceEffectType.AuditionNpcWeaken: p.AuditionNpcEnhancePermil -= value; break;
             case ProduceEffectType.LessonPresentProduceCardRewardCountUp: p.LessonPresentAdditionalProduceCardRewardCount += value; break;
             case ProduceEffectType.LessonPresentProduceCardRewardCountDown: p.LessonPresentAdditionalProduceCardRewardCount -= value; break;

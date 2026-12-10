@@ -13,6 +13,7 @@ public static class SkillEngine
     {
         ["nia_master"] = "produce-005",
         ["hajime_legend"] = "produce-006",
+        ["hajime_legend_ssr"] = "produce-006",
     };
 
     public static void Fire(ProduceRun run, TriggerContext context, ILogger? logger = null)
@@ -59,6 +60,54 @@ public static class SkillEngine
             if (fired)
             {
                 Count(run, skill);
+            }
+        }
+        FireItems(run, context, logger);
+    }
+
+    private static void FireItems(ProduceRun run, TriggerContext context, ILogger? logger)
+    {
+        foreach (var item in run.Progress.ProduceItems.ToList())
+        {
+            var master = run.Master.Find<Master.ProduceItem>(item.ProduceItemId);
+            if (master is null || master.IsExamEffect || (master.FireLimit > 0 && item.FireCount >= master.FireLimit))
+            {
+                continue;
+            }
+            var fired = false;
+            var slots = master.Skills.Count > 0
+                ? master.Skills.Select(s => (Trigger: s.ProduceTriggerId.Length > 0 ? s.ProduceTriggerId : master.ProduceTriggerId, EffectId: s.ProduceItemEffectId))
+                : master.ProduceItemEffectIds.Select(id => (Trigger: master.ProduceTriggerId, EffectId: id));
+            foreach (var (triggerId, itemEffectId) in slots)
+            {
+                if (triggerId.Length == 0)
+                {
+                    continue;
+                }
+                var trigger = run.Master.Find<Master.ProduceTrigger>(triggerId);
+                if (trigger is null || trigger.PhaseType != context.Phase || !Matches(run, TriggerCondition.Parse(triggerId), context))
+                {
+                    continue;
+                }
+                if (context.Card is not null && CardSearch.FromTriggerId(triggerId) is { } search && !CardSearch.Matches(run, search, context.Card))
+                {
+                    continue;
+                }
+                var itemEffect = run.Master.All<Master.ProduceItemEffect>().FirstOrDefault(e => e.Id == itemEffectId);
+                var effect = itemEffect is null || itemEffect.ProduceEffectId.Length == 0 ? null : run.Master.Find<Master.ProduceEffect>(itemEffect.ProduceEffectId);
+                if (effect is null)
+                {
+                    continue;
+                }
+                var origin = new ProduceTriggerOrigin { OriginType = ProduceTriggerOriginType.Item, OriginOwnerId = item.ProduceItemId, OriginId = itemEffectId };
+                if (Effects.Apply(run, effect, origin, null, logger, triggerId))
+                {
+                    fired = true;
+                }
+            }
+            if (fired)
+            {
+                item.FireCount++;
             }
         }
     }

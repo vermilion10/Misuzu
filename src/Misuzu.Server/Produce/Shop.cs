@@ -20,7 +20,7 @@ public static class Shop
     {
         var layout = ProduceLayouts.For(run.Progress.ProduceId);
         var slot = layout is null ? 1 : layout.Take(run.Progress.StepNumber).Count(w => w.Steps.Contains(ProduceStepType.Shop));
-        run.Progress.StepId = $"shop-{ProduceLayouts.SharedContentId(run.Progress.ProduceId)}-{slot:00}";
+        run.Progress.StepId = FirstStar.Is(run) ? FirstStar.ShopId(run) : $"shop-{ProduceLayouts.SharedContentId(run.Progress.ProduceId)}-{slot:00}";
     }
 
     public static void Start(ProduceRun run)

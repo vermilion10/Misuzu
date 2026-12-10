@@ -13,6 +13,11 @@ public static class Present
 
     public static void Prepare(ProduceRun run)
     {
+        if (FirstStar.Is(run))
+        {
+            run.Progress.StepId = FirstStar.PresentId(run);
+            return;
+        }
         var period = Business.Period(run);
         var produce = run.Progress.ProduceId.Replace('-', '_');
         var schedules = run.Transaction.All<UserProduceProgressSchedule>();
@@ -26,7 +31,7 @@ public static class Present
         var period = Business.Period(run);
         var rows = new List<UserProduceProgressPresent>
         {
-            Itself(1, ProduceResourceType.ProducePoint, period == 1 ? 40 : 80),
+            Itself(1, ProduceResourceType.ProducePoint, FirstStar.Is(run) ? FirstStar.PresentProducePoint : period == 1 ? 40 : 80),
             Choice(2, RewardPools.RandomDrinks(run, ChoiceCount)),
             Choice(3, RewardPools.RandomCards(run, ChoiceCount, period, CardUpgradePermil)),
         };

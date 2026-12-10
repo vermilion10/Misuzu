@@ -105,11 +105,19 @@ public static class EventEngine
 
     public static string? OpeningEvent(ProduceRun run)
     {
+        if (FirstStar.Is(run))
+        {
+            return FirstStar.OpeningEvent(run);
+        }
         return CharacterEvent(run, "opening");
     }
 
     public static string? CharacterEvent(ProduceRun run, string kind)
     {
+        if (FirstStar.Is(run))
+        {
+            return FirstStar.StoryEvent(run, kind);
+        }
         var group = run.Progress.ProduceGroupId.Replace("produce_group-", "");
         var prefix = $"event-detail-{group}-p_story_{group}_{run.Progress.CharacterId}_{kind}";
         var produceSuffix = "-" + run.Progress.ProduceId.Replace('-', '_');

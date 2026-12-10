@@ -86,6 +86,7 @@ public static class RewardPools
             examGroup = ExamEffectGroup(run);
         }
         var fixedRarity = tokens.Contains("ssr") ? ProduceCardRarity.Ssr : tokens.Contains("sr") ? ProduceCardRarity.Sr : tokens.Contains("r") ? ProduceCardRarity.R : ProduceCardRarity.Unknown;
+        var owned = run.ActiveDeck().Select(c => c.ProduceCardId).ToHashSet(StringComparer.Ordinal);
         var conversions = run.Transaction.All<UserProduceCardConversion>().Where(c => c.Enable).ToDictionary(c => c.BeforeProduceCardId, c => c.AfterProduceCardId, StringComparer.Ordinal);
         var cards = run.Master.All<Master.ProduceCard>()
             .Where(c => c.UpgradeCount == upgrade && !c.LibraryHidden && !c.IsLimited && !c.IsConversion && !c.IsInitial && !c.IsRestrict)
@@ -95,6 +96,7 @@ public static class RewardPools
             .Where(c => c.UnlockProducerLevel <= run.Progress.ProducerLevel)
             .Where(c => category == ProduceCardCategory.Unknown || c.Category == category)
             .Where(c => !run.Progress.ExcludeProduceCardIds.Contains(c.Id))
+            .Where(c => !c.NoDeckDuplication || (!owned.Contains(c.Id) && !owned.Contains(conversions.GetValueOrDefault(c.Id, c.Id))))
             .Where(c => examGroup is null || c.EffectGroupIds.Any(g => g.EndsWith(examGroup, StringComparison.Ordinal) || g.Contains(examGroup + "-", StringComparison.Ordinal)))
             .ToList();
         var picked = new List<UserProduceProgressEffect.Types.Reward>();

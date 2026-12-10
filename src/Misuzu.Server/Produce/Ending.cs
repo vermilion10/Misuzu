@@ -30,12 +30,13 @@ public static class Ending
             BeginOrEnd(run, EventEngine.CharacterEvent(run, "after-audition-final-failure"), ProduceProgressStatus.CharacterEventEnding);
             return;
         }
-        if (IdolCardEvent(run) is { } story)
+        if (!FirstStar.Is(run) && IdolCardEvent(run) is { } story)
         {
             EventEngine.Begin(run, story, ProduceProgressStatus.IdolCardEvent);
             return;
         }
-        BeginOrEnd(run, NormalEnding(run), ProduceProgressStatus.CharacterEventEnding);
+        var ending = FirstStar.Is(run) && p.LiveType == ProduceLiveType.TrueEnd ? EventEngine.CharacterEvent(run, "ending-true") ?? NormalEnding(run) : NormalEnding(run);
+        BeginOrEnd(run, ending, ProduceProgressStatus.CharacterEventEnding);
     }
 
     public static void AfterEvent(ProduceRun run, ProduceProgressStatus resolved)

@@ -74,6 +74,13 @@ public static class ProduceStarter
                 ? idolCard.AfterProduceItemId
                 : idolCard.BeforeProduceItemId,
         });
+        foreach (var itemId in request.ChallengeProduceItemIds.Distinct())
+        {
+            if (master.Find<Master.ProduceItem>(itemId) is { IsChallenge: true })
+            {
+                progress.ProduceItems.Add(new UserProduceProgress.Types.ProduceItem { ProduceItemId = itemId });
+            }
+        }
         AddCharacterSkills(master, progress, idolCard.CharacterId);
         AddIdolCardSkills(master, progress, idolCard, ownedCard);
 
@@ -305,7 +312,11 @@ public static class ProduceStarter
         {
             row.MaxAuditionStepSelectNumber = week.AuditionChoices;
         }
-        if (week.IsLesson)
+        if (week.IsLegendLesson)
+        {
+            LegendLessons.Schedule(run, row, week.LegendLesson, LessonSpBasePermil);
+        }
+        else if (week.IsLesson)
         {
             var p = run.Progress;
             var vocalSp = run.Chance(LessonSpBasePermil + p.LessonVocalSpChangeRatePermil);

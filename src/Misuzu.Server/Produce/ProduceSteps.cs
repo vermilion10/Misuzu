@@ -42,9 +42,9 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
     public ProduceStepEventResponse StepEvent(UserTransaction tx, ProduceStepEventRequest request)
     {
         var run = Load(tx);
-        if (run.Progress.Status == ProduceProgressStatus.StepAction && run.Progress.StepType == ProduceStepType.EventActivity && run.Progress.EffectStepId.Length == 0)
+        if (run.Progress.Status == ProduceProgressStatus.StepAction && run.Progress.StepType is ProduceStepType.EventActivity or ProduceStepType.EventSchool && run.Progress.EffectStepId.Length == 0 && run.Progress.StepId.Length > 0)
         {
-            EventEngine.Begin(run, run.Progress.StepId, ProduceProgressStatus.StepAction, ProduceStepType.EventActivity);
+            EventEngine.Begin(run, run.Progress.StepId, ProduceProgressStatus.StepAction, run.Progress.StepType);
         }
         var status = run.Progress.Status;
         var success = EventEngine.Resolve(run, request.SuggestionIndex, logger);
@@ -65,6 +65,16 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
                 break;
             case ProduceProgressStatus.StepAction:
                 EndStep(run);
+                break;
+            case ProduceProgressStatus.AfterStepAuditionCharacterEvent when run.Progress.StepType == ProduceStepType.AuditionFinal:
+                run.Progress.Status = ProduceProgressStatus.StartBeforeLiveEvaluation;
+                break;
+            case ProduceProgressStatus.AfterStepSupportCardEvent:
+            case ProduceProgressStatus.AfterStepIdolCardEvent:
+                if (run.Progress.EffectStepId.Length == 0 && !FirstStar.BeginAfterStepStory(run))
+                {
+                    run.SelectNextStep();
+                }
                 break;
             default:
                 run.SelectNextStep();
@@ -156,15 +166,16 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         run.Transaction.Put(schedule);
         p.StepNumber = stepNumber;
         p.StepType = request.StepType;
-        p.StepId = SelfLesson(request.StepType) is { } lesson ? LessonId(schedule, lesson.Parameter, lesson.Sp) : "";
+        p.StepId = SelfLesson(request.StepType) is { } lesson ? LessonId(schedule, lesson.Parameter, lesson.Sp) : LegendLessons.LessonId(schedule, request.StepType);
         p.InProgressStep = false;
         p.Status = ProduceProgressStatus.StepAction;
+        p.ExamResultType = ProduceExamResultType.Unknown;
         p.ProduceNavigationNormalNumber = 1;
         if (request.StepType == ProduceStepType.Business)
         {
             Business.Offer(run);
         }
-        else if (request.StepType == ProduceStepType.FanPresent)
+        else if (request.StepType is ProduceStepType.FanPresent or ProduceStepType.Present)
         {
             Present.Prepare(run);
         }
@@ -178,7 +189,11 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         }
         else if (request.StepType == ProduceStepType.EventActivity)
         {
-            p.StepId = ActivityEvent(run) ?? "";
+            p.StepId = (FirstStar.Is(run) ? FirstStar.StepEvent(run, "activity") : ActivityEvent(run)) ?? "";
+        }
+        else if (request.StepType == ProduceStepType.EventSchool)
+        {
+            p.StepId = FirstStar.StepEvent(run, "school") ?? "";
         }
         else if (Audition.IsAudition(request.StepType))
         {
@@ -257,7 +272,7 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
     public ProduceStepPresentStartResponse StepPresentStart(UserTransaction tx, ProduceStepPresentStartRequest request)
     {
         var run = Load(tx);
-        RequireStep(run, ProduceStepType.FanPresent);
+        RequirePresentStep(run, false);
         SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.StartPresent), logger);
         Present.Start(run);
         run.SaveProgress();
@@ -269,7 +284,7 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
     public ProduceStepPresentReceiveResponse StepPresentReceive(UserTransaction tx, ProduceStepPresentReceiveRequest request)
     {
         var run = Load(tx);
-        RequireStep(run, ProduceStepType.FanPresent);
+        RequirePresentStep(run, true);
         var provided = Present.Receive(run, request.PositionNumber, request.RewardIndexes);
         run.SaveProgress();
         var response = new ProduceStepPresentReceiveResponse();
@@ -281,8 +296,15 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
     public ProduceStepPresentEndResponse StepPresentEnd(UserTransaction tx, ProduceStepPresentEndRequest request)
     {
         var run = Load(tx);
-        RequireStep(run, ProduceStepType.FanPresent);
-        SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.EndPresent), logger);
+        RequirePresentStep(run, true);
+        if (LegendLessons.Kind(run.Progress.StepType) is { } legend)
+        {
+            SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.EndLesson, legend.Parameter, legend.Sp ? "sp" : "normal"), logger);
+        }
+        else
+        {
+            SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.EndPresent), logger);
+        }
         EndStep(run);
         run.SaveProgress();
         var response = new ProduceStepPresentEndResponse();
@@ -558,6 +580,44 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         return response;
     }
 
+    private static void RequirePresentStep(ProduceRun run, bool allowLesson)
+    {
+        var type = run.Progress.StepType;
+        var ok = type is ProduceStepType.FanPresent or ProduceStepType.Present || (allowLesson && LegendLessons.Kind(type) is not null && run.Progress.InProgressStep);
+        if (run.Progress.Status != ProduceProgressStatus.StepAction || !ok)
+        {
+            throw GameErrorException.Invalid($"present action while {run.Progress.Status} {type}");
+        }
+    }
+
+    public ProduceStepLessonStartResponse StepLessonStart(UserTransaction tx, ProduceStepLessonStartRequest request)
+    {
+        var run = Load(tx);
+        if (run.Progress.Status != ProduceProgressStatus.StepAction)
+        {
+            throw GameErrorException.Invalid($"lesson start while {run.Progress.Status}");
+        }
+        LegendLessons.Start(run);
+        run.SaveProgress();
+        var response = new ProduceStepLessonStartResponse();
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
+    public ProduceStepLessonEndResponse StepLessonEnd(UserTransaction tx, ProduceStepLessonEndRequest request)
+    {
+        var run = Load(tx);
+        if (run.Progress.Status != ProduceProgressStatus.StepAction)
+        {
+            throw GameErrorException.Invalid($"lesson end while {run.Progress.Status}");
+        }
+        LegendLessons.End(run, request.ExamEndResult ?? new ProduceExamEndResult());
+        run.SaveProgress();
+        var response = new ProduceStepLessonEndResponse();
+        response.EffectResults.AddRange(run.EffectResults);
+        return response;
+    }
+
     private static void RequireStep(ProduceRun run, ProduceStepType type)
     {
         if (run.Progress.Status != ProduceProgressStatus.StepAction || run.Progress.StepType != type)
@@ -576,9 +636,14 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
             EventEngine.Begin(run, supportEvent, ProduceProgressStatus.AfterStepSupportCardEvent);
             return;
         }
+        if (FirstStar.BeginAfterStepStory(run))
+        {
+            return;
+        }
         p.Status = ProduceProgressStatus.SelectNextStep;
         p.EffectStepType = ProduceStepType.Unknown;
         p.EffectStepId = "";
+        p.OriginStepType = ProduceStepType.Unknown;
     }
 
     private static bool SupportCardEventStep(ProduceStepType type)
