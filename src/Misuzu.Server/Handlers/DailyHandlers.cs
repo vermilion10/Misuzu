@@ -36,6 +36,22 @@ public static class DailyHandlers
             return response;
         });
 
+        var work = new Work(master, Random.Shared);
+        dispatcher.Map<Empty>("/client.api.Work/Top", (_, tx) => work.Top(tx));
+        dispatcher.Map<Empty>("/client.api.Work/Finish", (_, tx) => work.Finish(tx));
+        dispatcher.Map<WorkStartRequest>("/client.api.Work/Start", (request, tx) =>
+        {
+            work.Start(tx, request);
+            return null;
+        });
+        dispatcher.Map<WorkStopRequest>("/client.api.Work/Stop", (request, tx) =>
+        {
+            work.Stop(tx, request.Type);
+            return null;
+        });
+        dispatcher.Map<WorkSkipRequest>("/client.api.Work/Skip", (request, tx) => work.Skip(tx, request.Type));
+        dispatcher.Map<Empty>("/client.api.Money/Receive", (_, tx) => work.ReceiveMoney(tx));
+
         dispatcher.Map<Empty>("/client.api.LoginBonus/Check", (_, tx) => LoginBonus.Check(tx, replay));
 
         dispatcher.Map<Empty>("/client.api.LoginBonus/Confirm", (_, tx) =>
