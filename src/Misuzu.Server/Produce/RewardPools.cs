@@ -25,6 +25,7 @@ public static class RewardPools
         {
             ProduceResourceType.ProduceDrink => Drinks(run, tokens, count),
             ProduceResourceType.ProduceItem => Items(run, tokens, count),
+            ProduceResourceType.ProduceCustomizeItem => CustomizeItems.Bases(run),
             _ => Cards(run, tokens, count),
         };
     }

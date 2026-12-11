@@ -14,7 +14,8 @@ public static class Choices
         return IsCardChange(effect.ProduceEffectType)
             || (effect.PickRangeType == ProducePickRangeType.Select
                 && effect.ProduceEffectType is ProduceEffectType.ProduceRewardSet or ProduceEffectType.ProduceCardUpgrade or ProduceEffectType.ProduceCardDelete)
-            || (effect.PickRangeType == ProducePickRangeType.Select && effect.ProduceEffectType == ProduceEffectType.ProduceReward && effect.ProduceRewards.Count > 1);
+            || (effect.PickRangeType == ProducePickRangeType.Select && effect.ProduceEffectType == ProduceEffectType.ProduceReward && effect.ProduceRewards.Count > 1)
+            || effect.ProduceEffectType == ProduceEffectType.ProduceCustomizeItemUpgrade;
     }
 
     public static bool HasPendingChoice(ProduceRun run)
@@ -108,6 +109,16 @@ public static class Choices
             case ProduceEffectType.ProduceCardChangeSelect:
                 QueueCardChange(run, effect, origin, result);
                 return true;
+            case ProduceEffectType.ProduceCustomizeItemUpgrade:
+            {
+                var offered = CustomizeItems.Upgrades(run);
+                result.EffectValue = 0;
+                if (offered.Count > 0)
+                {
+                    Queue(run, effect, origin, result, offered, Enumerable.Range(0, offered.Count));
+                }
+                return true;
+            }
             default:
                 return false;
         }
@@ -198,6 +209,7 @@ public static class Choices
         {
             case ProduceEffectType.ProduceRewardSet:
             case ProduceEffectType.ProduceReward:
+            case ProduceEffectType.ProduceCustomizeItemUpgrade:
                 foreach (var index in picks.Where(i => i < pending.Rewards.Count))
                 {
                     Provide(run, result, pending.Rewards[index]);
@@ -419,6 +431,13 @@ public static class Choices
                 break;
             case ProduceResourceType.Stamina:
                 run.ChangeStamina(quantity);
+                break;
+            case ProduceResourceType.ProduceCustomizeItem:
+                CustomizeItems.Set(run, reward.ResourceId);
+                break;
+            case ProduceResourceType.Star:
+                quantity = quantity * (1000 + p.StarPermil) / 1000;
+                p.Star += quantity;
                 break;
             default:
                 return null;

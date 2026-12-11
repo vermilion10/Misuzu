@@ -35,6 +35,18 @@ public static class Counters
 {
     private static readonly TimeSpan DailyResetOffset = TimeSpan.FromHours(9);
 
+    public static long DailyCount(UserTransaction tx, CountType type)
+    {
+        var count = tx.Find<UserCount>(type);
+        if (count is null || count.UpdatedTime == 0)
+        {
+            return 0;
+        }
+        var today = tx.Now.ToOffset(DailyResetOffset).Date;
+        var last = DateTimeOffset.FromUnixTimeMilliseconds(count.UpdatedTime).ToOffset(DailyResetOffset).Date;
+        return last == today ? count.DailyCount : 0;
+    }
+
     public static UserCount Increment(UserTransaction tx, CountType type)
     {
         var count = tx.Find<UserCount>(type) ?? new UserCount { Type = type };

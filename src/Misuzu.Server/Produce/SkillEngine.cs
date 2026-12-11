@@ -63,6 +63,7 @@ public static class SkillEngine
             }
         }
         FireItems(run, context, logger);
+        CustomizeItems.Fire(run, context, logger);
     }
 
     private static void FireItems(ProduceRun run, TriggerContext context, ILogger? logger)

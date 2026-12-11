@@ -62,7 +62,7 @@ public static class EventEngine
         {
             ProduceStepType.EventBusiness => ProducePhaseType.EndStepEventBusiness,
             ProduceStepType.EventActivity => ProducePhaseType.EndStepEventActivity,
-            ProduceStepType.EventSchool => ProducePhaseType.EndStepEventSchool,
+            ProduceStepType.EventSchool or ProduceStepType.EventSchoolVocal or ProduceStepType.EventSchoolDance or ProduceStepType.EventSchoolVisual => ProducePhaseType.EndStepEventSchool,
             _ => ProducePhaseType.Unknown,
         };
         if (phase != ProducePhaseType.Unknown)
@@ -109,6 +109,10 @@ public static class EventEngine
         {
             return FirstStar.OpeningEvent(run);
         }
+        if (Hif.Is(run))
+        {
+            return Hif.StoryEvent(run, "opening");
+        }
         return CharacterEvent(run, "opening");
     }
 
@@ -117,6 +121,10 @@ public static class EventEngine
         if (FirstStar.Is(run))
         {
             return FirstStar.StoryEvent(run, kind);
+        }
+        if (Hif.Is(run))
+        {
+            return Hif.CharacterEvent(run, kind);
         }
         var group = run.Progress.ProduceGroupId.Replace("produce_group-", "");
         var prefix = $"event-detail-{group}-p_story_{group}_{run.Progress.CharacterId}_{kind}";

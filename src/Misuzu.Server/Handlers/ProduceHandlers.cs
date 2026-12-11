@@ -12,6 +12,33 @@ public static class ProduceHandlers
         dispatcher.Map<ProduceStartRequest>("/client.api.Produce/Start", (request, tx) =>
             ProduceStarter.Start(tx, master, replay, request, random, logger));
         var steps = new ProduceSteps(master, random, logger);
+        dispatcher.Map<ProduceUnlockGrowthPanelRequest>("/client.api.Produce/UnlockGrowthPanel", (request, tx) =>
+        {
+            GrowthPanels.Unlock(tx, master, request.ProduceGrowthPanelId, request.AfterLevel);
+            return new ProduceUnlockGrowthPanelResponse();
+        });
+        dispatcher.Map<ProduceChangeGrowthPanelRequest>("/client.api.Produce/ChangeGrowthPanel", (request, tx) =>
+        {
+            GrowthPanels.Change(tx, request.ProduceGrowthPanelId, request.Enable);
+            return new ProduceChangeGrowthPanelResponse();
+        });
+        dispatcher.Map<Empty>("/client.api.SelectionMemory/List", (_, tx) => SelectionMemories.List(tx, replay));
+        dispatcher.Map<SelectionMemoryGetRequest>("/client.api.SelectionMemory/Get", (request, tx) => new SelectionMemoryGetResponse { SelectionMemory = SelectionMemories.Get(tx, replay, request.UserSelectionMemoryId) });
+        dispatcher.Map<SelectionMemoryUpdateProtectionRequest>("/client.api.SelectionMemory/UpdateProtection", (request, tx) =>
+        {
+            SelectionMemories.UpdateProtection(tx, replay, request.UserSelectionMemoryId, request.IsProtected);
+            return new SelectionMemoryUpdateProtectionResponse();
+        });
+        dispatcher.Map<SelectionMemoryUpdateTagRequest>("/client.api.SelectionMemory/UpdateTag", (request, tx) =>
+        {
+            SelectionMemories.UpdateTag(tx, replay, request.UserSelectionMemoryId, request.MemoryTagId);
+            return new SelectionMemoryUpdateTagResponse();
+        });
+        dispatcher.Map<SelectionMemoryExchangeRequest>("/client.api.SelectionMemory/Exchange", (request, tx) =>
+        {
+            SelectionMemories.Exchange(tx, replay, request.UserSelectionMemoryIds);
+            return new SelectionMemoryExchangeResponse();
+        });
         dispatcher.Map<ProduceReadAdvRequest>("/client.api.Produce/ReadAdv", (request, tx) => steps.ReadAdv(tx, request));
         dispatcher.Map<ProduceStepEventRequest>("/client.api.Produce/StepEvent", (request, tx) => steps.StepEvent(tx, request));
         dispatcher.Map<ProduceActivateEffectRequest>("/client.api.Produce/ActivateEffect", (request, tx) => steps.ActivateEffect(tx, request));
@@ -46,6 +73,12 @@ public static class ProduceHandlers
         dispatcher.Map<ProduceStepShopRerollRequest>("/client.api.Produce/StepShopReroll", (request, tx) => steps.StepShopReroll(tx, request));
         dispatcher.Map<ProduceSaveRequest>("/client.api.Produce/Save", (request, tx) => steps.Save(tx, request));
         dispatcher.Map<ProduceCheckProgressRequest>("/client.api.Produce/CheckProgress", (request, tx) => steps.CheckProgress(tx, request));
+        dispatcher.Map<ProduceStepIntervalStartRequest>("/client.api.Produce/StepIntervalStart", (request, tx) => steps.StepIntervalStart(tx, request));
+        dispatcher.Map<ProduceStepIntervalRerollRequest>("/client.api.Produce/StepIntervalReroll", (request, tx) => steps.StepIntervalReroll(tx, request));
+        dispatcher.Map<ProduceStepIntervalBuyRequest>("/client.api.Produce/StepIntervalBuy", (request, tx) => steps.StepIntervalBuy(tx, request));
+        dispatcher.Map<ProduceStepIntervalEndRequest>("/client.api.Produce/StepIntervalEnd", (request, tx) => steps.StepIntervalEnd(tx, request));
+        dispatcher.Map<ProduceStepOpenLessonStartRequest>("/client.api.Produce/StepOpenLessonStart", (request, tx) => steps.StepOpenLessonStart(tx, request));
+        dispatcher.Map<ProduceStepOpenLessonEndRequest>("/client.api.Produce/StepOpenLessonEnd", (request, tx) => steps.StepOpenLessonEnd(tx, request));
         dispatcher.Map<ProduceStepLessonStartRequest>("/client.api.Produce/StepLessonStart", (request, tx) => steps.StepLessonStart(tx, request));
         dispatcher.Map<ProduceStepLessonEndRequest>("/client.api.Produce/StepLessonEnd", (request, tx) => steps.StepLessonEnd(tx, request));
         dispatcher.Map<Empty>("/client.api.Produce/Retire", (_, tx) => steps.Retire(tx));

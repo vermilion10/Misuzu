@@ -1,6 +1,7 @@
 using Campus.Common.Proto.Client.Common;
 using Campus.Common.Proto.Client.Enums;
 using Campus.Common.Proto.Client.Transaction;
+using Misuzu.Server.State;
 using Master = Campus.Common.Proto.Client.Master;
 
 namespace Misuzu.Server.Produce;
@@ -56,6 +57,15 @@ public static class Audition
         p.ExamSeedValue = run.Random.Next(1, int.MaxValue);
     }
 
+    private static int PointPermil(ProduceRun run)
+    {
+        if (!Hif.IsFinal(run))
+        {
+            return 0;
+        }
+        return run.Progress.StepType == ProduceStepType.AuditionFinal ? 1000 : 1200;
+    }
+
     public static void EndExamBattle(ProduceRun run, ExamBattleResult result, IEnumerable<(int Number, int Score)> npcs)
     {
         var row = Row(run);
@@ -75,7 +85,9 @@ public static class Audition
             row.ProduceItemFireCounts.Add(item.FireCount);
         }
         row.AuditionNpcs.Clear();
-        row.AuditionNpcs.AddRange(npcs.Select(n => new AuditionNpcResult { Number = n.Number, Score = n.Score }));
+        var pointPermil = PointPermil(run);
+        row.AuditionNpcs.AddRange(npcs.Select(n => new AuditionNpcResult { Number = n.Number, Score = n.Score, Point = (int)((long)n.Score * pointPermil / 1000) }));
+        row.Point = (int)((long)result.Score * pointPermil / 1000);
         run.Transaction.Put(row);
         run.Transaction.PutLocal(ScoreTable, new ExamBattleResult { VocalScore = result.VocalScore, DanceScore = result.DanceScore, VisualScore = result.VisualScore }, "current");
     }
@@ -139,6 +151,12 @@ public static class Audition
         {
             throw GameErrorException.Invalid("no retries left");
         }
+        var setting = run.Master.All<Master.Setting>().First();
+        if (Counters.DailyCount(run.Transaction, CountType.ProduceContinue) >= setting.ProduceDailyFreeContinueCount)
+        {
+            Inventory.Consume(run.Transaction, setting.ProduceContinueItemID, 1);
+        }
+        Counters.Increment(run.Transaction, CountType.ProduceContinue);
         p.ContinueCount++;
         var schedule = run.Transaction.All<UserProduceProgressSchedule>().First(s => s.StepNumber == p.StepNumber);
         if (selectNumber > 0)
@@ -150,6 +168,7 @@ public static class Audition
         row.Status = ProduceProgressAuditionStatusType.InProgressExamBattle;
         row.Rank = 0;
         row.Score = 0;
+        row.Point = 0;
         row.Stamina = 0;
         row.ProduceDrinkIds.Clear();
         row.ProduceItemIds.Clear();
@@ -182,7 +201,7 @@ public static class Audition
                 item.FireCount = row.ProduceItemFireCounts[i];
             }
         }
-        p.Auditions.Add(new UserProduceProgress.Types.AuditionResult { AuditionStepType = type, SelectNumber = p.StepSelectNumber, Rank = row.Rank, Score = row.Score });
+        p.Auditions.Add(new UserProduceProgress.Types.AuditionResult { AuditionStepType = type, SelectNumber = p.StepSelectNumber, Rank = row.Rank, Score = row.Score, Point = row.Point });
         var schedule = run.Transaction.All<UserProduceProgressSchedule>().First(s => s.StepNumber == p.StepNumber);
         schedule.AuditionRank = row.Rank;
         schedule.AuditionNpcs.Clear();
@@ -217,11 +236,17 @@ public static class Audition
 
         run.Transaction.Put(new UserProduceProgressAudition { StepSelectNumber = 1 });
         p.InProgressStep = false;
+        p.ExamStatusEnchants.Clear();
         p.ExamSeedValue = 0;
-        if (type == ProduceStepType.AuditionFinal && success && FirstStar.Is(run) && EventEngine.CharacterEvent(run, "after-audition-final-normal") is { } finalStory)
+        if (type == ProduceStepType.AuditionFinal && success && (FirstStar.Is(run) || Hif.Is(run)) && EventEngine.CharacterEvent(run, "after-audition-final-normal") is { } finalStory)
         {
             p.IsFailedProduce = false;
             EventEngine.Begin(run, finalStory, ProduceProgressStatus.AfterStepAuditionCharacterEvent);
+        }
+        else if (type == ProduceStepType.AuditionFinal && !success && Hif.Is(run) && Hif.StoryEvent(run, "failure") is { } failureStory)
+        {
+            p.IsFailedProduce = true;
+            EventEngine.Begin(run, failureStory, ProduceProgressStatus.CharacterEventFailure);
         }
         else if (type == ProduceStepType.AuditionFinal)
         {
@@ -247,7 +272,8 @@ public static class Audition
         {
             var letter = Letter(run, type);
             var hardest = p.StepSelectNumber >= Math.Max(1, schedule.MaxAuditionStepSelectNumber);
-            var story = FirstStar.Is(run)
+            var story = Hif.Is(run) ? Hif.AfterAuditionStory(run, type)
+                : FirstStar.Is(run)
                 ? EventEngine.CharacterEvent(run, $"after-audition-{letter}-normal")
                 : EventEngine.CharacterEvent(run, $"after-audition-{letter}-normal-{(hardest ? "02" : "03")}") ?? EventEngine.CharacterEvent(run, $"after-audition-{letter}");
             if (story is not null)

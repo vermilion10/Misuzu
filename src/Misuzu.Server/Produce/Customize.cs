@@ -17,7 +17,7 @@ public static class Customize
         run.Progress.InProgressStep = true;
     }
 
-    public static (int Before, int After) Select(ProduceRun run, int deckIndex, string customizeId)
+    public static (int Before, int After) Select(ProduceRun run, int deckIndex, string customizeId, int? cardLimit = null)
     {
         var p = run.Progress;
         var deck = run.ActiveDeck();
@@ -32,7 +32,7 @@ public static class Customize
         {
             throw GameErrorException.Invalid($"{customizeId} does not apply to {card.ProduceCardId}");
         }
-        var limit = run.Setting.CustomizeProduceCardCount + p.CustomizeAdditionalProduceCardCount;
+        var limit = cardLimit ?? run.Setting.CustomizeProduceCardCount + p.CustomizeAdditionalProduceCardCount;
         if (!card.Customizing && deck.Count(c => c.Customizing) >= Math.Max(1, limit))
         {
             throw GameErrorException.Invalid("no more cards can be customized in this step");

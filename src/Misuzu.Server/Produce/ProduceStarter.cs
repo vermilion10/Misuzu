@@ -22,8 +22,16 @@ public static class ProduceStarter
             throw GameErrorException.Invalid($"{produce.Id} is not in {group.Id}");
         }
         var layout = ProduceLayouts.For(produce.Id) ?? throw GameErrorException.Invalid($"{produce.Id} is not supported by this server yet");
-        var ownedCard = tx.All<UserIdolCard>().FirstOrDefault(c => c.IdolCardId == request.IdolCardId) ?? throw GameErrorException.NotFound($"idol card {request.IdolCardId}");
-        var idolCard = master.Get<Master.IdolCard>(request.IdolCardId);
+        var selection = produce.ProduceSplitType == ProduceSplitType.Final
+            ? SelectionMemories.Get(tx, replay, request.UserSelectionMemoryId)
+            : null;
+        if (selection is not null && selection.ProduceId != produce.SplitPairProduceId)
+        {
+            throw GameErrorException.Invalid($"selection memory {selection.UserSelectionMemoryId} is from {selection.ProduceId}");
+        }
+        var idolCardId = selection?.IdolCardId ?? request.IdolCardId;
+        var ownedCard = tx.All<UserIdolCard>().FirstOrDefault(c => c.IdolCardId == idolCardId) ?? throw GameErrorException.NotFound($"idol card {idolCardId}");
+        var idolCard = master.Get<Master.IdolCard>(idolCardId);
         var character = master.Get<Master.Character>(idolCard.CharacterId);
         var userCharacter = tx.Find<UserCharacter>(idolCard.CharacterId) ?? new UserCharacter { CharacterId = idolCard.CharacterId };
         var profile = tx.Single<UserProfile>();
@@ -57,13 +65,22 @@ public static class ProduceStarter
             IsChangeCostumeLive = request.IsChangeCostumeLive,
             IsChangeCostumeTraining = request.IsChangeCostumeTraining,
         };
+        if (selection is not null)
+        {
+            progress.UserSelectionMemoryId = selection.UserSelectionMemoryId;
+            progress.IdolCardSkinId = selection.IdolCardSkinId.Length > 0 ? selection.IdolCardSkinId : progress.IdolCardSkinId;
+            progress.StartDearnessLevel = selection.StartDearnessLevel;
+        }
         progress.ProduceBoostItemIds.AddRange(request.ProduceBoostItemIds);
         progress.TrueEndProduceTypes.AddRange(userCharacter.TrueEndProduceTypes);
-        var firstClear = $"cd_produce_{group.Id}_first-clear-{idolCard.CharacterId}";
-        if (master.All<Master.ConditionSet>().Any(c => c.Id == firstClear)
-            && tx.All<UserProduceCharacter>().Any(c => c.CharacterId == idolCard.CharacterId && group.ProduceIds.Contains(c.ProduceId) && c.ClearCount > 0))
+        foreach (var clearGroup in master.All<Master.ProduceGroup>())
         {
-            progress.SatisfiedConditionSetIds.Add(firstClear);
+            var firstClear = $"cd_produce_{clearGroup.Id}_first-clear-{idolCard.CharacterId}";
+            if (master.All<Master.ConditionSet>().Any(c => c.Id == firstClear)
+                && tx.All<UserProduceCharacter>().Any(c => c.CharacterId == idolCard.CharacterId && clearGroup.ProduceIds.Contains(c.ProduceId) && c.ClearCount > 0))
+            {
+                progress.SatisfiedConditionSetIds.Add(firstClear);
+            }
         }
         progress.ConvertProduceCardIds.AddRange(tx.All<UserProduceCardConversion>().Where(c => c.Enable).Select(c => c.AfterProduceCardId));
 
@@ -84,14 +101,38 @@ public static class ProduceStarter
         AddCharacterSkills(master, progress, idolCard.CharacterId);
         AddIdolCardSkills(master, progress, idolCard, ownedCard);
 
+        tx.DeleteLocal("ProduceShopDiscount", "p_card_search-deck_all");
         var run = new ProduceRun(tx, master, random, progress);
-        run.SetDeck(BuildDeck(master, produce, idolCard, ownedCard));
-        run.SetSupportCards(BuildSupportCards(tx, master, replay, request));
-        var memories = BuildMemories(tx, replay, request, out var rentalMoney);
-        run.SetMemories(memories);
+        long rentalMoney = 0;
+        if (selection is null)
+        {
+            run.SetDeck(BuildDeck(master, produce, idolCard, ownedCard));
+            run.SetSupportCards(BuildSupportCards(tx, master, replay, request));
+            run.SetMemories(BuildMemories(tx, replay, request, out rentalMoney));
+        }
+        else
+        {
+            run.SetDeck(SelectionDeck(selection));
+            run.SetSupportCards(SelectionSupportCards(master, selection));
+            run.SetMemories(SelectionSlots(selection));
+        }
 
         SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.ProduceStart), logger);
+        if (selection is not null)
+        {
+            RestoreSelection(run, selection);
+            GrowthPanels.ApplyLevelChanges(run, selection);
+        }
+        GrowthPanels.Apply(run, produce, group, logger);
         progress.MaxStamina = progress.Stamina;
+        if (selection is not null)
+        {
+            foreach (var row in SelectionMemories.Events(tx, selection))
+            {
+                tx.Put(row.Clone());
+            }
+            SelectionMemories.MarkUsed(tx, selection);
+        }
 
         foreach (var (week, index) in layout.Select((w, i) => (w, i)))
         {
@@ -125,6 +166,135 @@ public static class ProduceStarter
         response.EffectResults.AddRange(run.EffectResults);
         tx.PutLocal("ProduceSession", new ProduceStartResponse { ProduceUuid = response.ProduceUuid, DeviceProduceUuid = response.DeviceProduceUuid }, "current");
         return response;
+    }
+
+    private static IEnumerable<UserProduceProgressProduceCard> SelectionDeck(Common.SelectionMemory selection)
+    {
+        var number = 1;
+        foreach (var card in selection.ProduceCards)
+        {
+            var row = new UserProduceProgressProduceCard
+            {
+                Number = number++,
+                ProduceCardId = card.ProduceCard.Id,
+                UpgradeCount = card.ProduceCard.UpgradeCount,
+                ProduceCardSkinId = card.ProduceCard.ProduceCardSkinId,
+                OriginType = card.FromMemory ? ProduceResourceOriginType.MemoryAbility : card.ProduceCard.Id.Contains("-ido-", StringComparison.Ordinal) ? ProduceResourceOriginType.IdolCard : ProduceResourceOriginType.Produce,
+            };
+            row.Customizes.AddRange(card.ProduceCard.Customizes);
+            yield return row;
+        }
+    }
+
+    private static IEnumerable<UserProduceProgressSupportCard> SelectionSupportCards(MasterStore master, Common.SelectionMemory selection)
+    {
+        foreach (var saved in selection.SupportCards.OrderBy(s => s.Number))
+        {
+            var card = master.Get<Master.SupportCard>(saved.SupportCardId);
+            var row = new UserProduceProgressSupportCard
+            {
+                Number = saved.Number,
+                IsRental = saved.IsRental,
+                SupportCardId = card.Id,
+                Level = saved.Level,
+                LevelLimitRank = saved.LevelLimitRank,
+                ProduceCardUpgradePermil = card.ProduceCardUpgradePermil,
+            };
+            var skills = saved.ProduceSkills.Count > 0 ? saved.ProduceSkills.Select(s => (s.Id, s.Level)) : SupportCardSkills(master, card, saved.Level);
+            foreach (var (skillId, skillLevel) in skills)
+            {
+                row.ProduceSkillIds.Add(skillId);
+                row.ProduceSkillLevels.Add(skillLevel);
+                row.ProduceSkillTriggerCounts.Add(0);
+                row.ProduceSkills.Add(new UserProduceProgressSupportCard.Types.ProduceSkill { Id = skillId, Level = skillLevel });
+            }
+            yield return row;
+        }
+    }
+
+    private static IEnumerable<UserProduceProgressMemory> SelectionSlots(Common.SelectionMemory selection)
+    {
+        foreach (var slot in selection.Memories.OrderBy(m => m.Number))
+        {
+            var row = new UserProduceProgressMemory { Number = slot.Number, UserMemoryId = slot.UserMemoryId, IsRental = slot.IsRental, Memory = slot.Memory ?? new Common.Memory() };
+            var abilities = slot.MemoryAbilities.Count > 0
+                ? slot.MemoryAbilities.Select(a => new UserProduceProgressMemory.Types.MemoryAbility { Id = a.Id, Level = a.Level, TriggerCount = a.TriggerCount })
+                : row.Memory.Abilities.Select(a => new UserProduceProgressMemory.Types.MemoryAbility { Id = a.Id, Level = a.Level });
+            row.Abilities.AddRange(abilities);
+            yield return row;
+        }
+    }
+
+    private static void RestoreSelection(ProduceRun run, Common.SelectionMemory selection)
+    {
+        var p = run.Progress;
+        run.EffectResults.Clear();
+        foreach (var extra in run.Deck.Where(c => c.Number > selection.ProduceCards.Count).ToList())
+        {
+            run.Transaction.Delete(extra);
+            run.Deck.Remove(extra);
+        }
+        foreach (var card in run.Deck)
+        {
+            card.Deleted = false;
+        }
+        p.Vocal = selection.Vocal;
+        p.Dance = selection.Dance;
+        p.Visual = selection.Visual;
+        p.VocalGrowthRatePermil = selection.VocalGrowthRatePermil;
+        p.DanceGrowthRatePermil = selection.DanceGrowthRatePermil;
+        p.VisualGrowthRatePermil = selection.VisualGrowthRatePermil;
+        p.Stamina = selection.Stamina;
+        p.Star = selection.Star;
+        p.ProducePoint = 0;
+        p.EventBusinessVoteCountPermil = 0;
+        p.LessonVocalSpChangeRatePermil = selection.LessonVocalSpChangeRatePermil;
+        p.LessonDanceSpChangeRatePermil = selection.LessonDanceSpChangeRatePermil;
+        p.LessonVisualSpChangeRatePermil = selection.LessonVisualSpChangeRatePermil;
+        p.StaminaRecoverValueRatePermil = selection.StaminaRecoverValueRatePermil;
+        p.StaminaReduceValueRatePermil = selection.StaminaReduceValueRatePermil;
+        p.ProducePointAdditionValueRatePermil = selection.ProducePointAdditionValueRatePermil;
+        p.ProduceCardRemainSelectRerollCount = selection.ProduceCardRemainSelectRerollCount;
+        p.ProduceCardRemainExcludeCount = selection.ProduceCardRemainExcludeCount;
+        p.ShopRemainRerollCount = selection.ShopRemainRerollCount;
+        p.HiddenProduceCardReroll = selection.HiddenProduceCardReroll;
+        p.HiddenProduceCardExclude = selection.HiddenProduceCardExclude;
+        p.HiddenShopReroll = selection.HiddenShopReroll;
+        p.VocalAdditionalLimit = selection.VocalAdditionalLimit;
+        p.DanceAdditionalLimit = selection.DanceAdditionalLimit;
+        p.VisualAdditionalLimit = selection.VisualAdditionalLimit;
+        p.ExcludeProduceCardIds.Clear();
+        p.ExcludeProduceCardIds.AddRange(selection.ExcludeProduceCardIds);
+        p.ProduceItems.Clear();
+        p.ProduceItems.AddRange(selection.ProduceItems.Select(i => new UserProduceProgress.Types.ProduceItem { ProduceItemId = i.Id, FireCount = i.TriggerCount, ReactionCount = i.ReactionCount }));
+        foreach (var support in run.SupportCards)
+        {
+            var saved = selection.SupportCards.FirstOrDefault(s => s.Number == support.Number);
+            if (saved is null)
+            {
+                continue;
+            }
+            foreach (var skill in support.ProduceSkills)
+            {
+                skill.TriggerCount = saved.ProduceSkills.FirstOrDefault(s => s.Id == skill.Id)?.TriggerCount ?? 0;
+            }
+            for (var i = 0; i < support.ProduceSkillTriggerCounts.Count && i < support.ProduceSkills.Count; i++)
+            {
+                support.ProduceSkillTriggerCounts[i] = support.ProduceSkills[i].TriggerCount;
+            }
+        }
+        foreach (var slot in run.Memories)
+        {
+            var saved = selection.Memories.FirstOrDefault(m => m.Number == slot.Number);
+            foreach (var ability in slot.Abilities)
+            {
+                ability.TriggerCount = saved?.MemoryAbilities.FirstOrDefault(a => a.Id == ability.Id)?.TriggerCount ?? ability.TriggerCount;
+            }
+        }
+        foreach (var item in selection.ProduceCustomizeItems.Select((c, i) => (c, i)))
+        {
+            run.Transaction.Put(new UserProduceProgressProduceCustomizeItem { Number = item.i + 1, ProduceCustomizeItemId = item.c.ProduceCustomizeItemId, TriggerCount = item.c.TriggerCount, ReactionCount = item.c.ReactionCount });
+        }
     }
 
     private static void ApplyBaseParameters(MasterStore master, UserProduceProgress p, Master.IdolCard card, Master.Character character, UserIdolCard owned, UserCharacter userCharacter)
@@ -312,7 +482,11 @@ public static class ProduceStarter
         {
             row.MaxAuditionStepSelectNumber = week.AuditionChoices;
         }
-        if (week.IsLegendLesson)
+        if (week.IsOpenLesson)
+        {
+            OpenLessons.Schedule(run, row, week.OpenLesson, week.OpenLessonStar, LessonSpBasePermil);
+        }
+        else if (week.IsLegendLesson)
         {
             LegendLessons.Schedule(run, row, week.LegendLesson, LessonSpBasePermil);
         }
@@ -336,7 +510,10 @@ public static class ProduceStarter
         {
             row.StepTypes.AddRange(week.Steps);
         }
-        row.StepSubParameterTypes.AddRange(row.StepTypes.Select(_ => ProduceParameterType.Unknown));
+        if (row.StepSubParameterTypes.Count == 0)
+        {
+            row.StepSubParameterTypes.AddRange(row.StepTypes.Select(_ => ProduceParameterType.Unknown));
+        }
         return row;
     }
 

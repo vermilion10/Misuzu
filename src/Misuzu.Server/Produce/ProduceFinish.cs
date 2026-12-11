@@ -13,6 +13,8 @@ public static class ProduceFinish
     private const string EnhancePointItemId = "item-support_card_enhance_point";
     private const int ResultExp = 50;
     private const int MemoryExchangeBaseQuantity = 20;
+    private const string GrowthPanelPointItemId = "item-produce-produce_growth_panel_sheet_point-hif";
+    private const int GrowthPanelPointQuantity = 30;
 
     public static Common.Memory End(ProduceRun run, string userMemoryId, bool defaultImage)
     {
@@ -27,6 +29,22 @@ public static class ProduceFinish
         }
         var memory = MemoryRoll.Roll(run, userMemoryId, defaultImage);
         p.ResultMemory = memory;
+        p.Status = ProduceProgressStatus.Result;
+        return memory;
+    }
+
+    public static Common.SelectionMemory EndSelection(ProduceRun run, string userMemoryId)
+    {
+        var p = run.Progress;
+        if (p.Status != ProduceProgressStatus.End)
+        {
+            throw GameErrorException.Invalid($"end while {p.Status}");
+        }
+        if (userMemoryId.Length == 0)
+        {
+            throw GameErrorException.Invalid("missing memory id");
+        }
+        var memory = SelectionMemories.Create(run, userMemoryId);
         p.Status = ProduceProgressStatus.Result;
         return memory;
     }
@@ -58,14 +76,17 @@ public static class ProduceFinish
         {
             throw GameErrorException.Invalid($"result while {p.Status}");
         }
-        var memory = request.MemoryNumber == 0
+        var selection = SelectionMemories.IsSelection(run);
+        var memory = selection
+            ? new Common.Memory { Grade = MemoryRoll.Grade(run, p.ProduceScore), PlanType = RewardPools.PlanType(run), Vocal = p.Vocal, Dance = p.Dance, Visual = p.Visual }
+            : request.MemoryNumber == 0
             ? p.ResultMemory
             : tx.All<UserProduceRerollMemory>().FirstOrDefault(r => r.Number == request.MemoryNumber)?.ResultMemory
               ?? throw GameErrorException.NotFound($"memory {request.MemoryNumber}");
         var cleared = !p.IsFailedProduce;
         var rewards = new List<Common.RewardResult>();
 
-        if (!request.IsMemoryExchanged)
+        if (!request.IsMemoryExchanged && !selection)
         {
             tx.Put(ToUserMemory(run, memory, request));
         }
@@ -86,6 +107,11 @@ public static class ProduceFinish
             rewards.Add(Grants.Item(tx, exchange.ItemId, MemoryExchangeBaseQuantity + extra));
         }
         rewards.AddRange(PlanMaterials(run, memory, grade));
+
+        if (Hif.Is(run))
+        {
+            rewards.Add(Grants.Item(tx, GrowthPanelPointItemId, GrowthPanelPointQuantity));
+        }
 
         var fans = 700 + p.ProduceScore * 34 / 100;
         var character = tx.Find<UserCharacter>(p.CharacterId) ?? new UserCharacter { CharacterId = p.CharacterId };

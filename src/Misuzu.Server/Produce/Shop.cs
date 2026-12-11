@@ -20,7 +20,7 @@ public static class Shop
     {
         var layout = ProduceLayouts.For(run.Progress.ProduceId);
         var slot = layout is null ? 1 : layout.Take(run.Progress.StepNumber).Count(w => w.Steps.Contains(ProduceStepType.Shop));
-        run.Progress.StepId = FirstStar.Is(run) ? FirstStar.ShopId(run) : $"shop-{ProduceLayouts.SharedContentId(run.Progress.ProduceId)}-{slot:00}";
+        run.Progress.StepId = FirstStar.Is(run) ? FirstStar.ShopId(run) : Hif.Is(run) ? Hif.ShopId(run) : $"shop-{ProduceLayouts.SharedContentId(run.Progress.ProduceId)}-{slot:00}";
     }
 
     public static void Start(ProduceRun run)
@@ -60,7 +60,9 @@ public static class Shop
         var position = 1;
         foreach (var card in RewardPools.RandomCards(run, CardSlots, period, CardUpgradePermil))
         {
-            Put(run, new UserProduceProgressShop { PositionNumber = position++, ResourceType = ProduceResourceType.ProduceCard, ResourceId = card.ResourceId, UpgradeCount = card.ResourceLevel, Price = CardPrice(run, card.ResourceId, card.ResourceLevel) }, true);
+            var row = new UserProduceProgressShop { PositionNumber = position++, ResourceType = ProduceResourceType.ProduceCard, ResourceId = card.ResourceId, UpgradeCount = card.ResourceLevel, Price = CardPrice(run, card.ResourceId, card.ResourceLevel) };
+            row.EffectResourceDiscountPermils.AddRange(CardDiscounts(run, card.ResourceId, card.ResourceLevel));
+            Put(run, row, true);
         }
         foreach (var drink in RewardPools.RandomDrinks(run, DrinkSlots))
         {
@@ -83,6 +85,10 @@ public static class Shop
             throw GameErrorException.Invalid($"drink slots are full ({p.ProduceDrinkIds.Count}/{run.DrinkLimit})");
         }
         var price = row.Price * (1000 - row.DiscountPermil) / 1000;
+        foreach (var permil in row.EffectResourceDiscountPermils)
+        {
+            price = price * (1000 - permil) / 1000;
+        }
         if (p.ProducePoint < price)
         {
             throw GameErrorException.Invalid($"P-points {p.ProducePoint} are below {price}");
@@ -135,6 +141,47 @@ public static class Shop
             row.DiscountPermil = DiscountPermil;
         }
         run.Transaction.Put(row);
+    }
+
+    private const string DiscountTable = "ProduceShopDiscount";
+
+    public static void AddDiscount(ProduceRun run, string searchId, int permil, bool permanent)
+    {
+        var search = searchId.Length > 0 ? searchId : "p_card_search-deck_all";
+        if (permanent)
+        {
+            var stored = run.Transaction.FindLocal<UserProduceProgress.Types.ShopProduceCardDiscount>(DiscountTable, search) ?? new UserProduceProgress.Types.ShopProduceCardDiscount { ProduceCardSearchId = search };
+            stored.Permils.Add(permil);
+            run.Transaction.PutLocal(DiscountTable, stored, search);
+            return;
+        }
+        var entry = run.Progress.ShopProduceCardDiscounts.FirstOrDefault(d => d.ProduceCardSearchId == search);
+        if (entry is null)
+        {
+            entry = new UserProduceProgress.Types.ShopProduceCardDiscount { ProduceCardSearchId = search };
+            run.Progress.ShopProduceCardDiscounts.Add(entry);
+        }
+        entry.Permils.Add(permil);
+    }
+
+    public static void ClearDiscounts(ProduceRun run) => run.Progress.ShopProduceCardDiscounts.Clear();
+
+    private static IEnumerable<int> CardDiscounts(ProduceRun run, string id, int upgrade)
+    {
+        var card = run.Master.Find<Master.ProduceCard>(id, upgrade);
+        var permanent = run.Transaction.FindLocal<UserProduceProgress.Types.ShopProduceCardDiscount>(DiscountTable, "p_card_search-deck_all");
+        var entries = run.Progress.ShopProduceCardDiscounts.Concat(permanent is null ? [] : [permanent]);
+        foreach (var entry in entries)
+        {
+            if (card is not null && entry.ProduceCardSearchId != "p_card_search-deck_all" && !CardSearch.Matches(run, entry.ProduceCardSearchId, card))
+            {
+                continue;
+            }
+            foreach (var permil in entry.Permils)
+            {
+                yield return permil;
+            }
+        }
     }
 
     private static int CardPrice(ProduceRun run, string id, int upgrade)

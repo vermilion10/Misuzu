@@ -30,7 +30,7 @@ public static class Ending
             BeginOrEnd(run, EventEngine.CharacterEvent(run, "after-audition-final-failure"), ProduceProgressStatus.CharacterEventEnding);
             return;
         }
-        if (!FirstStar.Is(run) && IdolCardEvent(run) is { } story)
+        if (!FirstStar.Is(run) && !Hif.IsFinal(run) && IdolCardEvent(run) is { } story)
         {
             EventEngine.Begin(run, story, ProduceProgressStatus.IdolCardEvent);
             return;

@@ -82,6 +82,15 @@ public static class Effects
             case ProduceEffectType.StaminaReduceValueDown: p.StaminaReduceValueRatePermil -= value; break;
             case ProduceEffectType.AuditionParameterBonusMultiple: p.AuditionEffectParameterBonusPermil += value; break;
             case ProduceEffectType.StarPermilUp: p.StarPermil += value; break;
+            case ProduceEffectType.ShopProduceCardPriceDiscountMultiple:
+                Shop.AddDiscount(run, effect.ProduceCardSearchId, value, false);
+                break;
+            case ProduceEffectType.ShopProduceCardPriceDiscountMultiplePermanent:
+                Shop.AddDiscount(run, effect.ProduceCardSearchId, value, true);
+                break;
+            case ProduceEffectType.BeforeAuditionRefreshStaminaUp:
+                break;
+            case ProduceEffectType.StarAddition: p.Star += value * (1000 + p.StarPermil) / 1000; break;
             case ProduceEffectType.LessonSpChangeRatePermilAddition:
                 p.LessonVocalSpChangeRatePermil += value;
                 p.LessonDanceSpChangeRatePermil += value;
