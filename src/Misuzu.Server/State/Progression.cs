@@ -1,0 +1,83 @@
+using Campus.Common.Proto.Client.Enums;
+using Campus.Common.Proto.Client.Transaction;
+using Common = Campus.Common.Proto.Client.Common;
+using Master = Campus.Common.Proto.Client.Master;
+
+namespace Misuzu.Server.State;
+
+public static class Progression
+{
+    public static int Level(MasterStore master, long exp)
+    {
+        return master.All<Master.ProducerLevel>().Where(l => l.TotalExp <= exp).Select(l => l.Level).DefaultIfEmpty(1).Max();
+    }
+
+    public static Common.RewardResult AddExp(UserTransaction tx, MasterStore master, long amount)
+    {
+        var profile = tx.Single<UserProfile>();
+        var before = profile.Exp;
+        SetExp(tx, master, profile, before + amount);
+        return new Common.RewardResult { ResourceType = ResourceType.UserExp, Quantity = (int)amount, BeforeQuantity = before, AfterQuantity = profile.Exp };
+    }
+
+    public static void SetLevel(UserTransaction tx, MasterStore master, int level)
+    {
+        var levels = master.All<Master.ProducerLevel>().OrderBy(l => l.Level).ToList();
+        var target = levels.FirstOrDefault(l => l.Level == level) ?? throw new ArgumentException($"producer level {level} does not exist (1-{levels[^1].Level})");
+        var profile = tx.Single<UserProfile>();
+        if (Level(master, profile.Exp) != level)
+        {
+            SetExp(tx, master, profile, target.TotalExp);
+        }
+    }
+
+    public static int BondLevel(UserTransaction tx, string characterId)
+    {
+        return tx.All<UserDearnessStory>().Where(s => s.CharacterId == characterId).Select(s => s.DearnessLevel).DefaultIfEmpty(0).Max();
+    }
+
+    public static int MaxBondLevel(MasterStore master, string characterId)
+    {
+        return master.All<Master.CharacterDearnessLevel>().Where(d => d.CharacterId == characterId).Select(d => d.DearnessLevel).DefaultIfEmpty(0).Max();
+    }
+
+    public static void SetBondLevel(UserTransaction tx, MasterStore master, string characterId, int level)
+    {
+        var max = MaxBondLevel(master, characterId);
+        if (max == 0)
+        {
+            throw new ArgumentException($"{characterId} has no bond levels");
+        }
+        if (level < 0 || level > max)
+        {
+            throw new ArgumentException($"{characterId} bond level must be 0-{max}");
+        }
+        foreach (var story in tx.All<UserDearnessStory>().Where(s => s.CharacterId == characterId && s.DearnessLevel > level).ToList())
+        {
+            tx.Delete(story);
+        }
+        for (var n = 1; n <= level; n++)
+        {
+            if (tx.Find<UserDearnessStory>(characterId, n) is null)
+            {
+                tx.Put(new UserDearnessStory { CharacterId = characterId, DearnessLevel = n, SatisfyDearnessProduceConditionSet = true });
+            }
+        }
+        tx.MissionRefresh = true;
+    }
+
+    private static void SetExp(UserTransaction tx, MasterStore master, UserProfile profile, long exp)
+    {
+        var before = Level(master, profile.Exp);
+        profile.Exp = Math.Max(0, exp);
+        tx.Put(profile);
+        var after = Level(master, profile.Exp);
+        foreach (var level in master.All<Master.ProducerLevel>().Where(l => l.Level > before && l.Level <= after && l.Reward is not null).OrderBy(l => l.Level))
+        {
+            if (Grants.CanGrant(level.Reward.ResourceType))
+            {
+                Grants.Resource(tx, level.Reward.ResourceType, level.Reward.ResourceId, level.Reward.Quantity);
+            }
+        }
+    }
+}

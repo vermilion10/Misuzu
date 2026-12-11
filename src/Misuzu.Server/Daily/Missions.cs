@@ -12,7 +12,7 @@ public sealed class Missions(MasterStore master, ILogger logger)
 {
     private const string ResetTable = "MissionReset";
 
-    private static readonly HashSet<MissionCategory> Tracked = [MissionCategory.Daily, MissionCategory.Weekly, MissionCategory.Normal, MissionCategory.Achievement];
+    private static readonly HashSet<MissionCategory> Tracked = [MissionCategory.Daily, MissionCategory.Weekly, MissionCategory.Normal, MissionCategory.Achievement, MissionCategory.MainTask];
 
     private readonly Lazy<Index> _index = new(() => new Index(master));
 
@@ -25,10 +25,15 @@ public sealed class Missions(MasterStore master, ILogger logger)
             return;
         }
         Reset(tx);
+        HashSet<string>? active = null;
         foreach (var e in tx.MissionEvents)
         {
             foreach (var mission in Data.ByType.GetValueOrDefault(e.Type, []).Where(m => Matches(m, e)))
             {
+                if (mission.Category == MissionCategory.MainTask && !(active ??= ActiveMainTasks(tx)).Contains(mission.Id))
+                {
+                    continue;
+                }
                 var row = Row(tx, mission);
                 Advance(tx, mission, row, row.Progress + e.Amount);
             }
@@ -82,6 +87,7 @@ public sealed class Missions(MasterStore master, ILogger logger)
         response.Results.AddRange(results.All);
         response.MissionPointResults.AddRange(points.All);
         response.MasterAchievementProgressResults.AddRange(achievements.Values);
+        response.MainTaskResults.AddRange(request.Missions.Where(m => Data.MainTasks.ContainsKey(m.MissionId)).Select(m => new Campus.Common.Proto.Client.Api.Common.Mission { MissionId = m.MissionId, Threshold = m.Threshold }));
         tx.MissionRefresh = true;
         return response;
     }
@@ -210,13 +216,7 @@ public sealed class Missions(MasterStore master, ILogger logger)
             case ResourceType.Item or ResourceType.JewelTotal:
                 return Grants.Resource(tx, reward.ResourceType, reward.ResourceId, reward.Quantity);
             case ResourceType.UserExp:
-            {
-                var profile = tx.Single<UserProfile>();
-                var before = profile.Exp;
-                profile.Exp += reward.Quantity;
-                tx.Put(profile);
-                return new Common.RewardResult { ResourceType = reward.ResourceType, Quantity = reward.Quantity, BeforeQuantity = before, AfterQuantity = profile.Exp };
-            }
+                return Progression.AddExp(tx, master, reward.Quantity);
             case ResourceType.DearnessPoint:
             {
                 var character = tx.Find<UserCharacter>(reward.ResourceId) ?? new UserCharacter { CharacterId = reward.ResourceId };
@@ -285,6 +285,41 @@ public sealed class Missions(MasterStore master, ILogger logger)
         }
     }
 
+    public HashSet<string> ActiveMainTasks(UserTransaction tx)
+    {
+        var received = tx.All<UserMission>().Where(m => m.ReceivedThresholds.Count > 0 && Data.MainTasks.ContainsKey(m.MissionId)).Select(m => m.MissionId).ToHashSet(StringComparer.Ordinal);
+        return Data.MainTasks.Values.GroupBy(t => t.MainTaskGroupId)
+            .Select(g => g.OrderBy(t => t.Number).FirstOrDefault(t => !received.Contains(t.MissionId)))
+            .Where(t => t is not null).Select(t => t!.MissionId).ToHashSet(StringComparer.Ordinal);
+    }
+
+    public IReadOnlyDictionary<string, Master.MainTask> MainTasks => Data.MainTasks;
+
+    public IEnumerable<Common.RewardResult> ClearMainTask(UserTransaction tx, string missionId)
+    {
+        var task = Data.MainTasks.GetValueOrDefault(missionId) ?? throw new ArgumentException($"main task {missionId} does not exist");
+        var row = Row(tx, Data.Missions[missionId]);
+        if (row.ReceivedThresholds.Contains(task.Threshold))
+        {
+            return [];
+        }
+        Advance(tx, Data.Missions[missionId], row, Math.Max(row.Progress, task.Threshold));
+        row.ReceivedThresholds.Add(task.Threshold);
+        tx.Put(row);
+        tx.MissionRefresh = true;
+        return task.Rewards.Concat(task.AdditionalRewards).Select(r => Grant(tx, r)).ToList();
+    }
+
+    public void CompleteMainTask(UserTransaction tx, string missionId)
+    {
+        var task = Data.MainTasks.GetValueOrDefault(missionId) ?? throw new ArgumentException($"main task {missionId} does not exist");
+        var row = Row(tx, Data.Missions[missionId]);
+        if (row.Progress < task.Threshold)
+        {
+            Advance(tx, Data.Missions[missionId], row, task.Threshold);
+        }
+    }
+
     private void RefreshAbsolute(UserTransaction tx)
     {
         var idolCards = tx.All<UserIdolCard>().ToList();
@@ -301,9 +336,15 @@ public sealed class Missions(MasterStore master, ILogger logger)
             .GroupBy(m => Data.Achievements[m.MissionId].CharacterId)
             .ToDictionary(g => g.Key, g => (long)g.Sum(m => m.ReceivedThresholds.Count), StringComparer.Ordinal);
         var profile = tx.Single<UserProfile>();
+        var activeTasks = ActiveMainTasks(tx);
+        var producerLevel = Progression.Level(master, profile.Exp);
 
         foreach (var mission in Data.Absolute)
         {
+            if (mission.Category == MissionCategory.MainTask && !activeTasks.Contains(mission.Id))
+            {
+                continue;
+            }
             var character = mission.TargetIds1.FirstOrDefault();
             long? value = mission.Type switch
             {
@@ -316,6 +357,7 @@ public sealed class Missions(MasterStore master, ILogger logger)
                 MissionType.AbsoluteDearnessLevel => character is null ? dearness.Values.DefaultIfEmpty(0).Max() : dearness.GetValueOrDefault(character),
                 MissionType.AbsoluteCharacterCostumeCount => character is null ? null : costumes.GetValueOrDefault(character),
                 MissionType.AbsoluteCharacterIdolAchievementCount => character is null ? null : stars.GetValueOrDefault(character),
+                MissionType.AbsoluteProducerLevel => producerLevel,
                 _ => null,
             };
             if (value is not { } v || v <= 0)
@@ -392,7 +434,9 @@ public sealed class Missions(MasterStore master, ILogger logger)
             ByType = tracked.Where(m => m.Type.ToString().StartsWith("Increment", StringComparison.Ordinal)).GroupBy(m => m.Type).ToDictionary(g => g.Key, g => g.ToList());
             Absolute = tracked.Where(m => m.Type.ToString().StartsWith("Absolute", StringComparison.Ordinal)).ToList();
             Achievements = master.All<Master.Achievement>().ToDictionary(a => a.Id, StringComparer.Ordinal);
+            MainTasks = master.All<Master.MainTask>().ToDictionary(t => t.MissionId, StringComparer.Ordinal);
             Steps = master.All<Master.MissionProgress>().Select(p => (p.MissionId, Step: new Step(p.Threshold, p.Rewards, p.MissionPoint)))
+                .Concat(MainTasks.Values.Select(t => (t.MissionId, Step: new Step(t.Threshold, t.Rewards.Concat(t.AdditionalRewards).ToList(), 0))))
                 .Concat(master.All<Master.AchievementProgress>().Select(p => (MissionId: p.AchievementId, Step: new Step(p.Threshold, p.Rewards, 0))))
                 .GroupBy(x => x.MissionId)
                 .ToDictionary(g => g.Key, g => g.Select(x => x.Step).DistinctBy(s => s.Threshold).OrderBy(s => s.Threshold).ToList(), StringComparer.Ordinal);
@@ -415,6 +459,7 @@ public sealed class Missions(MasterStore master, ILogger logger)
         }
 
         public Dictionary<string, Master.Mission> Missions { get; }
+        public Dictionary<string, Master.MainTask> MainTasks { get; }
         public Dictionary<MissionType, List<Master.Mission>> ByType { get; }
         public List<Master.Mission> Absolute { get; }
         public Dictionary<string, Master.Achievement> Achievements { get; }

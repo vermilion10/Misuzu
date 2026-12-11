@@ -11,7 +11,7 @@ using Master = Campus.Common.Proto.Client.Master;
 
 namespace Misuzu.Server.Admin;
 
-public sealed partial class AdminApi(LocalAccount account, MasterStore master, Collection collection, ServerOptions options, ILogger<AdminApi> logger)
+public sealed partial class AdminApi(LocalAccount account, MasterStore master, Collection collection, Missions missions, SessionKick kick, ServerOptions options, ILogger<AdminApi> logger)
 {
     public const string Header = "X-Misuzu-Admin";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -27,6 +27,10 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
     public sealed record NameRequest(string Name);
     public sealed record LabelRequest(string? Label);
     public sealed record ResetRequest(string What);
+    public sealed record LevelRequest(int Level);
+    public sealed record BondRequest(string CharacterId, int Level);
+    public sealed record AchievementRequest(string Group);
+    public sealed record TaskRequest(string Group, int Number);
 
     public async Task HandleAsync(HttpContext context)
     {
@@ -65,6 +69,13 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
                 "POST gifts" => await Write(context, (GiftRequest r, UserTransaction tx) => SendGift(tx, r)),
                 "POST gifts/delete" => await Write(context, (NameRequest r, UserTransaction tx) => Gifts.Delete(tx, r.Name)),
                 "POST daily/reset" => await Write(context, (ResetRequest r, UserTransaction tx) => ResetDaily(tx, r.What)),
+                "GET progress" => await Read(Progress),
+                "POST producer" => await Write(context, (LevelRequest r, UserTransaction tx) => Progression.SetLevel(tx, master, r.Level)),
+                "POST bond" => await Write(context, (BondRequest r, UserTransaction tx) => Progression.SetBondLevel(tx, master, r.CharacterId, r.Level)),
+                "POST bond/max-all" => await Run(MaxAllBonds),
+                "POST tasks/complete" => await Write(context, (TaskRequest r, UserTransaction tx) => CompleteTask(tx, r.Group)),
+                "POST tasks/clear" => await Write(context, (TaskRequest r, UserTransaction tx) => ClearTasks(tx, r.Group, r.Number)),
+                "POST achievements/complete" => await Write(context, (AchievementRequest r, UserTransaction tx) => CompleteAchievements(tx, r.Group)),
                 "GET backups" => Backups(),
                 "POST backups" => CreateBackup((await Body<LabelRequest>(context)).Label),
                 "POST backups/restore" => RestoreBackup((await Body<NameRequest>(context)).Name),
@@ -75,6 +86,10 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
             {
                 context.Response.StatusCode = StatusCodes.Status404NotFound;
                 return;
+            }
+            if (!HttpMethods.IsGet(context.Request.Method) && route is not "POST backups" and not "POST backups/delete")
+            {
+                kick.Request();
             }
             await context.Response.WriteAsJsonAsync(result, Json, context.RequestAborted);
         }
@@ -130,7 +145,7 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
         return new
         {
             name = profile.Name,
-            level = Produce.ProduceStarter.ProducerLevel(master, profile.Exp),
+            level = Progression.Level(master, profile.Exp),
             freeJewel = balance.FreeBalance,
             paidJewel = balance.PaidBalance,
             money = Quantity(tx, "item-money"),
@@ -143,6 +158,136 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
             ownEverything = AdminSettings.OwnEverything(tx),
             ownEverythingFlag = options.OwnEverything,
         };
+    }
+
+    private object Progress(UserTransaction tx)
+    {
+        var profile = tx.Single<UserProfile>();
+        var levels = master.All<Master.ProducerLevel>().OrderBy(l => l.Level).ToList();
+        var level = Progression.Level(master, profile.Exp);
+        var next = levels.FirstOrDefault(l => l.Level == level + 1);
+        var names = master.All<Master.Character>().ToDictionary(c => c.Id, c => c.LastName + " " + c.FirstName, StringComparer.Ordinal);
+        var missions = tx.All<UserMission>().ToDictionary(m => m.MissionId, StringComparer.Ordinal);
+        var steps = AchievementSteps();
+        return new
+        {
+            producer = new { level, exp = profile.Exp, nextExp = next?.TotalExp, maxLevel = levels[^1].Level },
+            tasks = Tasks(tx),
+            bonds = master.All<Master.Character>().Where(c => Progression.MaxBondLevel(master, c.Id) > 0).OrderBy(c => c.Order).Select(c => new
+            {
+                id = c.Id,
+                name = names[c.Id],
+                level = Progression.BondLevel(tx, c.Id),
+                max = Progression.MaxBondLevel(master, c.Id),
+            }).ToList(),
+            achievements = master.All<Master.Achievement>()
+                .Where(a => a.MissionType != MissionType.AbsoluteCharacterIdolAchievementCount && steps.Contains(a.Id))
+                .GroupBy(a => a.CharacterId)
+                .OrderBy(g => g.Key.Length == 0 ? 0 : 1).ThenBy(g => master.Find<Master.Character>(g.Key)?.Order ?? 0)
+                .Select(g =>
+                {
+                    var done = g.Count(a => missions.TryGetValue(a.Id, out var m) && m.Progress >= steps[a.Id].Max());
+                    var claimed = g.Count(a => missions.TryGetValue(a.Id, out var m) && steps[a.Id].All(t => m.ReceivedThresholds.Contains(t)));
+                    return new { group = g.Key, name = g.Key.Length == 0 ? "General" : names.GetValueOrDefault(g.Key, g.Key), total = g.Count(), done, claimed };
+                }).ToList(),
+        };
+    }
+
+    private object Tasks(UserTransaction tx)
+    {
+        var rows = tx.All<UserMission>().ToDictionary(m => m.MissionId, StringComparer.Ordinal);
+        var active = missions.ActiveMainTasks(tx);
+        return master.All<Master.MainTaskGroup>().OrderBy(g => g.Order).Select(g =>
+        {
+            var tasks = missions.MainTasks.Values.Where(t => t.MainTaskGroupId == g.Id).OrderBy(t => t.Number).ToList();
+            var current = tasks.FirstOrDefault(t => active.Contains(t.MissionId));
+            var row = current is null ? null : rows.GetValueOrDefault(current.MissionId);
+            return new
+            {
+                id = g.Id,
+                title = g.Title,
+                total = tasks.Count,
+                cleared = tasks.Count(t => rows.TryGetValue(t.MissionId, out var m) && m.ReceivedThresholds.Count > 0),
+                current = current is null ? null : new
+                {
+                    number = current.Number,
+                    description = current.Description.Replace("{threshold}", current.Threshold.ToString()),
+                    progress = Math.Min(row?.Progress ?? 0, current.Threshold),
+                    threshold = current.Threshold,
+                },
+            };
+        }).ToList();
+    }
+
+    private void CompleteTask(UserTransaction tx, string group)
+    {
+        var active = missions.ActiveMainTasks(tx);
+        var task = missions.MainTasks.Values.FirstOrDefault(t => t.MainTaskGroupId == group && active.Contains(t.MissionId))
+            ?? throw new ArgumentException($"task group {group} has no task left");
+        missions.CompleteMainTask(tx, task.MissionId);
+    }
+
+    private void ClearTasks(UserTransaction tx, string group, int number)
+    {
+        var tasks = missions.MainTasks.Values.Where(t => t.MainTaskGroupId == group).OrderBy(t => t.Number).ToList();
+        if (tasks.Count == 0)
+        {
+            throw new ArgumentException($"task group {group} does not exist");
+        }
+        if (number < 1 || number > tasks[^1].Number)
+        {
+            throw new ArgumentException($"task number must be 1-{tasks[^1].Number}");
+        }
+        foreach (var task in tasks.Where(t => t.Number <= number))
+        {
+            missions.ClearMainTask(tx, task.MissionId);
+        }
+    }
+
+    private void MaxAllBonds(UserTransaction tx)
+    {
+        foreach (var character in master.All<Master.Character>())
+        {
+            var max = Progression.MaxBondLevel(master, character.Id);
+            if (max > 0 && Progression.BondLevel(tx, character.Id) < max)
+            {
+                Progression.SetBondLevel(tx, master, character.Id, max);
+            }
+        }
+    }
+
+    private void CompleteAchievements(UserTransaction tx, string group)
+    {
+        var steps = AchievementSteps();
+        var now = tx.Now.ToUnixTimeMilliseconds();
+        var targets = master.All<Master.Achievement>()
+            .Where(a => a.MissionType != MissionType.AbsoluteCharacterIdolAchievementCount && steps.Contains(a.Id) && (group == "*" || a.CharacterId == group))
+            .ToList();
+        if (targets.Count == 0)
+        {
+            throw new ArgumentException($"no achievements in group {group}");
+        }
+        foreach (var achievement in targets)
+        {
+            var top = steps[achievement.Id].Max();
+            var row = tx.Find<UserMission>(achievement.Id) ?? new UserMission { MissionId = achievement.Id };
+            if (row.Progress >= top)
+            {
+                continue;
+            }
+            if (row.FirstThresholdClearTime == 0)
+            {
+                row.FirstThresholdClearTime = now;
+            }
+            row.Progress = top;
+            tx.Put(row);
+        }
+        tx.MissionRefresh = true;
+    }
+
+    private ILookup<string, long> AchievementSteps()
+    {
+        return master.All<Master.AchievementProgress>().ToLookup(p => p.AchievementId, p => (long)p.Threshold, StringComparer.Ordinal);
     }
 
     private void SetBalance(UserTransaction tx, BalanceRequest request)

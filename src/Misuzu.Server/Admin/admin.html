@@ -158,6 +158,8 @@
   .name { font-size: 15px; font-weight: 800; color: var(--text-strong); }
   .id { margin-top: 2px; font: 600 11.5px "Segoe UI", Consolas, monospace; color: var(--text-sub); }
   .muted { color: var(--text-sub); }
+  .small-note { margin: 12px 0 4px; font-size: 13px; }
+  .pill:disabled { opacity: .45; cursor: default; }
   .of { color: var(--text-sub); font-size: 12px; margin-left: 4px; }
   tr.unowned td { opacity: 0.5; }
   .chip { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #efedea; color: #8a8480; font-size: 12px; font-weight: 800; }
@@ -204,13 +206,14 @@
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="resources" aria-selected="true"><span class="radio"></span>Resources</button>
     <button role="tab" data-tab="cards" aria-selected="false"><span class="radio"></span>Cards</button>
+    <button role="tab" data-tab="progress" aria-selected="false"><span class="radio"></span>Progress</button>
     <button role="tab" data-tab="gifts" aria-selected="false"><span class="radio"></span>Gifts</button>
     <button role="tab" data-tab="backups" aria-selected="false"><span class="radio"></span>Backups</button>
   </nav>
 </div>
 
 <main>
-  <p class="note">Changes are saved right away. The game shows them after you go back to the title screen and log in again.</p>
+  <p class="note">Changes are saved right away. If the game is open, it returns to the title screen at its next action so it can load them.</p>
 
   <section id="resources" class="active">
     <div class="grid2">
@@ -288,6 +291,52 @@
         <div class="scroll"><table>
           <thead><tr><th>Owned</th><th>Card</th><th>Rarity</th><th>Limit-break</th><th>Level</th><th>Duplicates</th></tr></thead>
           <tbody id="supportCards"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="progress">
+    <div class="panel">
+      <div class="panel-head"><svg class="star-l"><use href="#star"/></svg><span>Producer level</span><svg class="star-r"><use href="#star"/></svg></div>
+      <div class="panel-body">
+        <div class="row">
+          <span class="label">Level</span><input class="field num" id="producerLevel" type="number" min="1">
+          <span class="label" id="producerExp"></span>
+          <button class="pill" id="saveProducer">Save</button>
+        </div>
+        <p class="muted small-note">Raising the level gives the level-up rewards of every level passed. Lowering it gives nothing back.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><svg class="star-l"><use href="#star"/></svg><span>Tasks</span><svg class="star-r"><use href="#star"/></svg></div>
+      <div class="panel-body">
+        <p class="muted small-note">Complete fills the current task so you can claim it in the game. Clear through claims every task up to the number given and gives their rewards.</p>
+        <div class="scroll"><table>
+          <thead><tr><th>Group</th><th>Cleared</th><th>Current task</th><th></th></tr></thead>
+          <tbody id="tasks"></tbody>
+        </table></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><svg class="star-l"><use href="#star"/></svg><span>Bond levels</span><svg class="star-r"><use href="#star"/></svg></div>
+      <div class="panel-body">
+        <div class="row"><button class="btn primary" id="maxBonds"><svg><use href="#star"/></svg>Max every bond</button></div>
+        <p class="muted small-note">Bond levels give produce skills and raise work rewards. Stories for new levels appear unread in the game.</p>
+        <div class="scroll"><table>
+          <thead><tr><th>Idol</th><th>Bond level</th><th>Max</th></tr></thead>
+          <tbody id="bonds"></tbody>
+        </table></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><svg class="star-l"><use href="#star"/></svg><span>Achievements</span><svg class="star-r"><use href="#star"/></svg></div>
+      <div class="panel-body">
+        <div class="row"><button class="btn primary" id="completeAll"><svg><use href="#star"/></svg>Complete every achievement</button></div>
+        <p class="muted small-note">Completing fills the progress; claim the rewards in the game's achievement screen.</p>
+        <div class="scroll"><table>
+          <thead><tr><th>Group</th><th>Completed</th><th>Claimed</th><th></th></tr></thead>
+          <tbody id="achievements"></tbody>
         </table></div>
       </div>
     </div>
@@ -522,6 +571,26 @@ async function loadGifts() {
     || `<tr><td colspan="4" class="empty">Nothing received yet.</td></tr>`;
 }
 
+async function loadProgress() {
+  const p = await api("progress");
+  $("producerLevel").max = p.producer.maxLevel;
+  if (document.activeElement !== $("producerLevel")) $("producerLevel").value = p.producer.level;
+  $("producerExp").textContent = `EXP ${fmt(p.producer.exp)}` + (p.producer.nextExp ? ` / next level at ${fmt(p.producer.nextExp)}` : " (max level)");
+  $("tasks").innerHTML = p.tasks.map(t => `<tr>
+    <td class="name">${esc(t.title)}</td>
+    <td class="num">${t.cleared} / ${t.total}</td>
+    <td>${t.current ? `<div class="name">#${t.current.number} ${esc(t.current.description)}</div><div class="id">${fmt(t.current.progress)} / ${fmt(t.current.threshold)}</div>` : `<span class="muted">All cleared</span>`}</td>
+    <td style="text-align:right;white-space:nowrap">${t.current ? `<button class="pill" data-task-complete="${esc(t.id)}"${t.current.progress >= t.current.threshold ? " disabled" : ""}>Complete</button>
+      <input class="field small num" type="number" min="1" max="${t.total}" value="${t.current.number}" data-task-number="${esc(t.id)}" aria-label="Clear ${esc(t.title)} through task">
+      <button class="pill" data-task-clear="${esc(t.id)}">Clear through</button>` : ""}</td></tr>`).join("");
+  $("bonds").innerHTML = p.bonds.map(b => `<tr><td><div class="name">${esc(b.name)}</div><div class="id">${esc(b.id)}</div></td>
+    <td><select class="field small" data-bond="${esc(b.id)}" aria-label="Bond level of ${esc(b.name)}">${rankOptions(b.max, b.level)}</select></td>
+    <td class="num muted">${b.max}</td></tr>`).join("");
+  $("achievements").innerHTML = p.achievements.map(a => `<tr><td class="name">${esc(a.name)}</td>
+    <td class="num">${a.done} / ${a.total}</td><td class="num muted">${a.claimed} / ${a.total}</td>
+    <td style="text-align:right"><button class="pill" data-complete="${esc(a.group)}"${a.done === a.total ? " disabled" : ""}>Complete</button></td></tr>`).join("");
+}
+
 async function loadBackups() {
   const list = await api("backups");
   $("backupList").innerHTML = list.map(b => `<tr><td class="name">${esc(b.name)}</td><td class="num muted">${fmt(Math.round(b.size / 1024))} KB</td><td class="muted">${when(b.created)}</td>
@@ -533,6 +602,7 @@ document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click
   document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
   document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id === b.dataset.tab));
   if (b.dataset.tab === "cards" && !state.cards) loadCards();
+  if (b.dataset.tab === "progress") loadProgress();
   if (b.dataset.tab === "gifts") loadGifts();
   if (b.dataset.tab === "backups") loadBackups();
 }));
@@ -560,6 +630,34 @@ $("maxAll").onclick = async () => {
 ["supportSearch", "supportRarity"].forEach(id => $(id).addEventListener("input", renderSupport));
 $("idolCards").addEventListener("change", e => { const row = e.target.closest("tr"); if (row) saveIdol(row); });
 $("supportCards").addEventListener("change", e => { const row = e.target.closest("tr"); if (row) saveSupport(row, e.target.dataset.field || "owned"); });
+
+$("saveProducer").onclick = async () => {
+  if (await act(api("producer", { level: Number($("producerLevel").value) }), "Producer level saved")) loadProgress();
+};
+$("tasks").addEventListener("click", async e => {
+  const complete = e.target.dataset.taskComplete, clear = e.target.dataset.taskClear;
+  if (complete && await act(api("tasks/complete", { group: complete, number: 0 }), "Task completed. Claim it in the game.")) loadProgress();
+  if (clear) {
+    const number = Number(document.querySelector(`input[data-task-number="${CSS.escape(clear)}"]`).value);
+    if (await ask("Clear tasks", `Clear every task up to #${number} and give their rewards?`, "Clear") && await act(api("tasks/clear", { group: clear, number }), `Tasks cleared through #${number}`)) loadProgress();
+  }
+});
+$("bonds").addEventListener("change", async e => {
+  const id = e.target.dataset.bond;
+  if (id && await act(api("bond", { characterId: id, level: Number(e.target.value) }), "Bond level saved")) loadProgress();
+});
+$("maxBonds").onclick = async () => {
+  if (!await ask("Max every bond", "Raise every idol's bond to the maximum level?", "Max all")) return;
+  if (await act(api("bond/max-all", {}), "Every bond is maxed")) loadProgress();
+};
+$("achievements").addEventListener("click", async e => {
+  const group = e.target.dataset.complete;
+  if (group !== undefined && await act(api("achievements/complete", { group }), "Achievements completed. Claim them in the game.")) loadProgress();
+});
+$("completeAll").onclick = async () => {
+  if (!await ask("Complete every achievement", "Fill the progress of every achievement? Their rewards can then be claimed in the game.", "Complete all")) return;
+  if (await act(api("achievements/complete", { group: "*" }), "Every achievement is completed. Claim them in the game.")) loadProgress();
+};
 
 $("giftType").onchange = () => { $("giftItem").disabled = $("giftType").value !== "Item"; };
 $("sendGift").onclick = async () => {

@@ -54,6 +54,7 @@ builder.Services.AddSingleton(sp =>
     logger.LogInformation("Account {User} created with {Rows} rows in {Path}", options.LocalUserId, store.CountRows(created), store.Path);
     return new LocalAccount(store, created);
 });
+builder.Services.AddSingleton<SessionKick>();
 builder.Services.AddSingleton<GrpcDispatcher>();
 builder.Services.AddSingleton<FirebaseEndpoints>();
 
@@ -91,10 +92,11 @@ ProfileHandlers.Register(dispatcher, replay, master);
 var collection = new Misuzu.Server.Cards.Collection(master);
 var gacha = new Misuzu.Server.Cards.Gacha(master, replay, collection, Random.Shared);
 DailyHandlers.Register(dispatcher, master, replay, gacha, collection, options.OwnEverything);
-var admin = new Misuzu.Server.Admin.AdminApi(app.Services.GetRequiredService<LocalAccount>(), master, collection, options, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.Admin.AdminApi>());
+var missions = new Misuzu.Server.Daily.Missions(master, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Missions"));
+var admin = new Misuzu.Server.Admin.AdminApi(app.Services.GetRequiredService<LocalAccount>(), master, collection, missions, app.Services.GetRequiredService<SessionKick>(), options, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.Admin.AdminApi>());
 CardHandlers.Register(dispatcher, master);
 GashaHandlers.Register(dispatcher, gacha, new Misuzu.Server.Cards.CoinGacha(master, replay, collection, Random.Shared));
-MissionHandlers.Register(dispatcher, new Misuzu.Server.Daily.Missions(master, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Missions")));
+MissionHandlers.Register(dispatcher, missions);
 if (options.ProduceEnabled)
 {
     ProduceHandlers.Register(dispatcher, master, replay, options.ProduceRandomSeed is { } seed ? new Random(seed) : Random.Shared, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Produce"));

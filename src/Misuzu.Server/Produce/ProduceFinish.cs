@@ -102,9 +102,8 @@ public static class ProduceFinish
             tx.Put(ToUserMemory(run, memory, request));
         }
 
+        rewards.Add(Progression.AddExp(tx, run.Master, ResultExp));
         var profile = tx.Single<UserProfile>();
-        rewards.Add(new Common.RewardResult { ResourceType = ResourceType.UserExp, Quantity = ResultExp, BeforeQuantity = profile.Exp, AfterQuantity = profile.Exp + ResultExp });
-        profile.Exp += ResultExp;
 
         var grade = memory.Grade;
         var step = (int)grade - (int)ResultGrade.APlus;

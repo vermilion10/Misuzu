@@ -9,7 +9,7 @@ using Misuzu.Server.State;
 
 namespace Misuzu.Server;
 
-public sealed class GrpcDispatcher(ProtocolCatalog catalog, MessageCodec codec, ReplayStore replay, LocalAccount account, ILogger<GrpcDispatcher> logger)
+public sealed class GrpcDispatcher(ProtocolCatalog catalog, MessageCodec codec, ReplayStore replay, LocalAccount account, SessionKick kick, ILogger<GrpcDispatcher> logger)
 {
     private const string CommonResponseField = "commonResponse";
 
@@ -78,6 +78,13 @@ public sealed class GrpcDispatcher(ProtocolCatalog catalog, MessageCodec codec, 
             logger.LogDebug("{Path} request {Json}", path, json.Length > 4000 ? json[..4000] + "..." : json);
         }
 
+        if (kick.ShouldKick(path))
+        {
+            logger.LogInformation("{Path} sent the game back to the title screen after an admin change", path);
+            FinishWithError(context, new GameErrorException(ErrorCode.DataUpdated, "account changed on the admin page", "title", SessionKick.Message));
+            return;
+        }
+
         IMessage response;
         string source;
         if (_handlers.TryGetValue(path, out var handler))
@@ -138,7 +145,7 @@ public sealed class GrpcDispatcher(ProtocolCatalog catalog, MessageCodec codec, 
     {
         context.Response.Headers["x-error-code"] = ((int)error.Code).ToString();
         context.Response.Headers["x-error-action"] = error.Action;
-        context.Response.Headers["x-error-message-bin"] = Convert.ToBase64String(Encoding.UTF8.GetBytes(GameErrorException.DefaultMessage));
+        context.Response.Headers["x-error-message-bin"] = Convert.ToBase64String(Encoding.UTF8.GetBytes(error.DisplayMessage));
         Finish(context, error.GrpcStatus, error.Message);
     }
 

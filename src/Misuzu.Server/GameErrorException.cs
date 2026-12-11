@@ -2,7 +2,7 @@ using Campus.Common.Proto.Client.Enums;
 
 namespace Misuzu.Server;
 
-public sealed class GameErrorException(ErrorCode code, string detail, string action = "title")
+public sealed class GameErrorException(ErrorCode code, string detail, string action = "title", string? message = null)
     : Exception(detail)
 {
     public const string DefaultMessage = "エラーが発生しました";
@@ -10,6 +10,8 @@ public sealed class GameErrorException(ErrorCode code, string detail, string act
     public ErrorCode Code => code;
 
     public string Action => action;
+
+    public string DisplayMessage => message ?? DefaultMessage;
 
     public int GrpcStatus => code switch
     {

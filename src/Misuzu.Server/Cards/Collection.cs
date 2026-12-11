@@ -39,6 +39,7 @@ public sealed class Collection(MasterStore master)
     public void OwnEverything(UserTransaction tx)
     {
         var now = tx.Now.ToUnixTimeMilliseconds();
+        GrantOwnedSkinMusic(tx);
         var potentials = master.All<Master.IdolCardPotential>().GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.Max(p => p.Rank));
         var skins = master.All<Master.IdolCardSkin>().Where(s => s.ViewStartTime <= now).ToLookup(s => s.IdolCardId);
         foreach (var definition in master.All<Master.IdolCard>().Where(c => c.ViewStartTime <= now))
@@ -88,6 +89,39 @@ public sealed class Collection(MasterStore master)
         if (master.Find<Master.IdolCardSkin>(idolCardSkinId) is { } skin)
         {
             GrantCostume(tx, skin.CostumeId, skin.CostumeHeadId);
+            GrantMusic(tx, skin.MusicId);
+        }
+    }
+
+    public void GrantOwnedSkinMusic(UserTransaction tx)
+    {
+        var owned = tx.All<UserMusic>().Select(m => m.MusicId).ToHashSet(StringComparer.Ordinal);
+        foreach (var skin in tx.All<UserIdolCardSkin>())
+        {
+            if (master.Find<Master.IdolCardSkin>(skin.IdolCardSkinId)?.MusicId is { Length: > 0 } musicId && !owned.Contains(musicId))
+            {
+                GrantMusic(tx, musicId);
+                owned.Add(musicId);
+            }
+        }
+    }
+
+    public void GrantMusic(UserTransaction tx, string musicId)
+    {
+        if (musicId.Length == 0 || master.Find<Master.Music>(musicId) is null)
+        {
+            return;
+        }
+        if (tx.Find<UserMusic>(musicId) is null)
+        {
+            tx.Put(new UserMusic { MusicId = musicId });
+        }
+        foreach (var instrumental in master.All<Master.Music>().Where(m => m.UnlockMusicIds.Contains(musicId)))
+        {
+            if (tx.Find<UserMusic>(instrumental.Id) is null)
+            {
+                tx.Put(new UserMusic { MusicId = instrumental.Id });
+            }
         }
     }
 
