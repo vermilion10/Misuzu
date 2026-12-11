@@ -52,6 +52,9 @@ public sealed class Work(MasterStore master, Random random)
         work.StartedTime = tx.Now.ToUnixTimeMilliseconds();
         work.FixedIsExcellent = tx.Find<UserWorkCharacter>(request.CharacterId)?.IsFine == true;
         tx.Put(work);
+        string[] character = [request.CharacterId];
+        tx.Track(MissionType.IncrementWorkCount, 1, character, null, character);
+        tx.Track(MissionType.IncrementWorkDurationHour, request.DurationMinutes / 60, character, null, character);
     }
 
     public void Stop(UserTransaction tx, WorkType type)
@@ -110,6 +113,7 @@ public sealed class Work(MasterStore master, Random random)
         {
             Grants.Item(tx, "item-money", made);
         }
+        tx.Track(MissionType.IncrementReceiveMoney, made);
         money.LastReceivedTime = now;
         money.UnreceivedTotalQuantity = 0;
         money.UnreceivedTotalElapsedTimeSeconds = 0;

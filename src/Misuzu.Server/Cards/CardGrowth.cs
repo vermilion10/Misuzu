@@ -10,6 +10,8 @@ public sealed class CardGrowth(MasterStore master)
 {
     public void EnhanceSupportCard(UserTransaction tx, string supportCardId, int level)
     {
+        tx.Track(MissionType.IncrementSupportCardLevelUpdateCount, 1);
+        tx.MissionRefresh = true;
         var card = RequireSupportCard(tx, supportCardId);
         var definition = master.Get<Master.SupportCard>(supportCardId);
         var limit = master.All<Master.SupportCardLevelLimit>()
@@ -30,6 +32,8 @@ public sealed class CardGrowth(MasterStore master)
 
     public void UpgradeSupportCardLimit(UserTransaction tx, string supportCardId, SupportCardLevelLimitRank afterRank)
     {
+        tx.Track(MissionType.IncrementSupportCardLevelLimitRankUpdateCount, 1);
+        tx.MissionRefresh = true;
         var card = RequireSupportCard(tx, supportCardId);
         var definition = master.Get<Master.SupportCard>(supportCardId);
         var steps = (int)afterRank - (int)card.LevelLimitRank;
@@ -61,6 +65,8 @@ public sealed class CardGrowth(MasterStore master)
 
     public void UpgradeIdolCardLimit(UserTransaction tx, string idolCardId, IdolCardLevelLimitRank afterRank)
     {
+        tx.Track(MissionType.IncrementIdolCardLevelLimitRankUpdateCount, 1);
+        tx.MissionRefresh = true;
         var card = RequireIdolCard(tx, idolCardId);
         var definition = master.Get<Master.IdolCard>(idolCardId);
         var ranks = master.All<Master.IdolCardLevelLimit>()
@@ -80,6 +86,8 @@ public sealed class CardGrowth(MasterStore master)
 
     public void UpgradeIdolCardPotential(UserTransaction tx, string idolCardId, IdolCardPotentialRank afterRank)
     {
+        tx.Track(MissionType.IncrementIdolCardPotentialRankUpdateCount, 1);
+        tx.MissionRefresh = true;
         var card = RequireIdolCard(tx, idolCardId);
         var definition = master.Get<Master.IdolCard>(idolCardId);
         var ranks = master.All<Master.IdolCardPotential>()
@@ -96,6 +104,7 @@ public sealed class CardGrowth(MasterStore master)
 
     public void ReleaseIdolCard(UserTransaction tx, string idolCardId)
     {
+        tx.MissionRefresh = true;
         if (tx.Find<UserIdolCard>(idolCardId) is not null)
         {
             throw GameErrorException.Invalid($"idol card {idolCardId} is already owned");

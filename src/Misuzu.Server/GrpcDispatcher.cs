@@ -22,6 +22,8 @@ public sealed class GrpcDispatcher(ProtocolCatalog catalog, MessageCodec codec, 
         Register(path, typeof(IMessage), (request, _) => Task.FromResult(handler(request)));
     }
 
+    public Action<UserTransaction>? BeforeCommit { get; set; }
+
     public void Map<TRequest>(string path, Func<TRequest, UserTransaction, IMessage?> handler) where TRequest : IMessage
     {
         var outputType = catalog.FindMethod(path)?.OutputType;
@@ -29,6 +31,7 @@ public sealed class GrpcDispatcher(ProtocolCatalog catalog, MessageCodec codec, 
         {
             using var transaction = await account.BeginAsync(cancellationToken);
             var response = handler((TRequest)request, transaction) ?? CreateEmpty(outputType!);
+            BeforeCommit?.Invoke(transaction);
             var common = transaction.Commit();
             response.Descriptor.FindFieldByName(CommonResponseField)?.Accessor.SetValue(response, common);
             return response;

@@ -1,3 +1,4 @@
+using Campus.Common.Proto.Client.Enums;
 using Campus.Common.Proto.Client.Transaction;
 using Misuzu.Server.State;
 using Master = Campus.Common.Proto.Client.Master;
@@ -40,6 +41,7 @@ public static class ActionPoints
         }
         points.Quantity -= amount;
         tx.Put(points);
+        tx.Track(MissionType.IncrementConsumeActionPoint, amount);
     }
 
     public static void Add(UserTransaction tx, MasterStore master, int amount)

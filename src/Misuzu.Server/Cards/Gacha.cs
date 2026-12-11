@@ -72,6 +72,8 @@ public sealed class Gacha(MasterStore master, ReplayStore replay, Collection col
             tx.PutLocal(PointTable, stored, point.GashaPointId);
             response.GashaPoint = new Common.GashaPoint { GashaPointId = stored.GashaPointId, Point = stored.Point, Name = stored.Name };
         }
+        tx.Track(MissionType.IncrementGashaDrawCount, response.DrawResults.Count, [request.GashaId]);
+        tx.MissionRefresh = true;
         return response;
     }
 

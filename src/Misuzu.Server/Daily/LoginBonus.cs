@@ -20,7 +20,9 @@ public static class LoginBonus
         if (login is null || login.UpdatedTime == 0 || Counters.Day(login.UpdatedTime) != Counters.Day(tx.Now))
         {
             Counters.Increment(tx, CountType.Login);
+            tx.Track(MissionType.IncrementLoginCount, 1);
         }
+        tx.MissionRefresh = true;
     }
 
     public static LoginBonusCheckResponse Check(UserTransaction tx, ReplayStore replay)

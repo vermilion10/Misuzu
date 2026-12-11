@@ -85,6 +85,17 @@ public static class ProduceFinish
               ?? throw GameErrorException.NotFound($"memory {request.MemoryNumber}");
         var cleared = !p.IsFailedProduce;
         var rewards = new List<Common.RewardResult>();
+        string[] group = [p.ProduceGroupId], produce = [p.ProduceId], characterIds = [p.CharacterId], card = [p.IdolCardId];
+        tx.Track(MissionType.IncrementProduceCharacterPlayCount, 1, group, produce, characterIds);
+        tx.Track(MissionType.IncrementProduceIdolCardPlayCount, 1, group, produce, card, memory.Grade);
+        tx.Track(MissionType.IncrementProduceTotalScore, p.ProduceScore, group, produce);
+        if (cleared)
+        {
+            tx.Track(MissionType.IncrementProduceClearCount, 1, group, produce, null, memory.Grade);
+            tx.Track(MissionType.IncrementProduceCharacterClearCount, 1, group, produce, characterIds, memory.Grade);
+            tx.Track(MissionType.IncrementProduceIdolCardClearCount, 1, group, produce, card, memory.Grade);
+        }
+        tx.MissionRefresh = true;
 
         if (!request.IsMemoryExchanged && !selection)
         {

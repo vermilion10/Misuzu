@@ -27,6 +27,18 @@ public sealed class UserTransaction : IDisposable
 
     public DateTimeOffset Now { get; } = DateTimeOffset.UtcNow;
 
+    public List<MissionEvent> MissionEvents { get; } = [];
+
+    public bool MissionRefresh { get; set; }
+
+    public void Track(Campus.Common.Proto.Client.Enums.MissionType type, long amount, string[]? ids1 = null, string[]? ids2 = null, string[]? ids3 = null, Campus.Common.Proto.Client.Enums.ResultGrade grade = default)
+    {
+        if (amount > 0)
+        {
+            MissionEvents.Add(new MissionEvent(type, amount, ids1 ?? [], ids2 ?? [], ids3 ?? [], grade));
+        }
+    }
+
     public T? Find<T>(params object[] key) where T : class, IMessage<T>
     {
         return (T?)Read(UserTables.For<T>(), UserTables.Key(key));

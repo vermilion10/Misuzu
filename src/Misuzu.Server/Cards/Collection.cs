@@ -91,7 +91,7 @@ public sealed class Collection(MasterStore master)
         }
     }
 
-    private static void GrantCostume(UserTransaction tx, string costumeId, string costumeHeadId)
+    public static void GrantCostume(UserTransaction tx, string costumeId, string costumeHeadId)
     {
         if (costumeId.Length > 0 && tx.Find<UserCostume>(costumeId) is null)
         {

@@ -93,7 +93,8 @@ var gacha = new Misuzu.Server.Cards.Gacha(master, replay, collection, Random.Sha
 DailyHandlers.Register(dispatcher, master, replay, gacha, collection, options.OwnEverything);
 var admin = new Misuzu.Server.Admin.AdminApi(app.Services.GetRequiredService<LocalAccount>(), master, collection, options, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.Admin.AdminApi>());
 CardHandlers.Register(dispatcher, master);
-GashaHandlers.Register(dispatcher, gacha);
+GashaHandlers.Register(dispatcher, gacha, new Misuzu.Server.Cards.CoinGacha(master, replay, collection, Random.Shared));
+MissionHandlers.Register(dispatcher, new Misuzu.Server.Daily.Missions(master, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Missions")));
 if (options.ProduceEnabled)
 {
     ProduceHandlers.Register(dispatcher, master, replay, options.ProduceRandomSeed is { } seed ? new Random(seed) : Random.Shared, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Produce"));
