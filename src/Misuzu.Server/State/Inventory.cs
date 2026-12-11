@@ -33,7 +33,11 @@ public static class Inventory
 
 public static class Counters
 {
-    private static readonly TimeSpan DailyResetOffset = TimeSpan.FromHours(9);
+    private static readonly TimeSpan DailyResetOffset = TimeSpan.FromHours(4);
+
+    public static DateTime Day(DateTimeOffset time) => time.ToOffset(DailyResetOffset).Date;
+
+    public static DateTime Day(long unixMilliseconds) => Day(DateTimeOffset.FromUnixTimeMilliseconds(unixMilliseconds));
 
     public static long DailyCount(UserTransaction tx, CountType type)
     {
@@ -42,18 +46,14 @@ public static class Counters
         {
             return 0;
         }
-        var today = tx.Now.ToOffset(DailyResetOffset).Date;
-        var last = DateTimeOffset.FromUnixTimeMilliseconds(count.UpdatedTime).ToOffset(DailyResetOffset).Date;
-        return last == today ? count.DailyCount : 0;
+        return Day(count.UpdatedTime) == Day(tx.Now) ? count.DailyCount : 0;
     }
 
     public static UserCount Increment(UserTransaction tx, CountType type)
     {
         var count = tx.Find<UserCount>(type) ?? new UserCount { Type = type };
-        var today = tx.Now.ToOffset(DailyResetOffset).Date;
-        var last = DateTimeOffset.FromUnixTimeMilliseconds(count.UpdatedTime).ToOffset(DailyResetOffset).Date;
         count.TotalCount++;
-        count.DailyCount = count.UpdatedTime > 0 && last == today ? count.DailyCount + 1 : 1;
+        count.DailyCount = count.UpdatedTime > 0 && Day(count.UpdatedTime) == Day(tx.Now) ? count.DailyCount + 1 : 1;
         count.UpdatedTime = tx.Now.ToUnixTimeMilliseconds();
         tx.Put(count);
         return count;
@@ -70,5 +70,26 @@ public static class Grants
         stack.Quantity += quantity;
         tx.Put(stack);
         return new Common.RewardResult { ResourceType = ResourceType.Item, ResourceId = itemId, Quantity = quantity, BeforeQuantity = before, AfterQuantity = before + quantity, IsNew = before == 0 };
+    }
+
+    public static Common.RewardResult Jewel(UserTransaction tx, int quantity)
+    {
+        var balance = tx.Single<UserBalance>();
+        var before = (long)balance.FreeBalance + balance.PaidBalance;
+        balance.FreeBalance += quantity;
+        tx.Put(balance);
+        return new Common.RewardResult { ResourceType = ResourceType.JewelTotal, Quantity = quantity, BeforeQuantity = before, AfterQuantity = before + quantity };
+    }
+
+    public static bool CanGrant(ResourceType type) => type is ResourceType.Item or ResourceType.JewelTotal;
+
+    public static Common.RewardResult Resource(UserTransaction tx, ResourceType type, string resourceId, int quantity)
+    {
+        return type switch
+        {
+            ResourceType.Item => Item(tx, resourceId, quantity),
+            ResourceType.JewelTotal => Jewel(tx, quantity),
+            _ => throw GameErrorException.Invalid($"cannot grant {type} {resourceId}"),
+        };
     }
 }

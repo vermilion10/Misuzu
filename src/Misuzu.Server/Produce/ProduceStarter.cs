@@ -144,7 +144,7 @@ public static class ProduceStarter
         tx.Put(new UserProduceProgressAudition { StepSelectNumber = 1 });
         run.SaveProgress();
 
-        SpendActionPoints(tx, produce.ActionPointQuantity);
+        Daily.ActionPoints.Spend(tx, master, produce.ActionPointQuantity);
         foreach (var itemId in request.ProduceBoostItemIds)
         {
             Inventory.Consume(tx, itemId, 1);
@@ -521,14 +521,6 @@ public static class ProduceStarter
     {
         var numbers = master.All<Master.ProduceNavigation>().Where(n => n.Id == navigationId).Select(n => n.Number).ToList();
         return numbers.Count == 0 ? 1 : numbers[random.Next(numbers.Count)];
-    }
-
-    private static void SpendActionPoints(UserTransaction tx, int amount)
-    {
-        var points = tx.Single<UserActionPoint>();
-        points.Quantity = Math.Max(0, points.Quantity - amount);
-        points.QuantityUpdateTime = tx.Now.ToUnixTimeMilliseconds();
-        tx.Put(points);
     }
 
     public static int ProducerLevel(MasterStore master, long exp)

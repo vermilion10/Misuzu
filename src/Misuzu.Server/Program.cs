@@ -88,6 +88,7 @@ dispatcher.Map("/client.api.Auth/Login", request =>
 AccountHandlers.Register(dispatcher);
 var master = app.Services.GetRequiredService<MasterStore>();
 ProfileHandlers.Register(dispatcher, replay, master);
+DailyHandlers.Register(dispatcher, master, replay);
 if (options.ProduceEnabled)
 {
     ProduceHandlers.Register(dispatcher, master, replay, options.ProduceRandomSeed is { } seed ? new Random(seed) : Random.Shared, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Produce"));

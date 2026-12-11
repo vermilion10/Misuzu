@@ -1,0 +1,61 @@
+using Campus.Common.Proto.Client.Api;
+using Campus.Common.Proto.Client.Enums;
+using Google.Protobuf.WellKnownTypes;
+using Misuzu.Server.Daily;
+using Misuzu.Server.State;
+using Master = Campus.Common.Proto.Client.Master;
+
+namespace Misuzu.Server.Handlers;
+
+public static class DailyHandlers
+{
+    public static void Register(GrpcDispatcher dispatcher, MasterStore master, ReplayStore replay)
+    {
+        var setting = master.All<Master.Setting>().First();
+        var giftLimit = Math.Max(1, setting.GiftDefaultLimitCount);
+        var historyLimit = Math.Max(1, setting.GiftHistoryDefaultLimitCount);
+
+        dispatcher.Map<Empty>("/client.api.Home/Login", (_, tx) =>
+        {
+            LoginBonus.Login(tx);
+            tx.Put(ActionPoints.Settle(tx, master));
+            return null;
+        });
+
+        dispatcher.Map<Empty>("/client.api.Home/Enter", (_, tx) =>
+        {
+            var response = replay.Find("/client.api.Home/Enter") is HomeEnterResponse recorded ? recorded.Clone() : new HomeEnterResponse();
+            response.CommonResponse = null;
+            response.GiftCount = Gifts.Count(tx);
+            return response;
+        });
+
+        dispatcher.Map<Empty>("/client.api.LoginBonus/Check", (_, tx) => LoginBonus.Check(tx, replay));
+
+        dispatcher.Map<Empty>("/client.api.LoginBonus/Confirm", (_, tx) =>
+        {
+            LoginBonus.Confirm(tx);
+            return null;
+        });
+
+        dispatcher.Map<GiftListRequest>("/client.api.Gift/List", (request, tx) => Gifts.List(tx, request.Offset, giftLimit));
+
+        dispatcher.Map<Empty>("/client.api.Gift/Count", (_, tx) => new GiftCountResponse { Count = Gifts.Count(tx) });
+
+        dispatcher.Map<GiftOpenRequest>("/client.api.Gift/Open", (request, tx) => Gifts.Receive(tx, request.UserGiftIds));
+
+        dispatcher.Map<GiftListHistoryRequest>("/client.api.Gift/ListHistory", (request, tx) => Gifts.History(tx, replay, request, historyLimit));
+
+        dispatcher.Map<ItemUseActionPointRecoveryRequest>("/client.api.Item/UseActionPointRecovery", (request, tx) =>
+        {
+            var item = master.Find<Master.Item>(request.ItemId);
+            if (item is null || item.Type != ItemType.ActionPointRecovery || request.Quantity <= 0)
+            {
+                throw GameErrorException.Invalid($"item {request.ItemId} x{request.Quantity} does not recover action points");
+            }
+            Inventory.Consume(tx, item.Id, request.Quantity);
+            ActionPoints.Add(tx, master, item.EffectValue * request.Quantity);
+            return null;
+        });
+    }
+}

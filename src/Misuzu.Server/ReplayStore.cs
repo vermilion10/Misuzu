@@ -8,6 +8,7 @@ public sealed class ReplayStore
 {
     private readonly Dictionary<string, IMessage> _responses = new(StringComparer.Ordinal);
     private readonly Dictionary<string, List<(IMessage Request, IMessage Response)>> _exchanges = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<IMessage>> _history = new(StringComparer.Ordinal);
 
     public ReplayStore(ProtocolCatalog catalog, string directory, ILogger logger)
     {
@@ -34,6 +35,11 @@ public sealed class ReplayStore
                 }
                 var response = catalog.ParseJson(method.OutputType, body.ToJsonString());
                 _responses[path!] = response;
+                if (!_history.TryGetValue(path!, out var history))
+                {
+                    _history[path!] = history = [];
+                }
+                history.Add(response);
                 var requests = root?["request"]?["messages"] as JsonArray;
                 var requestBody = requests is { Count: > 0 } ? requests[0]?["body"] : null;
                 if (requestBody is not null)
@@ -71,6 +77,11 @@ public sealed class ReplayStore
             responses.Add(latest);
         }
         return responses;
+    }
+
+    public IReadOnlyList<IMessage> Every(string path)
+    {
+        return _history.TryGetValue(path, out var history) ? history : [];
     }
 
     public IMessage? FindExact(string path, IMessage request)
