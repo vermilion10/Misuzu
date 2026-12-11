@@ -179,6 +179,7 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
                 name = names[c.Id],
                 level = Progression.BondLevel(tx, c.Id),
                 max = Progression.MaxBondLevel(master, c.Id),
+                trueEnds = (tx.Find<UserCharacter>(c.Id)?.TrueEndProduceTypes ?? []).Select(TrueEndName).ToList(),
             }).ToList(),
             achievements = master.All<Master.Achievement>()
                 .Where(a => a.MissionType != MissionType.AbsoluteCharacterIdolAchievementCount && steps.Contains(a.Id))
@@ -243,6 +244,14 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
             missions.ClearMainTask(tx, task.MissionId);
         }
     }
+
+    private static string TrueEndName(ProduceType type) => type switch
+    {
+        ProduceType.FirstStar => "First Star",
+        ProduceType.NextIdolAudition => "N.I.A",
+        ProduceType.HatsuboshiIdolFestival => "H.I.F",
+        _ => type.ToString(),
+    };
 
     private void MaxAllBonds(UserTransaction tx)
     {

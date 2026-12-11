@@ -46,9 +46,17 @@ public static class Ending
         {
             case ProduceProgressStatus.IdolCardEvent:
                 p.Status = ProduceProgressStatus.CharacterEventEnding;
-                if (p.LiveType == ProduceLiveType.TrueEnd)
+                var added = Bonds.Evaluate(run, ResultGrade.Unknown, false);
+                var trueEndLevel = TrueEndDearnessLevel(run);
+                if (trueEndLevel > 0 && added.Contains(trueEndLevel))
                 {
-                    var level = TrueEndDearnessLevel(run);
+                    var trueEndGroup = run.Master.All<Master.ProduceGroup>().First(g => g.Id == p.ProduceGroupId);
+                    State.Progression.RecordTrueEnd(run.Transaction, p.CharacterId, trueEndGroup.Type);
+                    p.DearnessStoryDearnessLevel = trueEndLevel;
+                }
+                else if (p.LiveType == ProduceLiveType.TrueEnd)
+                {
+                    var level = State.Progression.BondLevel(run.Transaction, p.CharacterId) >= trueEndLevel ? trueEndLevel : 0;
                     if (level > 0)
                     {
                         p.DearnessStoryDearnessLevel = level;

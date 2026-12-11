@@ -52,6 +52,20 @@ public static class Progression
         {
             throw new ArgumentException($"{characterId} bond level must be 0-{max}");
         }
+        var character = tx.Find<UserCharacter>(characterId) ?? new UserCharacter { CharacterId = characterId };
+        foreach (var bond in master.All<Master.CharacterDearnessLevel>().Where(d => d.CharacterId == characterId && d.TrueEndAchievementProduceType != ProduceType.Unknown))
+        {
+            var has = character.TrueEndProduceTypes.Contains(bond.TrueEndAchievementProduceType);
+            if (bond.DearnessLevel <= level && !has)
+            {
+                character.TrueEndProduceTypes.Add(bond.TrueEndAchievementProduceType);
+            }
+            else if (bond.DearnessLevel > level && has)
+            {
+                character.TrueEndProduceTypes.Remove(bond.TrueEndAchievementProduceType);
+            }
+        }
+        tx.Put(character);
         foreach (var story in tx.All<UserDearnessStory>().Where(s => s.CharacterId == characterId && s.DearnessLevel > level).ToList())
         {
             tx.Delete(story);
@@ -62,6 +76,31 @@ public static class Progression
             {
                 tx.Put(new UserDearnessStory { CharacterId = characterId, DearnessLevel = n, SatisfyDearnessProduceConditionSet = true });
             }
+        }
+        tx.MissionRefresh = true;
+    }
+
+    public static void SyncTrueEnds(UserTransaction tx, MasterStore master)
+    {
+        var levels = tx.All<UserDearnessStory>().GroupBy(s => s.CharacterId).ToDictionary(g => g.Key, g => g.Max(s => s.DearnessLevel), StringComparer.Ordinal);
+        foreach (var bond in master.All<Master.CharacterDearnessLevel>().Where(d => d.TrueEndAchievementProduceType != ProduceType.Unknown && levels.GetValueOrDefault(d.CharacterId) >= d.DearnessLevel))
+        {
+            var character = tx.Find<UserCharacter>(bond.CharacterId) ?? new UserCharacter { CharacterId = bond.CharacterId };
+            if (!character.TrueEndProduceTypes.Contains(bond.TrueEndAchievementProduceType))
+            {
+                character.TrueEndProduceTypes.Add(bond.TrueEndAchievementProduceType);
+                tx.Put(character);
+            }
+        }
+    }
+
+    public static void RecordTrueEnd(UserTransaction tx, string characterId, ProduceType type)
+    {
+        var character = tx.Find<UserCharacter>(characterId) ?? new UserCharacter { CharacterId = characterId };
+        if (!character.TrueEndProduceTypes.Contains(type))
+        {
+            character.TrueEndProduceTypes.Add(type);
+            tx.Put(character);
         }
         tx.MissionRefresh = true;
     }

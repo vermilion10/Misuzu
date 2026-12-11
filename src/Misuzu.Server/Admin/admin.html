@@ -58,7 +58,9 @@
   }
   .stat b { color: var(--text-strong); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
 
-  .tabs { display: flex; gap: 10px; margin: 14px 18px 0; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 10px; margin: 14px 0 0; padding: 0 18px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex-shrink: 0; }
   .tabs button {
     display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px 0 14px; border: 0; cursor: pointer;
     border-radius: 0 16px 0 0; background: rgba(255, 255, 255, 0.92); box-shadow: 0 2px 6px rgba(70, 50, 40, 0.1);
@@ -322,9 +324,9 @@
       <div class="panel-head"><svg class="star-l"><use href="#star"/></svg><span>Bond levels</span><svg class="star-r"><use href="#star"/></svg></div>
       <div class="panel-body">
         <div class="row"><button class="btn primary" id="maxBonds"><svg><use href="#star"/></svg>Max every bond</button></div>
-        <p class="muted small-note">Bond levels give produce skills and raise work rewards. Stories for new levels appear unread in the game.</p>
+        <p class="muted small-note">Bond levels give produce skills and raise work rewards. Stories for new levels appear unread in the game. Reaching a true-end bond level (First Star, N.I.A or H.I.F) also gives that true end.</p>
         <div class="scroll"><table>
-          <thead><tr><th>Idol</th><th>Bond level</th><th>Max</th></tr></thead>
+          <thead><tr><th>Idol</th><th>Bond level</th><th>Max</th><th>True ends</th></tr></thead>
           <tbody id="bonds"></tbody>
         </table></div>
       </div>
@@ -585,7 +587,8 @@ async function loadProgress() {
       <button class="pill" data-task-clear="${esc(t.id)}">Clear through</button>` : ""}</td></tr>`).join("");
   $("bonds").innerHTML = p.bonds.map(b => `<tr><td><div class="name">${esc(b.name)}</div><div class="id">${esc(b.id)}</div></td>
     <td><select class="field small" data-bond="${esc(b.id)}" aria-label="Bond level of ${esc(b.name)}">${rankOptions(b.max, b.level)}</select></td>
-    <td class="num muted">${b.max}</td></tr>`).join("");
+    <td class="num muted">${b.max}</td>
+    <td>${b.trueEnds.map(t => `<span class="chip">${esc(t)}</span>`).join(" ") || `<span class="muted">None</span>`}</td></tr>`).join("");
   $("achievements").innerHTML = p.achievements.map(a => `<tr><td class="name">${esc(a.name)}</td>
     <td class="num">${a.done} / ${a.total}</td><td class="num muted">${a.claimed} / ${a.total}</td>
     <td style="text-align:right"><button class="pill" data-complete="${esc(a.group)}"${a.done === a.total ? " disabled" : ""}>Complete</button></td></tr>`).join("");

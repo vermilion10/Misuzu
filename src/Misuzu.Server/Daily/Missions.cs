@@ -338,6 +338,12 @@ public sealed class Missions(MasterStore master, ILogger logger)
         var profile = tx.Single<UserProfile>();
         var activeTasks = ActiveMainTasks(tx);
         var producerLevel = Progression.Level(master, profile.Exp);
+        var towerStars = tx.All<UserTower>().Sum(t => (long)t.TotalClearRank);
+        var groupTypes = master.All<Master.ProduceGroup>().ToDictionary(g => g.Id, g => g.Type, StringComparer.Ordinal);
+        var trueEnds = characters.Values.ToDictionary(c => c.CharacterId, c => c.TrueEndProduceTypes.ToHashSet(), StringComparer.Ordinal);
+        var achievementCount = tx.All<UserMission>()
+            .Where(m => Data.Missions.GetValueOrDefault(m.MissionId)?.Category == MissionCategory.Achievement)
+            .Sum(m => (long)m.ReceivedThresholds.Count);
 
         foreach (var mission in Data.Absolute)
         {
@@ -358,6 +364,12 @@ public sealed class Missions(MasterStore master, ILogger logger)
                 MissionType.AbsoluteCharacterCostumeCount => character is null ? null : costumes.GetValueOrDefault(character),
                 MissionType.AbsoluteCharacterIdolAchievementCount => character is null ? null : stars.GetValueOrDefault(character),
                 MissionType.AbsoluteProducerLevel => producerLevel,
+                MissionType.AbsoluteTowerTotalClearRank => towerStars,
+                MissionType.AbsoluteAchievementCount => achievementCount,
+                MissionType.AbsoluteIdolCardLevelLimitRankCount => idolCards.Count(c => (int)c.LevelLimitRank >= mission.TargetValue),
+                MissionType.AbsoluteSupportCardLevelCount => supportCards.Count(c => c.Level >= mission.TargetValue),
+                MissionType.AbsolutePvpRateUnitOverallPower => profile.MaxPvpRateUnitPower,
+                MissionType.AbsoluteProduceCharacterEnding when mission.TargetIds3.Contains("TrueEnd") => TrueEndValue(mission, trueEnds, groupTypes),
                 _ => null,
             };
             if (value is not { } v || v <= 0)
@@ -370,6 +382,16 @@ public sealed class Missions(MasterStore master, ILogger logger)
                 Advance(tx, mission, row ?? Row(tx, mission), v);
             }
         }
+    }
+
+    private static long? TrueEndValue(Master.Mission mission, Dictionary<string, HashSet<ProduceType>> trueEnds, Dictionary<string, ProduceType> groupTypes)
+    {
+        if (mission.TargetIds2.Count == 0)
+        {
+            return trueEnds.Values.Sum(t => (long)t.Count);
+        }
+        var type = mission.TargetIds1.Count > 0 ? groupTypes.GetValueOrDefault(mission.TargetIds1[0]) : ProduceType.FirstStar;
+        return trueEnds.GetValueOrDefault(mission.TargetIds2[0])?.Contains(type) == true ? 1 : null;
     }
 
     private UserMission Row(UserTransaction tx, Master.Mission mission)

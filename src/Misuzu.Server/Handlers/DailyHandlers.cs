@@ -19,6 +19,7 @@ public static class DailyHandlers
         dispatcher.Map<Empty>("/client.api.Home/Login", (_, tx) =>
         {
             LoginBonus.Login(tx);
+            Progression.SyncTrueEnds(tx, master);
             tx.Put(ActionPoints.Settle(tx, master));
             if (ownEverything || Admin.AdminSettings.OwnEverything(tx))
             {

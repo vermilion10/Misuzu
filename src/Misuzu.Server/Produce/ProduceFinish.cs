@@ -96,6 +96,7 @@ public static class ProduceFinish
             tx.Track(MissionType.IncrementProduceIdolCardClearCount, 1, group, produce, card, memory.Grade);
         }
         tx.MissionRefresh = true;
+        Bonds.Evaluate(run, memory.Grade, true);
 
         if (!request.IsMemoryExchanged && !selection)
         {
