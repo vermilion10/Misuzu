@@ -104,6 +104,88 @@ public sealed class AccountStore : IDisposable
         }
     }
 
+    public void Export(long accountId, string path)
+    {
+        _gate.Wait();
+        try
+        {
+            Attach(path);
+            try
+            {
+                Execute("""
+                    CREATE TABLE snapshot.user_rows (
+                        account_id INTEGER NOT NULL,
+                        table_name TEXT NOT NULL,
+                        row_key TEXT NOT NULL,
+                        data BLOB NOT NULL,
+                        PRIMARY KEY (account_id, table_name, row_key)
+                    );
+                    """);
+                using var copy = _connection.CreateCommand();
+                copy.CommandText = "INSERT INTO snapshot.user_rows SELECT account_id, table_name, row_key, data FROM main.user_rows WHERE account_id = $account";
+                copy.Parameters.AddWithValue("$account", accountId);
+                copy.ExecuteNonQuery();
+            }
+            finally
+            {
+                Execute("DETACH DATABASE snapshot;");
+            }
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    public long Import(long accountId, string path)
+    {
+        _gate.Wait();
+        try
+        {
+            Attach(path);
+            try
+            {
+                using var transaction = _connection.BeginTransaction();
+                using var source = _connection.CreateCommand();
+                source.Transaction = transaction;
+                source.CommandText = "SELECT MIN(account_id) FROM snapshot.user_rows";
+                if (source.ExecuteScalar() is not long sourceId)
+                {
+                    throw new InvalidOperationException($"{System.IO.Path.GetFileName(path)} holds no account rows");
+                }
+                using var clear = _connection.CreateCommand();
+                clear.Transaction = transaction;
+                clear.CommandText = "DELETE FROM main.user_rows WHERE account_id = $account";
+                clear.Parameters.AddWithValue("$account", accountId);
+                clear.ExecuteNonQuery();
+                using var copy = _connection.CreateCommand();
+                copy.Transaction = transaction;
+                copy.CommandText = "INSERT INTO main.user_rows SELECT $account, table_name, row_key, data FROM snapshot.user_rows WHERE account_id = $source";
+                copy.Parameters.AddWithValue("$account", accountId);
+                copy.Parameters.AddWithValue("$source", sourceId);
+                var rows = copy.ExecuteNonQuery();
+                transaction.Commit();
+                return rows;
+            }
+            finally
+            {
+                Execute("DETACH DATABASE snapshot;");
+            }
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private void Attach(string path)
+    {
+        using var attach = _connection.CreateCommand();
+        attach.CommandText = "ATTACH DATABASE $path AS snapshot";
+        attach.Parameters.AddWithValue("$path", path);
+        attach.ExecuteNonQuery();
+    }
+
     public void Dispose()
     {
         _connection.Dispose();

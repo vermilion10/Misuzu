@@ -88,7 +88,12 @@ dispatcher.Map("/client.api.Auth/Login", request =>
 AccountHandlers.Register(dispatcher);
 var master = app.Services.GetRequiredService<MasterStore>();
 ProfileHandlers.Register(dispatcher, replay, master);
-DailyHandlers.Register(dispatcher, master, replay);
+var collection = new Misuzu.Server.Cards.Collection(master);
+var gacha = new Misuzu.Server.Cards.Gacha(master, replay, collection, Random.Shared);
+DailyHandlers.Register(dispatcher, master, replay, gacha, collection, options.OwnEverything);
+var admin = new Misuzu.Server.Admin.AdminApi(app.Services.GetRequiredService<LocalAccount>(), master, collection, options, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.Admin.AdminApi>());
+CardHandlers.Register(dispatcher, master);
+GashaHandlers.Register(dispatcher, gacha);
 if (options.ProduceEnabled)
 {
     ProduceHandlers.Register(dispatcher, master, replay, options.ProduceRandomSeed is { } seed ? new Random(seed) : Random.Shared, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Produce"));
@@ -107,9 +112,12 @@ app.Logger.LogInformation("Loaded {Files} proto files, {Methods} RPCs", catalog.
 app.Logger.LogInformation("{Handlers} RPCs handled locally", dispatcher.HandlerCount);
 app.Logger.LogInformation("Replaying {Count} recorded responses from {Directory}", replay.Count, replay.Directory);
 app.Logger.LogInformation("gRPC on http://127.0.0.1:{Grpc} (HTTP/2 cleartext), auth on http://127.0.0.1:{Auth}", options.GrpcPort, options.AuthPort);
+app.Logger.LogInformation("Admin page on http://127.0.0.1:{Auth}/admin", options.AuthPort);
 
-app.Run(context => context.Connection.LocalPort == options.AuthPort
-    ? firebase.HandleAsync(context)
-    : dispatcher.HandleAsync(context));
+app.Run(context => context.Connection.LocalPort != options.AuthPort
+    ? dispatcher.HandleAsync(context)
+    : context.Request.Path.StartsWithSegments("/admin")
+        ? admin.HandleAsync(context)
+        : firebase.HandleAsync(context));
 
 app.Run();

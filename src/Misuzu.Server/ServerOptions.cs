@@ -18,6 +18,8 @@ public sealed class ServerOptions
 
     public string LocalUserId { get; set; } = "misuzu-local-user";
 
+    public bool OwnEverything { get; set; }
+
     public bool CompressResponses { get; set; }
 
     public bool ProduceEnabled { get; set; }

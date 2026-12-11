@@ -1,6 +1,7 @@
 using Campus.Common.Proto.Client.Api;
 using Campus.Common.Proto.Client.Enums;
 using Google.Protobuf.WellKnownTypes;
+using Misuzu.Server.Cards;
 using Misuzu.Server.Daily;
 using Misuzu.Server.State;
 using Master = Campus.Common.Proto.Client.Master;
@@ -9,7 +10,7 @@ namespace Misuzu.Server.Handlers;
 
 public static class DailyHandlers
 {
-    public static void Register(GrpcDispatcher dispatcher, MasterStore master, ReplayStore replay)
+    public static void Register(GrpcDispatcher dispatcher, MasterStore master, ReplayStore replay, Gacha gacha, Collection collection, bool ownEverything)
     {
         var setting = master.All<Master.Setting>().First();
         var giftLimit = Math.Max(1, setting.GiftDefaultLimitCount);
@@ -19,6 +20,10 @@ public static class DailyHandlers
         {
             LoginBonus.Login(tx);
             tx.Put(ActionPoints.Settle(tx, master));
+            if (ownEverything || Admin.AdminSettings.OwnEverything(tx))
+            {
+                collection.OwnEverything(tx);
+            }
             return null;
         });
 
@@ -27,6 +32,7 @@ public static class DailyHandlers
             var response = replay.Find("/client.api.Home/Enter") is HomeEnterResponse recorded ? recorded.Clone() : new HomeEnterResponse();
             response.CommonResponse = null;
             response.GiftCount = Gifts.Count(tx);
+            gacha.Decorate(tx, response);
             return response;
         });
 

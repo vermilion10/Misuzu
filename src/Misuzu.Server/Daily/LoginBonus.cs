@@ -61,6 +61,20 @@ public static class LoginBonus
         return response;
     }
 
+    public static void ResetToday(UserTransaction tx)
+    {
+        if (tx.FindLocal<UserCount>(Table, "state") is { } state)
+        {
+            state.UpdatedTime = 0;
+            tx.PutLocal(Table, state, "state");
+        }
+        if (tx.Find<UserCount>(CountType.Login) is { } login && login.UpdatedTime > 0)
+        {
+            login.UpdatedTime -= (long)TimeSpan.FromDays(1).TotalMilliseconds;
+            tx.Put(login);
+        }
+    }
+
     public static void Confirm(UserTransaction tx)
     {
         var received = tx.Find<UserCount>(CountType.ReceivedTotalLoginBonus);

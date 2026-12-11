@@ -78,6 +78,20 @@ public static class Gifts
         return response;
     }
 
+    public static void Delete(UserTransaction tx, string userGiftId)
+    {
+        _ = tx.FindLocal<GiftListResponse.Types.UserGift>(Table, userGiftId) ?? throw new KeyNotFoundException($"gift {userGiftId}");
+        tx.DeleteLocal(Table, userGiftId);
+    }
+
+    public static List<GiftListHistoryResponse.Types.UserGiftHistory> Received(UserTransaction tx, int limit)
+    {
+        return tx.AllLocal<GiftListHistoryResponse.Types.UserGiftHistory>(HistoryTable)
+            .OrderByDescending(h => h.ReceivedTime)
+            .Take(limit)
+            .ToList();
+    }
+
     public static GiftListHistoryResponse History(UserTransaction tx, ReplayStore replay, GiftListHistoryRequest request, int limit)
     {
         SeedHistory(tx, replay);

@@ -1,0 +1,208 @@
+using Campus.Common.Proto.Client.Api;
+using Campus.Common.Proto.Client.Enums;
+using Campus.Common.Proto.Client.Transaction;
+using Misuzu.Server.State;
+using Common = Campus.Common.Proto.Client.Common;
+using Master = Campus.Common.Proto.Client.Master;
+
+namespace Misuzu.Server.Cards;
+
+public sealed class Gacha(MasterStore master, ReplayStore replay, Collection collection, Random random)
+{
+    private const string PointTable = "GashaPoint";
+
+    private sealed record Entry(int Weight, string? IdolCardSkinId, string? SupportCardId, IReadOnlyList<Common.Reward> Pieces, bool IsPickup);
+
+    public DefaultGashaProbability? Probability(string gashaId)
+    {
+        return (replay.FindExact("/client.api.Gasha/GetProbability", new GashaGetProbabilityRequest { GashaId = gashaId }) as GashaGetProbabilityResponse)?.Probability;
+    }
+
+    public Common.Gasha? Banner(string gashaId)
+    {
+        return (replay.Find("/client.api.Home/Enter") as HomeEnterResponse)?.Gashas.FirstOrDefault(g => g.Id == gashaId);
+    }
+
+    public GashaDrawResponse Draw(UserTransaction tx, GashaDrawRequest request)
+    {
+        var banner = Banner(request.GashaId) ?? throw GameErrorException.NotFound($"gasha {request.GashaId}");
+        var probability = Probability(request.GashaId) ?? throw GameErrorException.Invalid($"gasha {request.GashaId} has no recorded rates");
+        var button = master.Find<Master.GashaButton>(request.GashaButtonId);
+        if (button is null || banner.GashaButtons.All(b => b.Id != button.Id) || request.DrawCount <= 0)
+        {
+            throw GameErrorException.Invalid($"gasha {request.GashaId} button {request.GashaButtonId} x{request.DrawCount}");
+        }
+        var usage = tx.Find<UserGashaButton>(request.GashaId, request.GashaButtonId) ?? new UserGashaButton { GashaId = request.GashaId, GashaButtonId = request.GashaButtonId };
+        if (usage.LastDrawnTime > 0 && Counters.Day(usage.LastDrawnTime) != Counters.Day(tx.Now))
+        {
+            usage.TodayDrawCount = 0;
+        }
+        var remaining = Remaining(button, usage);
+        if (remaining >= 0 && remaining < request.DrawCount)
+        {
+            throw GameErrorException.Invalid($"gasha button {button.Id} has {remaining} draws left");
+        }
+        Pay(tx, button, request.DrawCount);
+
+        var response = new GashaDrawResponse();
+        var normal = Entries(probability.Probability);
+        var fix = probability.FixProbability is null ? normal : Entries(probability.FixProbability);
+        for (var press = 0; press < request.DrawCount; press++)
+        {
+            for (var i = 0; i < button.RewardCount; i++)
+            {
+                response.DrawResults.Add(Provide(tx, Pick(normal)));
+            }
+            for (var i = 0; i < button.FixRewardCount; i++)
+            {
+                response.DrawResults.Add(Provide(tx, Pick(fix)));
+            }
+        }
+
+        usage.LastDrawnTime = tx.Now.ToUnixTimeMilliseconds();
+        usage.TodayDrawCount += request.DrawCount;
+        usage.TotalDrawCount += request.DrawCount;
+        tx.Put(usage);
+        response.GashaButton = new Common.GashaButton { Id = button.Id, RemainingDrawCount = Remaining(button, usage) };
+
+        if (banner.GashaPoint is { } point)
+        {
+            var stored = tx.FindLocal<Common.GashaPoint>(PointTable, point.GashaPointId) ?? new Common.GashaPoint { GashaPointId = point.GashaPointId, Name = point.Name, Point = point.Point };
+            stored.Point += response.DrawResults.Count;
+            tx.PutLocal(PointTable, stored, point.GashaPointId);
+            response.GashaPoint = new Common.GashaPoint { GashaPointId = stored.GashaPointId, Point = stored.Point, Name = stored.Name };
+        }
+        return response;
+    }
+
+    public void Decorate(UserTransaction tx, HomeEnterResponse home)
+    {
+        foreach (var banner in home.Gashas)
+        {
+            if (banner.GashaPoint is { } point && tx.FindLocal<Common.GashaPoint>(PointTable, point.GashaPointId) is { } stored)
+            {
+                point.Point = stored.Point;
+            }
+            foreach (var state in banner.GashaButtons)
+            {
+                if (master.Find<Master.GashaButton>(state.Id) is { } button && tx.Find<UserGashaButton>(banner.Id, button.Id) is { } usage)
+                {
+                    if (usage.LastDrawnTime > 0 && Counters.Day(usage.LastDrawnTime) != Counters.Day(tx.Now))
+                    {
+                        usage.TodayDrawCount = 0;
+                    }
+                    state.RemainingDrawCount = Remaining(button, usage);
+                }
+            }
+        }
+    }
+
+    private static int Remaining(Master.GashaButton button, UserGashaButton usage) => button.LimitType switch
+    {
+        GashaLimitType.Total => Math.Max(0, button.LimitCount - usage.TotalDrawCount),
+        GashaLimitType.Daily => Math.Max(0, button.LimitCount - usage.TodayDrawCount),
+        _ => -1,
+    };
+
+    private static void Pay(UserTransaction tx, Master.GashaButton button, int presses)
+    {
+        var cost = (long)button.ResourceQuantity * presses;
+        switch (button.ResourceType)
+        {
+            case ResourceType.JewelTotal:
+            {
+                var balance = tx.Single<UserBalance>();
+                if ((long)balance.FreeBalance + balance.PaidBalance < cost)
+                {
+                    throw GameErrorException.Invalid($"not enough jewels for {cost}");
+                }
+                var free = Math.Min(balance.FreeBalance, cost);
+                balance.FreeBalance -= (int)free;
+                balance.PaidBalance -= (int)(cost - free);
+                tx.Put(balance);
+                break;
+            }
+            case ResourceType.JewelPaidOnly:
+            {
+                var balance = tx.Single<UserBalance>();
+                if (balance.PaidBalance < cost)
+                {
+                    throw GameErrorException.Invalid($"not enough paid jewels for {cost}");
+                }
+                balance.PaidBalance -= (int)cost;
+                tx.Put(balance);
+                break;
+            }
+            case ResourceType.Item:
+                Inventory.Consume(tx, button.ResourceId, cost);
+                break;
+            default:
+                throw GameErrorException.Invalid($"gasha button {button.Id} costs {button.ResourceType}");
+        }
+    }
+
+    private static List<Entry> Entries(GashaProbability probability)
+    {
+        var entries = new List<Entry>();
+        foreach (var rarity in probability.IdolCardRarityProbabilities)
+        {
+            entries.AddRange(rarity.Probabilities.Select(p => new Entry(p.TenPermyriadProbability, p.IdolCardSkinId, null, p.Rewards, p.IsPickup)));
+        }
+        foreach (var rarity in probability.SupportCardRarityProbabilities)
+        {
+            entries.AddRange(rarity.Probabilities.Select(p => new Entry(p.TenPermyriadProbability, null, p.SupportCardId, [], p.IsPickup)));
+        }
+        return entries.Where(e => e.Weight > 0).ToList();
+    }
+
+    private Entry Pick(List<Entry> entries)
+    {
+        var roll = random.Next(entries.Sum(e => e.Weight));
+        foreach (var entry in entries)
+        {
+            roll -= entry.Weight;
+            if (roll < 0)
+            {
+                return entry;
+            }
+        }
+        return entries[^1];
+    }
+
+    private GashaDrawResult Provide(UserTransaction tx, Entry entry)
+    {
+        var result = new GashaDrawResult { IsPickup = entry.IsPickup };
+        if (entry.SupportCardId is { } supportCardId)
+        {
+            result.Result = new Common.RewardResult { ResourceType = ResourceType.SupportCard, ResourceId = supportCardId, Quantity = 1 };
+            result.ProvidedResult = collection.GrantSupportCard(tx, supportCardId);
+            result.ProvidedResults.Add(result.ProvidedResult.Clone());
+            return result;
+        }
+        var skin = master.Get<Master.IdolCardSkin>(entry.IdolCardSkinId!);
+        result.Result = new Common.RewardResult { ResourceType = ResourceType.IdolCardSkin, ResourceId = skin.Id, Quantity = 1 };
+        if (collection.OwnsIdolCard(tx, skin.IdolCardId))
+        {
+            var pieces = entry.Pieces.Count > 0 ? entry.Pieces : DefaultPieces(skin.IdolCardId);
+            foreach (var piece in pieces)
+            {
+                result.ProvidedResults.Add(Grants.Resource(tx, piece.ResourceType, piece.ResourceId, piece.Quantity));
+            }
+        }
+        else
+        {
+            collection.GrantIdolCard(tx, skin.IdolCardId, skin.Id);
+            result.ProvidedResults.Add(new Common.RewardResult { ResourceType = ResourceType.IdolCardSkin, ResourceId = skin.Id, Quantity = 1, AfterQuantity = 1, IsNew = true });
+        }
+        result.ProvidedResult = result.ProvidedResults.FirstOrDefault()?.Clone();
+        return result;
+    }
+
+    private List<Common.Reward> DefaultPieces(string idolCardId)
+    {
+        var card = master.Get<Master.IdolCard>(idolCardId);
+        var item = master.Find<Master.IdolCardPiece>(idolCardId)?.ItemId ?? "item-piece-idol_" + idolCardId["i_card-".Length..];
+        var quantity = master.All<Master.IdolCardPieceQuantity>().FirstOrDefault(q => q.Rarity == card.Rarity)?.Quantity ?? 5;
+        return [new Common.Reward { ResourceType = ResourceType.Item, ResourceId = item, Quantity = quantity }];
+    }
+}
