@@ -101,6 +101,7 @@ GashaHandlers.Register(dispatcher, gacha, new Misuzu.Server.Cards.CoinGacha(mast
 MissionHandlers.Register(dispatcher, missions);
 TowerHandlers.Register(dispatcher, idolRoad);
 PhotoHandlers.Register(dispatcher, master, photos);
+ExchangeHandlers.Register(dispatcher, new Misuzu.Server.Daily.Exchanges(master, replay, collection));
 dispatcher.Map<Google.Protobuf.WellKnownTypes.Empty>("/client.api.Seminar/ListExam", (_, _) => new Campus.Common.Proto.Client.Api.SeminarListExamResponse());
 if (options.ProduceEnabled)
 {

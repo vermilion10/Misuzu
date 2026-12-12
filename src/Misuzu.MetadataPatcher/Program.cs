@@ -7,10 +7,11 @@ const string StorageUrl = "https://firebasestorage.googleapis.com/v0/b/";
 
 var hostShape = new Regex(@"^https://api\.[A-Za-z0-9-]+\.[A-Za-z]{2,}$", RegexOptions.CultureInvariant);
 
-if (args.Length < 2 || args[0] is not ("mode" or "patch" or "restore" or "show"))
+if (args.Length < 2 || args[0] is not ("mode" or "update" or "patch" or "restore" or "show"))
 {
     Console.WriteLine("Usage:");
     Console.WriteLine("  Misuzu.MetadataPatcher mode    <global-metadata.dat> official|capture|server [--api <url>] [--auth <url>]");
+    Console.WriteLine("  Misuzu.MetadataPatcher update  <global-metadata.dat> [--api <url>] [--auth <url>]");
     Console.WriteLine("  Misuzu.MetadataPatcher show    <global-metadata.dat>");
     Console.WriteLine("  Misuzu.MetadataPatcher patch   <global-metadata.dat> <new-value> [--from <original-value>]");
     Console.WriteLine("  Misuzu.MetadataPatcher restore <global-metadata.dat>");
@@ -19,6 +20,7 @@ if (args.Length < 2 || args[0] is not ("mode" or "patch" or "restore" or "show")
 
 var path = args[1];
 var backup = path + ".orig";
+var previousBackup = path + ".orig.prev";
 var sidecar = path + ".patch";
 var options = ParseOptions(args, ["--from", "--api", "--auth"], out var positional);
 var from = options.GetValueOrDefault("--from");
@@ -29,7 +31,8 @@ try
     {
         "show" => Show(),
         "restore" => Restore(),
-        "mode" => Mode(),
+        "mode" => Mode(positional.Length >= 3 ? positional[2] : ""),
+        "update" => Mode(RecordedMode() ?? "server"),
         _ => Patch(),
     };
 }
@@ -43,7 +46,11 @@ catch (IOException ex)
 int Show()
 {
     var meta = File.ReadAllBytes(path);
-    var original = File.Exists(backup) ? File.ReadAllBytes(backup) : meta;
+    if (IsNewOriginal(meta))
+    {
+        Console.WriteLine("The game file is a newer original than the backup (a game update). Run update or mode to patch it.");
+    }
+    var original = File.Exists(backup) && !IsNewOriginal(meta) ? File.ReadAllBytes(backup) : meta;
     var indices = ReadSidecar(sidecar);
     var host = FindLiteral(original, from, hostShape, out var problem);
     if (host >= 0 && !indices.Contains(host))
@@ -72,26 +79,31 @@ int Restore()
         Console.WriteLine($"No backup at {backup}");
         return 1;
     }
+    if (IsNewOriginal(File.ReadAllBytes(path)))
+    {
+        Console.WriteLine("The game file is already an unpatched original, newer than the backup; leaving it as it is");
+        File.Delete(sidecar);
+        return 0;
+    }
     File.Copy(backup, path, overwrite: true);
     File.Delete(sidecar);
     Console.WriteLine($"Restored {path} from {backup}");
     return 0;
 }
 
-int Mode()
+int Mode(string mode)
 {
-    if (positional.Length < 3 || positional[2] is not ("official" or "capture" or "server"))
+    if (mode is not ("official" or "capture" or "server"))
     {
         Console.WriteLine("mode needs one of: official, capture, server");
         return 1;
     }
-
-    var mode = positional[2];
     if (mode == "official")
     {
-        if (!File.Exists(backup))
+        if (!File.Exists(backup) || IsNewOriginal(File.ReadAllBytes(path)))
         {
-            Console.WriteLine("No backup; the metadata is already the original");
+            Console.WriteLine("The metadata is already the original");
+            File.Delete(sidecar);
             return 0;
         }
         Restore();
@@ -110,7 +122,7 @@ int Mode()
     }
 
     var current = File.ReadAllBytes(path);
-    var original = File.Exists(backup) ? File.ReadAllBytes(backup) : current.ToArray();
+    var original = Original(current);
     var meta = original.ToArray();
     var indices = new List<int>();
     foreach (var (literal, value) in patches)
@@ -151,8 +163,8 @@ int Patch()
     }
 
     var replacement = positional[2];
-    var meta = File.ReadAllBytes(path);
-    var original = File.Exists(backup) ? File.ReadAllBytes(backup) : meta.ToArray();
+    var original = Original(File.ReadAllBytes(path));
+    var meta = File.Exists(sidecar) ? File.ReadAllBytes(path) : original.ToArray();
     var index = FindLiteral(original, from, hostShape, out var problem);
     if (index < 0)
     {
@@ -184,6 +196,39 @@ int Patch()
     return 0;
 }
 
+bool IsNewOriginal(byte[] current)
+{
+    if (!File.Exists(backup) || FindLiteral(current, null, hostShape, out _) < 0)
+    {
+        return false;
+    }
+    return !current.AsSpan().SequenceEqual(File.ReadAllBytes(backup));
+}
+
+byte[] Original(byte[] current)
+{
+    if (!File.Exists(backup))
+    {
+        return current.ToArray();
+    }
+    if (!IsNewOriginal(current))
+    {
+        return File.ReadAllBytes(backup);
+    }
+    File.Copy(backup, previousBackup, overwrite: true);
+    File.WriteAllBytes(backup, current);
+    File.Delete(sidecar);
+    Console.WriteLine($"Game update detected: the new original is now the backup ({backup}); the old one is kept as {previousBackup}");
+    return current.ToArray();
+}
+
+string? RecordedMode()
+{
+    return File.Exists(sidecar)
+        ? File.ReadAllLines(sidecar).FirstOrDefault(line => line.StartsWith("mode=", StringComparison.Ordinal))?[5..]
+        : null;
+}
+
 string DetectMode(byte[] meta, byte[] original)
 {
     var (table, _) = Tables(original);
@@ -196,10 +241,7 @@ string DetectMode(byte[] meta, byte[] original)
     {
         return "official";
     }
-    var recorded = File.Exists(sidecar)
-        ? File.ReadAllLines(sidecar).FirstOrDefault(line => line.StartsWith("mode=", StringComparison.Ordinal))?[5..]
-        : null;
-    return recorded ?? "custom";
+    return RecordedMode() ?? "custom";
 }
 
 static Dictionary<string, string> ParseOptions(string[] args, string[] names, out string[] positional)
