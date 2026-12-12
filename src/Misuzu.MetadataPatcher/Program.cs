@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 
 const string SignInUrl = "https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=";
 const string RefreshUrl = "https://securetoken.googleapis.com/v1/token?key=";
+const string StorageUrl = "https://firebasestorage.googleapis.com/v0/b/";
 
 var hostShape = new Regex(@"^https://api\.[A-Za-z0-9-]+\.[A-Za-z]{2,}$", RegexOptions.CultureInvariant);
 
@@ -105,6 +106,7 @@ int Mode()
     {
         patches.Add((SignInUrl, $"{auth}/v1/accounts:signInWithCustomToken?key="));
         patches.Add((RefreshUrl, $"{auth}/v1/token?key="));
+        patches.Add((StorageUrl, $"{auth}/v0/b/"));
     }
 
     var current = File.ReadAllBytes(path);

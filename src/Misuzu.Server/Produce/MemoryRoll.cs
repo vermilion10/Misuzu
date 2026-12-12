@@ -1,5 +1,6 @@
 using Campus.Common.Proto.Client.Enums;
 using Campus.Common.Proto.Client.Transaction;
+using Misuzu.Server.State;
 using Common = Campus.Common.Proto.Client.Common;
 using Master = Campus.Common.Proto.Client.Master;
 
@@ -92,25 +93,27 @@ public static class MemoryRoll
         return memory;
     }
 
-    public static int Power(ProduceRun run, Common.Memory memory)
+    public static int Power(ProduceRun run, Common.Memory memory) => Power(run.Master, memory);
+
+    public static int Power(MasterStore master, Common.Memory memory)
     {
-        var setting = run.Master.All<Master.Setting>().First();
-        var resources = memory.ExamBattleProduceCards.Sum(c => CardEvaluation(run, c))
-            + memory.ExamBattleProduceItemIds.Sum(id => run.Master.Find<Master.ProduceItem>(id)?.Evaluation ?? 0);
+        var setting = master.All<Master.Setting>().First();
+        var resources = memory.ExamBattleProduceCards.Sum(c => CardEvaluation(master, c))
+            + memory.ExamBattleProduceItemIds.Sum(id => master.Find<Master.ProduceItem>(id)?.Evaluation ?? 0);
         return (int)(((long)(memory.Vocal + memory.Dance + memory.Visual) * setting.MemoryPowerParameterCoefficientPermil
             + (long)memory.Stamina * setting.MemoryPowerStaminaCoefficientPermil
             + (long)resources * setting.MemoryPowerProduceResourceEvaluationCoefficientPermil) / 1000);
     }
 
-    private static int CardEvaluation(ProduceRun run, Common.ProduceCard card)
+    private static int CardEvaluation(MasterStore master, Common.ProduceCard card)
     {
-        var master = run.Master.All<Master.ProduceCard>().FirstOrDefault(c => c.Id == card.Id && c.UpgradeCount == card.UpgradeCount);
-        if (master is null)
+        var definition = master.All<Master.ProduceCard>().FirstOrDefault(c => c.Id == card.Id && c.UpgradeCount == card.UpgradeCount);
+        if (definition is null)
         {
             return 0;
         }
-        var perCustomize = run.Master.All<Master.ProduceCardCustomizeRarityEvaluation>().FirstOrDefault(e => e.Rarity == master.Rarity)?.Evaluation ?? 0;
-        return master.Evaluation + card.Customizes.Sum(c => c.CustomizeCount) * perCustomize;
+        var perCustomize = master.All<Master.ProduceCardCustomizeRarityEvaluation>().FirstOrDefault(e => e.Rarity == definition.Rarity)?.Evaluation ?? 0;
+        return definition.Evaluation + card.Customizes.Sum(c => c.CustomizeCount) * perCustomize;
     }
 
     private static IEnumerable<Common.MemoryAbility> Abilities(ProduceRun run, ProducePlanType plan, ResultGrade grade)

@@ -93,10 +93,15 @@ var collection = new Misuzu.Server.Cards.Collection(master);
 var gacha = new Misuzu.Server.Cards.Gacha(master, replay, collection, Random.Shared);
 DailyHandlers.Register(dispatcher, master, replay, gacha, collection, options.OwnEverything);
 var missions = new Misuzu.Server.Daily.Missions(master, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Missions"));
-var admin = new Misuzu.Server.Admin.AdminApi(app.Services.GetRequiredService<LocalAccount>(), master, collection, missions, app.Services.GetRequiredService<SessionKick>(), options, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.Admin.AdminApi>());
+var photos = new Misuzu.Server.State.PhotoStorage(Path.Combine(Path.GetDirectoryName(app.Services.GetRequiredService<LocalAccount>().DatabasePath)!, "storage"), app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.State.PhotoStorage>());
+var idolRoad = new Misuzu.Server.Road.IdolRoad(master, replay, missions, Random.Shared);
+var admin = new Misuzu.Server.Admin.AdminApi(app.Services.GetRequiredService<LocalAccount>(), master, collection, missions, idolRoad, app.Services.GetRequiredService<SessionKick>(), options, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.Admin.AdminApi>());
 CardHandlers.Register(dispatcher, master);
 GashaHandlers.Register(dispatcher, gacha, new Misuzu.Server.Cards.CoinGacha(master, replay, collection, Random.Shared));
 MissionHandlers.Register(dispatcher, missions);
+TowerHandlers.Register(dispatcher, idolRoad);
+PhotoHandlers.Register(dispatcher, master, photos);
+dispatcher.Map<Google.Protobuf.WellKnownTypes.Empty>("/client.api.Seminar/ListExam", (_, _) => new Campus.Common.Proto.Client.Api.SeminarListExamResponse());
 if (options.ProduceEnabled)
 {
     ProduceHandlers.Register(dispatcher, master, replay, options.ProduceRandomSeed is { } seed ? new Random(seed) : Random.Shared, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Produce"));
@@ -121,6 +126,16 @@ app.Run(context => context.Connection.LocalPort != options.AuthPort
     ? dispatcher.HandleAsync(context)
     : context.Request.Path.StartsWithSegments("/admin")
         ? admin.HandleAsync(context)
-        : firebase.HandleAsync(context));
+        : context.Request.Path.StartsWithSegments("/v0/b")
+            ? photos.HandleAsync(context)
+        : HttpMethods.IsGet(context.Request.Method) && context.Request.Path == "/"
+            ? RedirectToAdmin(context)
+            : firebase.HandleAsync(context));
 
 app.Run();
+
+static Task RedirectToAdmin(HttpContext context)
+{
+    context.Response.Redirect("/admin");
+    return Task.CompletedTask;
+}

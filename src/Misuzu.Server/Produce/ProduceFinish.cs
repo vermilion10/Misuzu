@@ -28,6 +28,10 @@ public static class ProduceFinish
             throw GameErrorException.Invalid("missing memory id");
         }
         var memory = MemoryRoll.Roll(run, userMemoryId, defaultImage);
+        if (memory.AssetId.Length == 0)
+        {
+            memory.ImagePath = State.PhotoStorage.MemoryPath(run.Transaction.Single<User>().PublicUserId, userMemoryId);
+        }
         p.ResultMemory = memory;
         p.Status = ProduceProgressStatus.Result;
         return memory;
@@ -65,6 +69,7 @@ public static class ProduceFinish
         Inventory.Consume(run.Transaction, RerollItemId, 1);
         var memory = MemoryRoll.Roll(run, p.ResultMemory.UserMemoryId, false);
         memory.AssetId = p.ResultMemory.AssetId;
+        memory.ImagePath = p.ResultMemory.ImagePath;
         run.Transaction.Put(new UserProduceRerollMemory { Number = rerolls.Count + 1, ResultMemory = memory });
     }
 

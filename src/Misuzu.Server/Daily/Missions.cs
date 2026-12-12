@@ -209,6 +209,8 @@ public sealed class Missions(MasterStore master, ILogger logger)
         return group.Rewards.Select(r => Grant(tx, r)).ToList();
     }
 
+    public Common.RewardResult GrantReward(UserTransaction tx, Common.Reward reward) => Grant(tx, reward);
+
     private Common.RewardResult Grant(UserTransaction tx, Common.Reward reward)
     {
         switch (reward.ResourceType)
@@ -229,6 +231,9 @@ public sealed class Missions(MasterStore master, ILogger logger)
                 return AddPassPoint(tx, reward.ResourceId, reward.Quantity);
             case ResourceType.Costume:
                 Cards.Collection.GrantCostume(tx, reward.ResourceId, "");
+                return new Common.RewardResult { ResourceType = reward.ResourceType, ResourceId = reward.ResourceId, Quantity = reward.Quantity, AfterQuantity = 1 };
+            case ResourceType.CostumeHead:
+                Cards.Collection.GrantCostume(tx, "", reward.ResourceId);
                 return new Common.RewardResult { ResourceType = reward.ResourceType, ResourceId = reward.ResourceId, Quantity = reward.Quantity, AfterQuantity = 1 };
             default:
                 logger.LogWarning("Mission reward {Type} {Id} x{Quantity} is not granted", reward.ResourceType, reward.ResourceId, reward.Quantity);
@@ -365,6 +370,7 @@ public sealed class Missions(MasterStore master, ILogger logger)
                 MissionType.AbsoluteCharacterIdolAchievementCount => character is null ? null : stars.GetValueOrDefault(character),
                 MissionType.AbsoluteProducerLevel => producerLevel,
                 MissionType.AbsoluteTowerTotalClearRank => towerStars,
+                MissionType.AbsoluteTowerCharacterTotalClearRank when mission.TargetIds1.Count > 0 => Road.IdolRoad.CharacterStars(tx, mission.TargetIds1[0]),
                 MissionType.AbsoluteAchievementCount => achievementCount,
                 MissionType.AbsoluteIdolCardLevelLimitRankCount => idolCards.Count(c => (int)c.LevelLimitRank >= mission.TargetValue),
                 MissionType.AbsoluteSupportCardLevelCount => supportCards.Count(c => c.Level >= mission.TargetValue),

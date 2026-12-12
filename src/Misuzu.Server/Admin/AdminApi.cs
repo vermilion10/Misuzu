@@ -11,10 +11,11 @@ using Master = Campus.Common.Proto.Client.Master;
 
 namespace Misuzu.Server.Admin;
 
-public sealed partial class AdminApi(LocalAccount account, MasterStore master, Collection collection, Missions missions, SessionKick kick, ServerOptions options, ILogger<AdminApi> logger)
+public sealed partial class AdminApi(LocalAccount account, MasterStore master, Collection collection, Missions missions, Misuzu.Server.Road.IdolRoad idolRoad, SessionKick kick, ServerOptions options, ILogger<AdminApi> logger)
 {
     public const string Header = "X-Misuzu-Admin";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private readonly MemoryMaker _memoryMaker = new(master, Random.Shared);
     private readonly string _backups = Path.Combine(Path.GetDirectoryName(account.DatabasePath)!, "backups");
 
     public sealed record BalanceRequest(int Free, int Paid);
@@ -31,6 +32,8 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
     public sealed record BondRequest(string CharacterId, int Level);
     public sealed record AchievementRequest(string Group);
     public sealed record TaskRequest(string Group, int Number);
+    public sealed record RoadRequest(string TowerId, int Cleared);
+    public sealed record RandomMemoryRequest(string IdolCardId, string? Mode, string? Grade);
 
     public async Task HandleAsync(HttpContext context)
     {
@@ -75,7 +78,12 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
                 "POST bond/max-all" => await Run(MaxAllBonds),
                 "POST tasks/complete" => await Write(context, (TaskRequest r, UserTransaction tx) => CompleteTask(tx, r.Group)),
                 "POST tasks/clear" => await Write(context, (TaskRequest r, UserTransaction tx) => ClearTasks(tx, r.Group, r.Number)),
+                "POST road" => await Write(context, (RoadRequest r, UserTransaction tx) => SetRoad(tx, r.TowerId, r.Cleared)),
+                "POST road/max-all" => await Run(MaxAllRoads),
                 "POST achievements/complete" => await Write(context, (AchievementRequest r, UserTransaction tx) => CompleteAchievements(tx, r.Group)),
+                "GET memories/options" => await Read(tx => _memoryMaker.Options(tx, context.Request.Query["idolCardId"].ToString(), MemoryMaker.ParseMode(context.Request.Query["mode"].ToString()))),
+                "POST memories/random" => await RandomMemory(await Body<RandomMemoryRequest>(context)),
+                "POST memories/custom" => await CustomMemory(await Body<MemoryMaker.Custom>(context)),
                 "GET backups" => Backups(),
                 "POST backups" => CreateBackup((await Body<LabelRequest>(context)).Label),
                 "POST backups/restore" => RestoreBackup((await Body<NameRequest>(context)).Name),
@@ -130,6 +138,60 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
         return await Run(tx => body(request, tx));
     }
 
+    private void SetRoad(UserTransaction tx, string towerId, int cleared)
+    {
+        idolRoad.SetCleared(tx, towerId, cleared);
+        missions.Apply(tx);
+    }
+
+    private void MaxAllRoads(UserTransaction tx)
+    {
+        foreach (var road in idolRoad.Progress(tx))
+        {
+            idolRoad.SetCleared(tx, road.TowerId, road.Floors);
+        }
+        missions.Apply(tx);
+    }
+
+    private async Task<object> RandomMemory(RandomMemoryRequest request)
+    {
+        ResultGrade? grade = null;
+        if (!string.IsNullOrEmpty(request.Grade))
+        {
+            grade = Enum.TryParse<ResultGrade>(request.Grade, true, out var parsed) ? parsed : throw GameErrorException.Invalid($"memory grade {request.Grade}");
+        }
+        object? result = null;
+        var mode = MemoryMaker.ParseMode(request.Mode);
+        await Run(tx => result = Describe(_memoryMaker.Random(tx, request.IdolCardId, mode, grade)));
+        return result!;
+    }
+
+    private async Task<object> CustomMemory(MemoryMaker.Custom request)
+    {
+        object? result = null;
+        await Run(tx => result = Describe(_memoryMaker.Build(tx, request)));
+        return result!;
+    }
+
+    private object Describe(MemoryMaker.Result result)
+    {
+        var memory = result.Memory;
+        return new
+        {
+            grade = MemoryMaker.Label(memory.Grade),
+            memory.Power,
+            mode = result.Mode.ToString(),
+            result.Rating,
+            result.Scores,
+            memory.Vocal,
+            memory.Dance,
+            memory.Visual,
+            memory.Stamina,
+            cards = memory.ExamBattleProduceCards.Select(c => (master.All<Master.ProduceCard>().FirstOrDefault(d => d.Id == c.Id && d.UpgradeCount == c.UpgradeCount)?.Name ?? c.Id) + (c.UpgradeCount > 0 ? "+" : "")),
+            items = memory.ExamBattleProduceItemIds.Select(id => master.Find<Master.ProduceItem>(id)?.Name ?? id),
+        };
+    }
+
     private static async Task<T> Body<T>(HttpContext context)
     {
         return await JsonSerializer.DeserializeAsync<T>(context.Request.Body, Json, context.RequestAborted)
@@ -180,6 +242,14 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
                 level = Progression.BondLevel(tx, c.Id),
                 max = Progression.MaxBondLevel(master, c.Id),
                 trueEnds = (tx.Find<UserCharacter>(c.Id)?.TrueEndProduceTypes ?? []).Select(TrueEndName).ToList(),
+            }).ToList(),
+            roads = idolRoad.Progress(tx).OrderBy(r => master.Find<Master.Character>(r.CharacterId)?.Order ?? 0).Select(r => new
+            {
+                towerId = r.TowerId,
+                name = names.GetValueOrDefault(r.CharacterId, r.CharacterId),
+                floors = r.Floors,
+                cleared = r.Cleared,
+                stars = r.Stars,
             }).ToList(),
             achievements = master.All<Master.Achievement>()
                 .Where(a => a.MissionType != MissionType.AbsoluteCharacterIdolAchievementCount && steps.Contains(a.Id))
