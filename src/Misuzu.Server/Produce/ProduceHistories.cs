@@ -55,6 +55,21 @@ public static class ProduceHistories
         tx.PutLocal(Table, history, memory.UserMemoryId);
     }
 
+    public static void MarkMissing(UserTransaction tx, ReplayStore replay)
+    {
+        var recorded = replay.Every("/client.api.Produce/History").OfType<ProduceHistoryResponse>()
+            .Select(r => r.ProduceHistory?.Memory?.UserMemoryId ?? "")
+            .ToHashSet(StringComparer.Ordinal);
+        foreach (var memory in tx.All<UserMemory>().Where(m => !m.NoProduceHistory).ToList())
+        {
+            if (!recorded.Contains(memory.UserMemoryId) && tx.FindLocal<Common.ProduceHistory>(Table, memory.UserMemoryId) is null)
+            {
+                memory.NoProduceHistory = true;
+                tx.Put(memory);
+            }
+        }
+    }
+
     public static ProduceHistoryResponse Get(UserTransaction tx, MasterStore master, ReplayStore replay, ProduceHistoryRequest request)
     {
         if (tx.FindLocal<Common.ProduceHistory>(Table, request.UserMemoryId) is { } stored)

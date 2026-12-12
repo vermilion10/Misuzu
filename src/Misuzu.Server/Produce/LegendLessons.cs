@@ -80,7 +80,7 @@ public static class LegendLessons
             return;
         }
         var level = Level(run);
-        var threshold = level?.SuccessThreshold ?? result.SuccessThreshold;
+        var threshold = Math.Min(level?.SuccessThreshold ?? result.SuccessThreshold, Math.Max(0, Room(run, kind.Parameter)));
         var limit = Math.Max(threshold, level?.ResultTargetValueLimit ?? threshold);
         var score = Math.Max(0, result.ResultTargetValue);
         var success = score >= threshold;
@@ -139,6 +139,17 @@ public static class LegendLessons
         p.EffectStepType = ProduceStepType.Present;
         p.EffectStepId = $"exam_result-{ProduceLayouts.SharedContentId(p.ProduceId)}-{Family(run)}-{FirstStar.Phase(run)}";
         p.OriginStepType = p.StepType;
+    }
+
+    private static int Room(ProduceRun run, ProduceParameterType parameter)
+    {
+        var p = run.Progress;
+        return parameter switch
+        {
+            ProduceParameterType.Vocal => run.ParameterLimit + p.VocalAdditionalLimit - p.Vocal,
+            ProduceParameterType.Dance => run.ParameterLimit + p.DanceAdditionalLimit - p.Dance,
+            _ => run.ParameterLimit + p.VisualAdditionalLimit - p.Visual,
+        };
     }
 
     private static void OfferRewards(ProduceRun run)

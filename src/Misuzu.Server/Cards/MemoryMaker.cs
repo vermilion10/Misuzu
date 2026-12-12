@@ -248,6 +248,7 @@ public sealed class MemoryMaker(MasterStore master, Random random)
         var row = new UserMemory
         {
             UserMemoryId = memory.UserMemoryId,
+            NoProduceHistory = true,
             ImagePath = memory.ImagePath,
             Grade = memory.Grade,
             Power = memory.Power,
