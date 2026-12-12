@@ -69,6 +69,8 @@ public static class ProduceHandlers
         dispatcher.Map<ProduceEndRequest>("/client.api.Produce/End", (request, tx) => steps.End(tx, request));
         dispatcher.Map<ProduceRerollMemoryRequest>("/client.api.Produce/RerollMemory", (request, tx) => steps.RerollMemory(tx, request));
         dispatcher.Map<ProduceResultRequest>("/client.api.Produce/Result", (request, tx) => steps.Result(tx, request));
+        dispatcher.Map<Google.Protobuf.WellKnownTypes.Empty>("/client.api.Produce/ListRentalSupportCard", (_, _) => Rentals.SupportCards(master, replay));
+        dispatcher.Map<ProduceListRentalMemoryRequest>("/client.api.Produce/ListRentalMemory", (_, tx) => Rentals.MemoryList(tx, master));
         dispatcher.Map<ProduceHistoryRequest>("/client.api.Produce/History", (request, tx) => ProduceHistories.Get(tx, master, replay, request));
         dispatcher.Map<ProduceExcludeProduceCardRequest>("/client.api.Produce/ExcludeProduceCard", (request, tx) => steps.ExcludeProduceCard(tx, request));
         dispatcher.Map<ProduceStepShopRerollRequest>("/client.api.Produce/StepShopReroll", (request, tx) => steps.StepShopReroll(tx, request));

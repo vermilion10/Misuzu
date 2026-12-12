@@ -108,7 +108,7 @@ public static class ProduceStarter
         {
             run.SetDeck(BuildDeck(master, produce, idolCard, ownedCard));
             run.SetSupportCards(BuildSupportCards(tx, master, replay, request));
-            run.SetMemories(BuildMemories(tx, replay, request, out rentalMoney));
+            run.SetMemories(BuildMemories(tx, master, request, out rentalMoney));
         }
         else
         {
@@ -389,9 +389,6 @@ public static class ProduceStarter
 
     private static IEnumerable<UserProduceProgressSupportCard> BuildSupportCards(UserTransaction tx, MasterStore master, ReplayStore replay, ProduceStartRequest request)
     {
-        var rentals = replay.All("/client.api.Produce/ListRentalSupportCard").OfType<ProduceListRentalSupportCardResponse>()
-            .SelectMany(r => r.SupportCards.Concat(r.SuggestionSupportCards).Concat(r.NpcSupportCards))
-            .ToList();
         var number = 1;
         foreach (var slot in request.SupportCards)
         {
@@ -400,10 +397,8 @@ public static class ProduceStarter
             var rental = slot.RentalPublicUserId.Length > 0;
             if (rental)
             {
-                var found = rentals.FirstOrDefault(r => r.SupportCardId == slot.SupportCardId && r.Profile?.PublicUserId == slot.RentalPublicUserId)
-                    ?? rentals.FirstOrDefault(r => r.SupportCardId == slot.SupportCardId)
+                (level, rank) = Rentals.SupportCard(master, replay, slot.SupportCardId, slot.RentalPublicUserId)
                     ?? throw GameErrorException.NotFound($"rental support card {slot.SupportCardId}");
-                (level, rank) = (found.Level, found.LevelLimitRank);
             }
             else
             {
@@ -447,10 +442,9 @@ public static class ProduceStarter
             .Select(s => (s.Id, s.Level));
     }
 
-    private static List<UserProduceProgressMemory> BuildMemories(UserTransaction tx, ReplayStore replay, ProduceStartRequest request, out long rentalMoney)
+    private static List<UserProduceProgressMemory> BuildMemories(UserTransaction tx, MasterStore master, ProduceStartRequest request, out long rentalMoney)
     {
         rentalMoney = 0;
-        var rentals = replay.All("/client.api.Produce/ListRentalMemory").OfType<ProduceListRentalMemoryResponse>().SelectMany(r => r.Memories).ToList();
         var rows = new List<UserProduceProgressMemory>();
         var number = 1;
         foreach (var slot in request.Memories)
@@ -459,9 +453,7 @@ public static class ProduceStarter
             var rental = slot.RentalPublicUserId.Length > 0;
             if (rental)
             {
-                var found = rentals.FirstOrDefault(r => r.UserMemoryId == slot.UserMemoryId) ?? throw GameErrorException.NotFound($"rental memory {slot.UserMemoryId}");
-                memory = found.Memory.Clone();
-                rentalMoney += found.Money;
+                memory = Rentals.Memory(tx, master, slot.UserMemoryId) ?? throw GameErrorException.NotFound($"rental memory {slot.UserMemoryId}");
             }
             else
             {
