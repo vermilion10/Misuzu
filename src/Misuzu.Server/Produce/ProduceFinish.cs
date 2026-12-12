@@ -106,6 +106,7 @@ public static class ProduceFinish
         if (!request.IsMemoryExchanged && !selection)
         {
             tx.Put(ToUserMemory(run, memory, request));
+            ProduceHistories.Save(run, memory);
         }
 
         rewards.Add(Progression.AddExp(tx, run.Master, ResultExp));

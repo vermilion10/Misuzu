@@ -153,7 +153,7 @@ public static class MemoryRoll
         return run.Master.All<Master.ProduceCard>().FirstOrDefault(c => c.Id == card.ProduceCardId)?.Rarity ?? ProduceCardRarity.N;
     }
 
-    private static Common.ProduceCard Card(UserProduceProgressProduceCard card)
+    internal static Common.ProduceCard Card(UserProduceProgressProduceCard card)
     {
         var result = new Common.ProduceCard { Id = card.ProduceCardId, UpgradeCount = card.UpgradeCount, ProduceCardSkinId = card.ProduceCardSkinId };
         result.Customizes.AddRange(card.Customizes.Select(c => c.Clone()));

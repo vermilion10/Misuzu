@@ -74,7 +74,7 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
                 "POST daily/reset" => await Write(context, (ResetRequest r, UserTransaction tx) => ResetDaily(tx, r.What)),
                 "GET progress" => await Read(Progress),
                 "POST producer" => await Write(context, (LevelRequest r, UserTransaction tx) => Progression.SetLevel(tx, master, r.Level)),
-                "POST bond" => await Write(context, (BondRequest r, UserTransaction tx) => Progression.SetBondLevel(tx, master, r.CharacterId, r.Level)),
+                "POST bond" => await Write(context, (BondRequest r, UserTransaction tx) => SetBond(tx, r.CharacterId, r.Level)),
                 "POST bond/max-all" => await Run(MaxAllBonds),
                 "POST tasks/complete" => await Write(context, (TaskRequest r, UserTransaction tx) => CompleteTask(tx, r.Group)),
                 "POST tasks/clear" => await Write(context, (TaskRequest r, UserTransaction tx) => ClearTasks(tx, r.Group, r.Number)),
@@ -323,6 +323,20 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
         _ => type.ToString(),
     };
 
+    private int SetBond(UserTransaction tx, string characterId, int level)
+    {
+        var rewards = 0;
+        foreach (var read in Progression.SetBondLevel(tx, master, characterId, level))
+        {
+            foreach (var reward in Progression.BondRewards(master, characterId, read))
+            {
+                missions.GrantReward(tx, reward);
+                rewards++;
+            }
+        }
+        return rewards;
+    }
+
     private void MaxAllBonds(UserTransaction tx)
     {
         foreach (var character in master.All<Master.Character>())
@@ -330,7 +344,7 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
             var max = Progression.MaxBondLevel(master, character.Id);
             if (max > 0 && Progression.BondLevel(tx, character.Id) < max)
             {
-                Progression.SetBondLevel(tx, master, character.Id, max);
+                SetBond(tx, character.Id, max);
             }
         }
     }

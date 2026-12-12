@@ -41,7 +41,7 @@ public static class Progression
         return master.All<Master.CharacterDearnessLevel>().Where(d => d.CharacterId == characterId).Select(d => d.DearnessLevel).DefaultIfEmpty(0).Max();
     }
 
-    public static void SetBondLevel(UserTransaction tx, MasterStore master, string characterId, int level)
+    public static List<int> SetBondLevel(UserTransaction tx, MasterStore master, string characterId, int level)
     {
         var max = MaxBondLevel(master, characterId);
         if (max == 0)
@@ -70,14 +70,33 @@ public static class Progression
         {
             tx.Delete(story);
         }
+        var newlyRead = new List<int>();
         for (var n = 1; n <= level; n++)
         {
-            if (tx.Find<UserDearnessStory>(characterId, n) is null)
+            var story = tx.Find<UserDearnessStory>(characterId, n) ?? new UserDearnessStory { CharacterId = characterId, DearnessLevel = n };
+            if (!story.Read)
             {
-                tx.Put(new UserDearnessStory { CharacterId = characterId, DearnessLevel = n, SatisfyDearnessProduceConditionSet = true });
+                story.SatisfyDearnessProduceConditionSet = true;
+                story.Read = true;
+                story.ReadTime = tx.Now.ToUnixTimeMilliseconds();
+                newlyRead.Add(n);
+                tx.Put(story);
             }
         }
+        var points = master.All<Master.CharacterDearnessLevel>().Where(d => d.CharacterId == characterId && d.DearnessLevel <= level).Select(d => d.DearnessPointThreshold).DefaultIfEmpty(0).Max();
+        var next = master.All<Master.CharacterDearnessLevel>().Where(d => d.CharacterId == characterId && d.DearnessLevel > level && d.DearnessPointThreshold > points).Select(d => d.DearnessPointThreshold).DefaultIfEmpty(int.MaxValue).Min();
+        if (character.DearnessPoint < points || character.DearnessPoint >= next)
+        {
+            character.DearnessPoint = points;
+            tx.Put(character);
+        }
         tx.MissionRefresh = true;
+        return newlyRead;
+    }
+
+    public static IEnumerable<Common.Reward> BondRewards(MasterStore master, string characterId, int level)
+    {
+        return master.All<Master.CharacterDearnessLevel>().Where(d => d.CharacterId == characterId && d.DearnessLevel == level).SelectMany(d => d.Rewards);
     }
 
     public static void SyncTrueEnds(UserTransaction tx, MasterStore master)
