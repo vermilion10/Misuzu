@@ -102,6 +102,7 @@ MissionHandlers.Register(dispatcher, missions);
 TowerHandlers.Register(dispatcher, idolRoad);
 PhotoHandlers.Register(dispatcher, master, photos);
 BondHandlers.Register(dispatcher, master, missions);
+CollectionHandlers.Register(dispatcher, master);
 ExchangeHandlers.Register(dispatcher, new Misuzu.Server.Daily.Exchanges(master, replay, collection));
 dispatcher.Map<Google.Protobuf.WellKnownTypes.Empty>("/client.api.Seminar/ListExam", (_, _) => new Campus.Common.Proto.Client.Api.SeminarListExamResponse());
 if (options.ProduceEnabled)

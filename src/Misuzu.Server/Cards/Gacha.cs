@@ -77,6 +77,88 @@ public sealed class Gacha(MasterStore master, ReplayStore replay, Collection col
         return response;
     }
 
+    public GashaGetPointExchangeResponse PointExchange(UserTransaction tx, string gashaPointId)
+    {
+        var response = RecordedExchange(gashaPointId)?.Clone() ?? throw GameErrorException.NotFound($"gasha point {gashaPointId}");
+        response.Point = Points(tx, response).Point;
+        response.CommonResponse = null;
+        return response;
+    }
+
+    public GashaExchangePointResponse ExchangePoint(UserTransaction tx, GashaExchangePointRequest request)
+    {
+        var exchange = RecordedExchange(request.GashaPointId) ?? throw GameErrorException.NotFound($"gasha point {request.GashaPointId}");
+        var resource = exchange.ExchangeResources.FirstOrDefault(r => r.Number == request.Number) ?? throw GameErrorException.NotFound($"gasha point exchange {request.Number}");
+        var now = tx.Now.ToUnixTimeMilliseconds();
+        if ((resource.StartTime > 0 && now < resource.StartTime) || (resource.EndTime > 0 && now > resource.EndTime))
+        {
+            throw GameErrorException.Invalid($"gasha point exchange {request.Number} is closed");
+        }
+        var stored = Points(tx, exchange);
+        if (stored.Point < resource.RequiredQuantity)
+        {
+            throw GameErrorException.Invalid($"not enough gasha points ({stored.Point}/{resource.RequiredQuantity})");
+        }
+        stored.Point -= resource.RequiredQuantity;
+        tx.PutLocal(PointTable, stored, stored.GashaPointId);
+        foreach (var reward in resource.Rewards)
+        {
+            if (reward.ResourceType == ResourceType.IdolCardSkin)
+            {
+                var skin = master.Get<Master.IdolCardSkin>(reward.ResourceId);
+                if (!collection.OwnsIdolCard(tx, skin.IdolCardId))
+                {
+                    collection.GrantIdolCard(tx, skin.IdolCardId, skin.Id);
+                }
+            }
+            else if (reward.ResourceType == ResourceType.SupportCard)
+            {
+                collection.GrantSupportCard(tx, reward.ResourceId);
+            }
+            else if (Grants.CanGrant(reward.ResourceType))
+            {
+                Grants.Resource(tx, reward.ResourceType, reward.ResourceId, reward.Quantity);
+            }
+        }
+        tx.MissionRefresh = true;
+        return new GashaExchangePointResponse { GashaPoint = new Common.GashaPoint { GashaPointId = stored.GashaPointId, Name = stored.Name, Point = stored.Point } };
+    }
+
+    public GashaExpirePointResponse ExpirePoints(UserTransaction tx)
+    {
+        var response = new GashaExpirePointResponse();
+        var now = tx.Now.ToUnixTimeMilliseconds();
+        foreach (var exchange in replay.All("/client.api.Gasha/GetPointExchange").OfType<GashaGetPointExchangeResponse>().GroupBy(e => e.GashaPointId).Select(g => g.Last()))
+        {
+            if (exchange.EndTime == 0 || now <= exchange.EndTime || tx.FindLocal<Common.GashaPoint>(PointTable, exchange.GashaPointId) is not { Point: > 0 } stored)
+            {
+                continue;
+            }
+            var points = stored.Point;
+            stored.Point = 0;
+            tx.PutLocal(PointTable, stored, stored.GashaPointId);
+            var entry = new GashaExpirePointResponse.Types.GashaPoint { GashaPointId = exchange.GashaPointId, Name = exchange.Name, ExpirePoint = points };
+            if (exchange.ExpireReward is { } reward && Grants.CanGrant(reward.ResourceType))
+            {
+                entry.Reward = new Common.Reward { ResourceType = reward.ResourceType, ResourceId = reward.ResourceId, Quantity = reward.Quantity * points };
+                response.RewardResults.Add(Grants.Resource(tx, reward.ResourceType, reward.ResourceId, reward.Quantity * points));
+            }
+            response.GashaPoints.Add(entry);
+        }
+        return response;
+    }
+
+    private GashaGetPointExchangeResponse? RecordedExchange(string gashaPointId)
+    {
+        return replay.All("/client.api.Gasha/GetPointExchange").OfType<GashaGetPointExchangeResponse>().LastOrDefault(e => e.GashaPointId == gashaPointId);
+    }
+
+    private Common.GashaPoint Points(UserTransaction tx, GashaGetPointExchangeResponse exchange)
+    {
+        return tx.FindLocal<Common.GashaPoint>(PointTable, exchange.GashaPointId)
+            ?? new Common.GashaPoint { GashaPointId = exchange.GashaPointId, Name = exchange.Name, Point = exchange.Point };
+    }
+
     public void Decorate(UserTransaction tx, HomeEnterResponse home)
     {
         foreach (var banner in home.Gashas)
