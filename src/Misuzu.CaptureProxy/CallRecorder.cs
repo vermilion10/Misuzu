@@ -94,11 +94,8 @@ public sealed class CallRecorder
                 entry["gzip"] = decoded.Compressed;
                 entry["messageKey"] = Convert.ToHexString(decoded.MessageKey);
                 entry["protobufBytes"] = decoded.Protobuf.Length;
-                if (type is null)
-                {
-                    entry["protobuf"] = Convert.ToBase64String(decoded.Protobuf);
-                }
-                else
+                entry["protobuf"] = Convert.ToBase64String(decoded.Protobuf);
+                if (type is not null)
                 {
                     var message = _catalog.Parse(type, decoded.Protobuf);
                     entry["type"] = type.FullName;

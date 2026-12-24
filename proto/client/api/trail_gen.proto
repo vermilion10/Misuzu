@@ -8,8 +8,21 @@ import "client/enums/mission_type_gen.proto";
 import "client/enums/trail_square_type_gen.proto";
 import "client/master/common/options.proto";
 import "client/options/check_option.proto";
+import "google/protobuf/empty.proto";
 
 option csharp_namespace = "Campus.Common.Proto.Client.Api";
+
+message TrailListNotificationResponse {
+  repeated .client.api.TrailListNotificationResponse.CharacterNoti characterNotis = 1;
+  .client.api.common.Response commonResponse = 9999;
+  message CharacterNoti {
+    string characterId = 1 [(client.master.common.fk) = "Character:id"];
+    string trailId = 2 [(client.master.common.fk) = "Trail:id"];
+    bool missionNoti = 3;
+    repeated .client.common.Reward featureRewards = 4;
+    bool isFeatureRewardsReceived = 5;
+  }
+}
 
 message TrailTopRequest {
   string trailId = 1;
@@ -30,6 +43,9 @@ message TrailTopResponse {
   repeated .client.common.RewardResult squareRewards = 33;
   bool isFirstView = 34;
   int32 overflowSquareCount = 35;
+  bool isNewSquareView = 36;
+  int32 lastReceivedFeatureRewardSquareNumber = 37;
+  int32 beforeLastReceivedFeatureRewardSquareNumber = 38;
   int64 startTime = 100;
   int64 endTime = 101;
   int64 closeTime = 102;
@@ -59,4 +75,5 @@ message TrailTopResponse {
 
 service Trail {
   rpc Top(.client.api.TrailTopRequest) returns (.client.api.TrailTopResponse);
+  rpc ListNotification(.google.protobuf.Empty) returns (.client.api.TrailListNotificationResponse);
 }

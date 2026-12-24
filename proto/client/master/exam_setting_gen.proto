@@ -66,6 +66,7 @@ message ExamSetting {
   int32 examMetamorphoseBeforeParameterDownPermil = 62;
   int32 examMetamorphoseAfterBuffValueReduce = 63;
   int32 examMetamorphoseAfterParameterUpPermil = 64;
+  bool fixMoveCardDeckRandomPositionEnable = 65;
 }
 
 message ExamSettingList {

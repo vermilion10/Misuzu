@@ -193,10 +193,18 @@ enum ProduceExamEffectType {
   ProduceExamEffectType_ExamPlan4Group4Change = 236;
   ProduceExamEffectType_ExamMetamorphose = 237;
   ProduceExamEffectType_ExamMetamorphoseAfter = 238;
+  ProduceExamEffectType_ExamCardRemove = 239;
   ProduceExamEffectType_ExamLessonDependLessonBuff = 240;
   ProduceExamEffectType_ExamBuffConsumptionDownFix = 241;
   ProduceExamEffectType_ExamBuffConsumptionAddFix = 242;
   ProduceExamEffectType_ExamReviewForcePlay = 243;
   ProduceExamEffectType_ExamStaminaDamageFix = 244;
   ProduceExamEffectType_ExamStaminaReduceFixAffected = 245;
+  ProduceExamEffectType_ExamParameterBuffMultipleReduce = 246;
+  ProduceExamEffectType_ExamLessonBuffMultipleReduce = 247;
+  ProduceExamEffectType_ExamReviewMultipleReduce = 248;
+  ProduceExamEffectType_ExamAggressiveMultipleReduce = 249;
+  ProduceExamEffectType_ExamFullPowerPointMultipleReduce = 250;
+  ProduceExamEffectType_ExamForceEnd = 251;
+  ProduceExamEffectType_ExamForceTurnEnd = 252;
 }

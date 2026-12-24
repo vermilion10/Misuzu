@@ -175,6 +175,7 @@ message Setting {
   string produceSupportCardEventProduceCardUpgradeConditionSetID = 1058;
   int32 produceLatestHistoryProducerLevelRange = 1059;
   string produceEventModeProduceConditionSetID = 1060;
+  string produceHatsuboshiIdolFestivalEasyModeConditionSetID = 1061;
   int32 gashaPickupStoryCampaignCharacterDearnessLevel = 1101;
   int32 gashaAnimationReversalSsrPermil = 1102;
   int32 gashaAnimationReversalPickUpProduceIdolSsrPermil = 1103;
@@ -228,6 +229,7 @@ message Setting {
   string producerRankingBGMAssetID = 2202;
   int32 producerRankingCharacterAnimationLowerLimitRank = 2203;
   string producerRankingTowerLayerHighScoreViewConditionSetID = 2204;
+  int32 producerRankingEndTimeDisplayHour = 2205;
   int32 competitionMaxDeckCount = 2301;
   int32 competitionDeckNameLengthLimit = 2302;
   int32 competitionMaxDailyPlayCount = 2303;
@@ -247,6 +249,7 @@ message Setting {
   int32 refineMemoryRecommendProduceCardCoefficientPermil = 2406;
   int32 refineMemoryRecommendProduceItemCoefficientPermil = 2407;
   int32 refineMemoryRecommendDeckBuffCoefficientPermil = 2408;
+  bool trailEventPortalAggregationEnable = 2501;
   string webStoreLinkURL = 3002;
   bool webStoreShopBannerIOSDisplayEnable = 3014;
   string webStoreShopBannerIOSAssetID = 3015;

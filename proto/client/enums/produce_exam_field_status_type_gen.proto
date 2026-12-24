@@ -48,4 +48,8 @@ enum ProduceExamFieldStatusType {
   ProduceExamFieldStatusType_DeckCardAllNoDuplicate = 57;
   ProduceExamFieldStatusType_DebuffCountUp = 58;
   ProduceExamFieldStatusType_TurnCardRemoveUp = 59;
+  ProduceExamFieldStatusType_TurnStaminaReduceSumUp = 60;
+  ProduceExamFieldStatusType_VocalParameterUp = 61;
+  ProduceExamFieldStatusType_DanceParameterUp = 62;
+  ProduceExamFieldStatusType_VisualParameterUp = 63;
 }

@@ -283,6 +283,7 @@ message StepUpGashaProbability {
 message DefaultGashaProbability {
   .client.api.GashaProbability probability = 1;
   .client.api.GashaProbability fixProbability = 2;
+  .client.api.GashaProbability guaranteedProbability = 3;
 }
 
 message GashaProbability {

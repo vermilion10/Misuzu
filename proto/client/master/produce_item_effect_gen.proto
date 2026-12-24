@@ -13,6 +13,7 @@ message ProduceItemEffect {
   .client.enums.ProduceItemEffectType effectType = 2;
   int32 effectTurn = 3;
   int32 effectCount = 4;
+  int32 effectCountPerTurn = 7;
   string produceEffectId = 5 [(client.master.common.fk) = "ProduceEffect:id"];
   string produceExamStatusEnchantId = 6 [(client.master.common.fk) = "ProduceExamStatusEnchant:id"];
 }

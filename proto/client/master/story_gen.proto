@@ -21,6 +21,7 @@ message Story {
   .client.common.Reward reward = 12;
   string previousStoryId = 13 [(client.master.common.fk) = "Story:id"];
   string dearnessStoryTitle = 14;
+  bool rewardHidden = 15;
   int32 order = 99;
 }
 

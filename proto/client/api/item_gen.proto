@@ -13,6 +13,19 @@ message ItemSellRequest {
   int32 quantity = 2;
 }
 
+message ItemConvertAutoRequest {
+  repeated string itemIds = 1;
+}
+
+message ItemConvertAutoResponse {
+  repeated .client.api.ItemConvertAutoResponse.Conversion conversions = 1;
+  .client.api.common.Response commonResponse = 9999;
+  message Conversion {
+    .client.common.Reward beforeReward = 1;
+    repeated .client.common.RewardResult afterRewardResults = 2;
+  }
+}
+
 message ItemExchangeIdolCardPieceRequest {
   map<string, int32> exchangeInfoMap = 1;
 }
@@ -37,6 +50,7 @@ message ItemUseActionPointRecoveryResponse {
 
 service Item {
   rpc Sell(.client.api.ItemSellRequest) returns (.client.api.ItemSellResponse);
+  rpc ConvertAuto(.client.api.ItemConvertAutoRequest) returns (.client.api.ItemConvertAutoResponse);
   rpc ExchangeIdolCardPiece(.client.api.ItemExchangeIdolCardPieceRequest) returns (.client.api.ItemExchangeIdolCardPieceResponse);
   rpc UseActionPointRecovery(.client.api.ItemUseActionPointRecoveryRequest) returns (.client.api.ItemUseActionPointRecoveryResponse);
 }

@@ -46,6 +46,7 @@ message SelectionMemoryListResponse {
     repeated .client.common.SelectionProduceCustomizeItem produceCustomizeItems = 52;
     string produceHighScoreId = 100;
     string researchId = 101;
+    bool isEasyMode = 102;
     int64 clearedTime = 200;
     int64 lastUsedTime = 201;
   }

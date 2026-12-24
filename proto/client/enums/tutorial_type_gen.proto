@@ -102,6 +102,7 @@ enum TutorialType {
   TutorialType_StoryEventCharacterIntroduction = 217;
   TutorialType_CharacterIntroductionTips = 218;
   TutorialType_StoryEventUnitStory = 219;
+  TutorialType_ProducerRankingEndTime = 220;
   TutorialType_Refine = 400;
   TutorialType_RefineTop = 401;
   TutorialType_RefineMainMemory = 402;
