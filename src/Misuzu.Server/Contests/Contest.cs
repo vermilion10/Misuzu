@@ -19,7 +19,9 @@ public sealed class Contest(MasterStore master, ReplayStore replay, ContestSeaso
     private const string MatchTable = "ContestMatch";
     private const string HistoryTable = "ContestHistory";
     private const string ReplayTable = "ContestReplay";
+    public const PvpRateGrade TopGrade = PvpRateGrade._7;
     private const string Current = "current";
+    private const string PlaysResetKey = "playsReset";
     private const string MaxScoreKey = "maxScore";
     private const string BestRankKey = "bestRank";
     private const int HistoryLimit = 30;
@@ -55,6 +57,36 @@ public sealed class Contest(MasterStore master, ReplayStore replay, ContestSeaso
                 tx.Put(deck);
             }
         }
+    }
+
+    public static void ResetPlays(UserTransaction tx)
+    {
+        var last = tx.AllLocal<History>(HistoryTable).Select(h => h.PlayTimeUnixMilli).DefaultIfEmpty(0).Max();
+        tx.PutLocal(StateTable, new Int64Value { Value = Math.Max(tx.Now.ToUnixTimeMilliseconds(), last) }, PlaysResetKey);
+    }
+
+    public void SetGrade(UserTransaction tx, int grade)
+    {
+        if (grade < (int)PvpRateGrade._1 || grade > (int)TopGrade)
+        {
+            throw GameErrorException.Invalid($"contest grade must be 1-{(int)TopGrade}");
+        }
+        var row = tx.Single<UserPvpRate>();
+        if (!row.IsInitializedCurrentSeason || State(tx) is not { } state || Number(state) != ContestSeasons.Number(tx.Now))
+        {
+            throw GameErrorException.Invalid("open Contest in the game once this season first");
+        }
+        if ((int)row.Grade == grade)
+        {
+            return;
+        }
+        row.Grade = (PvpRateGrade)grade;
+        row.BestGrade = (PvpRateGrade)Math.Max((int)row.BestGrade, grade);
+        ClearPhase(row);
+        tx.Put(row);
+        tx.DeleteLocal(RivalTable, Current);
+        tx.DeleteLocal(MatchTable, Current);
+        tx.MissionRefresh = true;
     }
 
     public void Sync(UserTransaction tx)
@@ -158,8 +190,8 @@ public sealed class Contest(MasterStore master, ReplayStore replay, ContestSeaso
             Grade = row.Grade,
             Rank = rivals.Rank(state.Rate, row.Grade, number, tx.Now),
             Rate = state.Rate,
-            GradeUpRate = ContestSeasons.UpRate(row.Grade, number, tx.Now),
-            GradeKeepRate = ContestSeasons.KeepRate(row.Grade, number, tx.Now),
+            GradeUpRate = rivals.UpRate(row.Grade, number, tx.Now),
+            GradeKeepRate = rivals.KeepRate(row.Grade, number, tx.Now),
             MaxDailyPlayCount = ContestSeasons.DailyPlayCount,
             RemainingDailyPlayCount = Remaining(tx),
             Meishi = ProfileHandlers.Simple(tx, replay, master).Meishi,
@@ -503,17 +535,18 @@ public sealed class Contest(MasterStore master, ReplayStore replay, ContestSeaso
     private static int Remaining(UserTransaction tx)
     {
         var today = Counters.Day(tx.Now);
-        return Math.Max(0, ContestSeasons.DailyPlayCount - tx.AllLocal<History>(HistoryTable).Count(h => Counters.Day(h.PlayTimeUnixMilli) == today));
+        var reset = tx.FindLocal<Int64Value>(StateTable, PlaysResetKey)?.Value ?? 0;
+        return Math.Max(0, ContestSeasons.DailyPlayCount - tx.AllLocal<History>(HistoryTable).Count(h => h.PlayTimeUnixMilli > reset && Counters.Day(h.PlayTimeUnixMilli) == today));
     }
 
-    private static PvpRateGrade Judge(PvpRateGrade grade, int rate, int number, DateTimeOffset closing)
+    private PvpRateGrade Judge(PvpRateGrade grade, int rate, int number, DateTimeOffset closing)
     {
-        var up = ContestSeasons.UpRate(grade, number, closing);
+        var up = rivals.UpRate(grade, number, closing);
         if (up > 0 && rate >= up)
         {
             return grade + 1;
         }
-        return rate < ContestSeasons.KeepRate(grade, number, closing) ? grade - 1 : grade;
+        return rate < rivals.KeepRate(grade, number, closing) ? grade - 1 : grade;
     }
 
     private SeasonResult? Recorded(UserPvpRate row, int number)

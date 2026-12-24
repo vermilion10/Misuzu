@@ -104,7 +104,7 @@ ScoreRushHandlers.Register(dispatcher, scoreRush, coinGacha);
 var missions = new Misuzu.Server.Daily.Missions(master, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Missions"));
 var photos = new Misuzu.Server.State.PhotoStorage(Path.Combine(Path.GetDirectoryName(app.Services.GetRequiredService<LocalAccount>().DatabasePath)!, "storage"), app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.State.PhotoStorage>());
 var idolRoad = new Misuzu.Server.Road.IdolRoad(master, replay, missions, Random.Shared);
-var admin = new Misuzu.Server.Admin.AdminApi(app.Services.GetRequiredService<LocalAccount>(), master, collection, missions, idolRoad, app.Services.GetRequiredService<SessionKick>(), options, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.Admin.AdminApi>());
+var admin = new Misuzu.Server.Admin.AdminApi(app.Services.GetRequiredService<LocalAccount>(), master, collection, missions, idolRoad, contest, app.Services.GetRequiredService<SessionKick>(), options, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.Admin.AdminApi>());
 CardHandlers.Register(dispatcher, master);
 GashaHandlers.Register(dispatcher, gacha, coinGacha);
 MissionHandlers.Register(dispatcher, missions);

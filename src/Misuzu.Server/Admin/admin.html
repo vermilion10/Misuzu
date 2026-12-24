@@ -360,6 +360,17 @@
       </div>
     </div>
     <div class="panel">
+      <div class="panel-head"><svg class="star-l"><use href="#star"/></svg><span>Contest</span><svg class="star-r"><use href="#star"/></svg></div>
+      <div class="panel-body">
+        <div class="row">
+          <label class="label" for="contestGrade">Grade</label><select class="field small" id="contestGrade"></select>
+          <span class="label" id="contestInfo"></span>
+          <button class="pill" id="saveContest">Save</button>
+        </div>
+        <p class="muted small-note">Points and match history stay. An open match is cancelled and new rivals are picked. Grade 7 uses three idols on every stage. Your best grade never goes down.</p>
+      </div>
+    </div>
+    <div class="panel">
       <div class="panel-head"><svg class="star-l"><use href="#star"/></svg><span>Tasks</span><svg class="star-r"><use href="#star"/></svg></div>
       <div class="panel-body">
         <p class="muted small-note">Complete fills the current task so you can claim it in the game. Clear through claims every task up to the number given and gives their rewards.</p>
@@ -458,6 +469,7 @@
           <button class="pill" data-reset="loginBonus">Login bonus again</button>
           <button class="pill" data-reset="freeRetry">Free retry again</button>
           <button class="pill" data-reset="gacha">Daily gacha limits</button>
+          <button class="pill" data-reset="contest">Contest plays again</button>
           <button class="pill" data-reset="all">All of these</button>
         </div>
       </div>
@@ -647,6 +659,9 @@ async function loadProgress() {
   $("producerLevel").max = p.producer.maxLevel;
   if (document.activeElement !== $("producerLevel")) $("producerLevel").value = p.producer.level;
   $("producerExp").textContent = `EXP ${fmt(p.producer.exp)}` + (p.producer.nextExp ? ` / next level at ${fmt(p.producer.nextExp)}` : " (max level)");
+  if (document.activeElement !== $("contestGrade")) $("contestGrade").innerHTML = Array.from({ length: p.contest.max }, (_, i) => `<option value="${i + 1}"${i + 1 === p.contest.grade ? " selected" : ""}>${i + 1}</option>`).join("");
+  $("contestInfo").textContent = p.contest.open ? `${fmt(p.contest.rate)} points` + (p.contest.rank ? ` · rank ${fmt(p.contest.rank)}` : "") + ` · best grade ${p.contest.best}` : "Open Contest in the game once this season first";
+  $("contestGrade").disabled = $("saveContest").disabled = !p.contest.open;
   $("tasks").innerHTML = p.tasks.map(t => `<tr>
     <td class="name">${esc(t.title)}</td>
     <td class="num">${t.cleared} / ${t.total}</td>
@@ -708,6 +723,9 @@ $("supportCards").addEventListener("change", e => { const row = e.target.closest
 
 $("saveProducer").onclick = async () => {
   if (await act(api("producer", { level: Number($("producerLevel").value) }), "Producer level saved")) loadProgress();
+};
+$("saveContest").onclick = async () => {
+  if (await act(api("contest", { grade: Number($("contestGrade").value) }), "Contest grade saved")) loadProgress();
 };
 $("tasks").addEventListener("click", async e => {
   const complete = e.target.dataset.taskComplete, clear = e.target.dataset.taskClear;

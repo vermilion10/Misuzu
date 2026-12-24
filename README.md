@@ -125,7 +125,7 @@ TOPS runs on the server from start to result, including lessons, presents, setup
 
 ### Contest
 
-Contest runs on the server from season start to season result, including rivals, matches, rehearsals, the ranking, history replays and rewards. Rivals and ranked players come from the recorded rankings, with their recorded teams. Seasons follow the official dates and grades carry over between them.
+Contest runs on the server from season start to season result, including rivals, matches, rehearsals, the ranking, history replays and rewards. Ranked players come from the recorded rankings with their recorded teams. Rivals use the same players, with teams mixed at random from recorded idols to match the strength of your own team. Seasons follow the official dates and grades carry over between them. The admin page can set the contest grade and give back the daily plays.
 
 ## Patcher commands
 

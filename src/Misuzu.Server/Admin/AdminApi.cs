@@ -11,7 +11,7 @@ using Master = Campus.Common.Proto.Client.Master;
 
 namespace Misuzu.Server.Admin;
 
-public sealed partial class AdminApi(LocalAccount account, MasterStore master, Collection collection, Missions missions, Misuzu.Server.Road.IdolRoad idolRoad, SessionKick kick, ServerOptions options, ILogger<AdminApi> logger)
+public sealed partial class AdminApi(LocalAccount account, MasterStore master, Collection collection, Missions missions, Misuzu.Server.Road.IdolRoad idolRoad, Misuzu.Server.Contests.Contest contest, SessionKick kick, ServerOptions options, ILogger<AdminApi> logger)
 {
     public const string Header = "X-Misuzu-Admin";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -29,6 +29,7 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
     public sealed record LabelRequest(string? Label);
     public sealed record ResetRequest(string What);
     public sealed record LevelRequest(int Level);
+    public sealed record GradeRequest(int Grade);
     public sealed record BondRequest(string CharacterId, int Level);
     public sealed record AchievementRequest(string Group);
     public sealed record TaskRequest(string Group, int Number);
@@ -74,6 +75,7 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
                 "POST daily/reset" => await Write(context, (ResetRequest r, UserTransaction tx) => ResetDaily(tx, r.What)),
                 "GET progress" => await Read(Progress),
                 "POST producer" => await Write(context, (LevelRequest r, UserTransaction tx) => Progression.SetLevel(tx, master, r.Level)),
+                "POST contest" => await Write(context, (GradeRequest r, UserTransaction tx) => SetContestGrade(tx, r.Grade)),
                 "POST bond" => await Write(context, (BondRequest r, UserTransaction tx) => SetBond(tx, r.CharacterId, r.Level)),
                 "POST bond/max-all" => await Run(MaxAllBonds),
                 "POST tasks/complete" => await Write(context, (TaskRequest r, UserTransaction tx) => CompleteTask(tx, r.Group)),
@@ -136,6 +138,12 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
     {
         var request = await Body<T>(context);
         return await Run(tx => body(request, tx));
+    }
+
+    private void SetContestGrade(UserTransaction tx, int grade)
+    {
+        contest.SetGrade(tx, grade);
+        missions.Apply(tx);
     }
 
     private void SetRoad(UserTransaction tx, string towerId, int cleared)
@@ -234,6 +242,7 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
         return new
         {
             producer = new { level, exp = profile.Exp, nextExp = next?.TotalExp, maxLevel = levels[^1].Level },
+            contest = ContestProgress(tx),
             tasks = Tasks(tx),
             bonds = master.All<Master.Character>().Where(c => Progression.MaxBondLevel(master, c.Id) > 0).OrderBy(c => c.Order).Select(c => new
             {
@@ -261,6 +270,21 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
                     var claimed = g.Count(a => missions.TryGetValue(a.Id, out var m) && steps[a.Id].All(t => m.ReceivedThresholds.Contains(t)));
                     return new { group = g.Key, name = g.Key.Length == 0 ? "General" : names.GetValueOrDefault(g.Key, g.Key), total = g.Count(), done, claimed };
                 }).ToList(),
+        };
+    }
+
+    private object ContestProgress(UserTransaction tx)
+    {
+        var row = tx.Single<UserPvpRate>();
+        var top = contest.Top(tx);
+        return new
+        {
+            grade = (int)row.Grade,
+            best = (int)row.BestGrade,
+            max = (int)Misuzu.Server.Contests.Contest.TopGrade,
+            open = top.StatusType == PvpRateSeasonStatusType.InTerm,
+            rate = top.Rate,
+            rank = top.Rank,
         };
     }
 
@@ -574,7 +598,11 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
                 tx.Put(button);
             }
         }
-        if (!all && what is not ("loginBonus" or "freeRetry" or "gacha"))
+        if (all || what == "contest")
+        {
+            Misuzu.Server.Contests.Contest.ResetPlays(tx);
+        }
+        if (!all && what is not ("loginBonus" or "freeRetry" or "gacha" or "contest"))
         {
             throw new ArgumentException($"unknown reset {what}");
         }

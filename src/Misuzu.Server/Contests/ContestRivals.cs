@@ -14,17 +14,27 @@ public sealed class ContestRivals
     private const string StarterSupportCardId = "s_card-1-0010";
     private const int StageCount = 3;
     private const int CompleteSlotCount = 2;
-    private const int Candidates = 8;
+    private const int Candidates = 30;
+    private const double StrengthSpread = 0.08;
     private const int AverageRatePerPlay = 130;
 
     private static readonly double[] Strengths = [1.2, 1.0, 0.8];
-    private static readonly (double Rate, int Rank)[] LowerTail = [(749, 197), (613, 243), (0, 794)];
-    private static readonly (double Rate, int Rank)[] UpperTail = [(170, 580), (50, 740), (0, 810)];
+    private const double LowerPlayers = 885;
+    private const double LowerFinalPlayers = 2500;
+    private const double UpperPlayers = 810;
+    private const double UpperFinalPlayers = 1940;
+    private const double KeepShare = 0.662;
+
+    private static readonly (double Rate, double Rank)[] LowerTail = [(749, 197), (613, 243), (166, 626)];
+    private static readonly (double Rate, double Rank)[] UpperTail = [(170, 580), (50, 740), (0, UpperPlayers)];
+    private static readonly double[] FinalUpRanks = [1000, 1000, 1000, 1000, 775, 580, 490];
+    private const double FinalTopKeepRank = 960;
 
     private readonly ContestTeams _teams;
     private readonly List<PvpRateRankingUser> _lower;
     private readonly List<PvpRateRankingUser> _upper;
     private readonly Lazy<List<Team>> _pool;
+    private readonly Lazy<List<List<Member>>> _members;
     private readonly List<ProduceType> _records;
 
     public ContestRivals(ReplayStore replay, ContestTeams teams)
@@ -40,6 +50,9 @@ public sealed class ContestRivals
             .Where(t => t.Profile is { PublicUserId.Length: > 0, Meishi: not null } && IsComplete(t.Formations))
             .GroupBy(t => t.Profile.PublicUserId, StringComparer.Ordinal)
             .Select(g => new Team(g.Last().Profile, g.Last().Formations, _teams.Power(g.Last().Formations.Select(f => Trim(f, CompleteSlotCount)), true)))
+            .ToList());
+        _members = new Lazy<List<List<Member>>>(() => Enumerable.Range(0, StageCount)
+            .Select(stage => _pool.Value.SelectMany(t => t.Formations[stage].Slots).Where(ContestTeams.IsFilled).Select(s => new Member(s, _teams.Power(s, true))).ToList())
             .ToList());
     }
 
@@ -58,19 +71,39 @@ public sealed class ContestRivals
         {
             pool.RemoveAll(t => previous.Contains(t.Profile.PublicUserId));
         }
-        var picked = new List<Team>();
-        foreach (var strength in Strengths)
-        {
-            var near = pool.Except(picked).OrderBy(t => Math.Abs(t.Power / (double)(StageCount * CompleteSlotCount) - perSlot * strength)).Take(Candidates).ToList();
-            picked.Add(near[random.Next(near.Count)]);
-        }
-        return picked.OrderByDescending(t => t.Power).Select((team, i) =>
+        var owners = pool.OrderBy(_ => random.Next()).Take(Strengths.Length).ToList();
+        return Strengths.Select((strength, i) => Mix(owners[i], counts, perSlot * strength, random)).OrderByDescending(m => m.Power).Select((mix, i) =>
         {
             var type = PvpRateRivalType.High + i;
-            var rival = new PvpRateRival { Profile = team.Profile.Clone(), RivalType = type, EarnedRate = Earned(type, rate, random) };
-            rival.Formations.AddRange(team.Formations.Select((f, stage) => Fit(f, stage, counts[stage], random)));
+            var rival = new PvpRateRival { Profile = mix.Profile.Clone(), RivalType = type, EarnedRate = Earned(type, rate, random) };
+            rival.Formations.AddRange(mix.Formations);
             return rival;
         }).ToList();
+    }
+
+    private Team Mix(Team owner, IReadOnlyList<int> counts, double power, Random random)
+    {
+        var bonus = owner.Formations[0].Slots.First(ContestTeams.IsFilled).SupportBonusPermyriad;
+        var formations = new List<PvpRateUnitStageFormation>();
+        var total = 0;
+        for (var stage = 0; stage < StageCount; stage++)
+        {
+            var formation = new PvpRateUnitStageFormation { Stage = PvpRateStageType._1 + stage };
+            var used = new HashSet<string>(StringComparer.Ordinal);
+            while (formation.Slots.Count < counts[stage])
+            {
+                var target = power * (1 - StrengthSpread + random.NextDouble() * 2 * StrengthSpread);
+                var near = _members.Value[stage].Where(m => !used.Contains(m.Slot.MainMemory.CharacterId)).OrderBy(m => Math.Abs(m.Power - target)).Take(Candidates).ToList();
+                var member = near[random.Next(near.Count)];
+                var slot = member.Slot.Clone();
+                slot.SupportBonusPermyriad = bonus;
+                used.Add(slot.MainMemory.CharacterId);
+                formation.Slots.Add(slot);
+                total += member.Power;
+            }
+            formations.Add(formation);
+        }
+        return new Team(owner.Profile, formations, total);
     }
 
     public int Rank(int rate, PvpRateGrade grade, int number, DateTimeOffset now)
@@ -87,17 +120,91 @@ public sealed class ContestRivals
             return above + 1;
         }
         var value = rate / scale;
-        (double Rate, int Rank) high = (users[^1].Rate, users.Count + 1);
-        foreach (var low in grade <= PvpRateGrade._3 ? LowerTail : UpperTail)
+        (double Rate, double Rank) high = (users[^1].Rate, users.Count + 1);
+        foreach (var low in Tail(grade, users.Count, Progress(users, number, now)))
         {
             if (value >= low.Rate && high.Rate > low.Rate)
             {
-                return low.Rank - (int)Math.Floor((value - low.Rate) / (high.Rate - low.Rate) * (low.Rank - high.Rank));
+                return (int)Math.Round(low.Rank) - (int)Math.Floor((value - low.Rate) / (high.Rate - low.Rate) * (low.Rank - high.Rank));
             }
             high = low;
         }
-        return high.Rank;
+        return (int)high.Rank;
     }
+
+    public int UpRate(PvpRateGrade grade, int number, DateTimeOffset now)
+    {
+        return (int)grade >= FinalUpRanks.Length ? 0 : BorderRate(grade, FinalUpRanks[(int)grade] / FinalPlayers(grade), number, now);
+    }
+
+    public int KeepRate(PvpRateGrade grade, int number, DateTimeOffset now)
+    {
+        return grade switch
+        {
+            <= PvpRateGrade._3 => 0,
+            >= PvpRateGrade._7 => BorderRate(grade, FinalTopKeepRank / UpperFinalPlayers, number, now),
+            _ => BorderRate(grade, KeepShare, number, now),
+        };
+    }
+
+    private int BorderRate(PvpRateGrade grade, double share, int number, DateTimeOffset now)
+    {
+        var users = Members(grade);
+        if (users.Count == 0)
+        {
+            return 0;
+        }
+        var progress = Progress(users, number, now);
+        if (grade > PvpRateGrade._3)
+        {
+            return (int)Math.Ceiling(BorderValue(users, grade, share, progress) * Scale(users, number, now));
+        }
+        var closing = DateTimeOffset.FromUnixTimeMilliseconds(ContestSeasons.End(number) - 1);
+        var first = BorderValue(users, grade, share, 0) * Math.Min(1, Scale(users, number, now));
+        var last = BorderValue(users, grade, share, 1) * Scale(users, number, closing);
+        return (int)Math.Ceiling(first + (last - first) * progress);
+    }
+
+    private static double BorderValue(List<PvpRateRankingUser> users, PvpRateGrade grade, double share, double progress)
+    {
+        var rank = share * Players(grade, progress);
+        (double Rate, double Rank) high = (users[^1].Rate, users.Count + 1);
+        foreach (var low in Tail(grade, users.Count, progress))
+        {
+            if (rank <= low.Rank)
+            {
+                return low.Rate + (high.Rate - low.Rate) * Math.Clamp((low.Rank - rank) / (low.Rank - high.Rank), 0, 1);
+            }
+            high = low;
+        }
+        return 0;
+    }
+
+    private static IEnumerable<(double Rate, double Rank)> Tail(PvpRateGrade grade, int listed, double progress)
+    {
+        var players = Players(grade, progress);
+        if (grade <= PvpRateGrade._3)
+        {
+            return LowerTail.Append((0, players));
+        }
+        var growth = (players - listed) / (UpperPlayers - listed);
+        return UpperTail.Select(p => (p.Rate, listed + (p.Rank - listed) * growth));
+    }
+
+    private static double Players(PvpRateGrade grade, double progress)
+    {
+        var start = grade <= PvpRateGrade._3 ? LowerPlayers : UpperPlayers;
+        return start + (FinalPlayers(grade) - start) * progress;
+    }
+
+    private static double Progress(List<PvpRateRankingUser> users, int number, DateTimeOffset now)
+    {
+        var recorded = RecordedPlays(users);
+        var last = ContestSeasons.PlaysOffered(number, DateTimeOffset.FromUnixTimeMilliseconds(ContestSeasons.End(number)));
+        return Math.Clamp((ContestSeasons.PlaysOffered(number, now) - recorded) / (double)Math.Max(1, last - recorded), 0, 1);
+    }
+
+    private static double FinalPlayers(PvpRateGrade grade) => grade <= PvpRateGrade._3 ? LowerFinalPlayers : UpperFinalPlayers;
 
     public List<PvpRateRankingUser> Ranking(PvpRateRankingUser self, PvpRateGrade grade, int number, DateTimeOffset now, int count)
     {
@@ -129,8 +236,13 @@ public sealed class ContestRivals
         {
             return 1;
         }
-        var recorded = Math.Max(1, (int)Math.Round(users[0].Rate / (double)AverageRatePerPlay / ContestSeasons.DailyPlayCount)) * ContestSeasons.DailyPlayCount;
-        return ContestSeasons.PlaysOffered(number, now) / (double)recorded;
+        return ContestSeasons.PlaysOffered(number, now) / (double)RecordedPlays(users);
+    }
+
+    private static int RecordedPlays(List<PvpRateRankingUser> users)
+    {
+        var rate = users.Count > 0 ? users[0].Rate : 0;
+        return Math.Max(1, (int)Math.Round(rate / (double)AverageRatePerPlay / ContestSeasons.DailyPlayCount)) * ContestSeasons.DailyPlayCount;
     }
 
     private static int Scaled(PvpRateRankingUser user, double scale) => (int)Math.Round(user.Rate * scale);
@@ -165,20 +277,6 @@ public sealed class ContestRivals
         return result;
     }
 
-    private PvpRateUnitStageFormation Fit(PvpRateUnitStageFormation formation, int stage, int count, Random random)
-    {
-        var result = Trim(formation, count);
-        while (result.Slots.Count < count)
-        {
-            var used = result.Slots.Select(s => s.MainMemory.CharacterId).ToHashSet(StringComparer.Ordinal);
-            var others = _pool.Value.SelectMany(t => t.Formations[stage].Slots).Where(s => ContestTeams.IsFilled(s) && !used.Contains(s.MainMemory.CharacterId)).ToList();
-            var slot = others[random.Next(others.Count)].Clone();
-            slot.SupportBonusPermyriad = result.Slots[0].SupportBonusPermyriad;
-            result.Slots.Add(slot);
-        }
-        return result;
-    }
-
     public ProfileGetResponse? Profile(string publicUserId)
     {
         if (_pool.Value.Find(t => t.Profile.PublicUserId == publicUserId) is not { } team)
@@ -205,6 +303,8 @@ public sealed class ContestRivals
         profile.ProduceRecords.AddRange(_records.Select(type => new ProfileGetResponse.Types.ProduceRecord { ProduceType = type }));
         return profile;
     }
+
+    private sealed record Member(PvpRateUnitStageFormation.Types.Slot Slot, int Power);
 
     private sealed record Team(SimpleProfile Profile, IList<PvpRateUnitStageFormation> Formations, int Power);
 }
