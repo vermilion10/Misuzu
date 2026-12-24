@@ -7,7 +7,7 @@ using Master = Campus.Common.Proto.Client.Master;
 
 namespace Misuzu.Server.Cards;
 
-public sealed class CoinGacha(MasterStore master, ReplayStore replay, Collection collection, Random random)
+public sealed class CoinGacha(MasterStore master, ReplayStore replay, Collection collection, Daily.ScoreRush scoreRush, Random random)
 {
     private const string StateTable = "CoinGasha";
     private const string MonthTable = "CoinGashaMonth";
@@ -37,6 +37,11 @@ public sealed class CoinGacha(MasterStore master, ReplayStore replay, Collection
         {
             throw GameErrorException.Invalid($"coin gasha {gasha.Id} costs {button.ResourceType}");
         }
+        var isBox = gasha.Type == CoinGashaType.Box;
+        if (isBox && request.DrawCount > gasha.FeatureGashaRewards.Concat(gasha.CommonGashaRewards).Sum(r => r.RemainingDrawCount))
+        {
+            throw GameErrorException.Invalid($"coin gasha {gasha.Id} has fewer than {request.DrawCount} rewards left");
+        }
         Inventory.Consume(tx, button.ResourceId, (long)button.Quantity * request.DrawCount);
 
         var response = new CoinGashaDrawResponse();
@@ -44,8 +49,16 @@ public sealed class CoinGacha(MasterStore master, ReplayStore replay, Collection
         {
             var features = gasha.FeatureGashaRewards.Where(r => r.RemainingDrawCount > 0).ToList();
             Common.CoinGashaReward pick;
-            var isFeature = features.Count > 0 && random.Next(1000) < FeaturePermil;
-            if (isFeature)
+            bool isFeature;
+            if (isBox)
+            {
+                var rewards = gasha.FeatureGashaRewards.Concat(gasha.CommonGashaRewards).ToList();
+                var roll = random.Next(rewards.Sum(r => r.RemainingDrawCount));
+                pick = rewards.First(r => (roll -= r.RemainingDrawCount) < 0);
+                pick.RemainingDrawCount--;
+                isFeature = features.Contains(pick);
+            }
+            else if (isFeature = features.Count > 0 && random.Next(1000) < FeaturePermil)
             {
                 var roll = random.Next(features.Sum(r => r.RemainingDrawCount));
                 pick = features.First(r => (roll -= r.RemainingDrawCount) < 0);
@@ -64,11 +77,64 @@ public sealed class CoinGacha(MasterStore master, ReplayStore replay, Collection
             });
         }
         gasha.TotalDrawCount += request.DrawCount;
+        gasha.IsResettable = isBox && CanReset(gasha);
         tx.PutLocal(StateTable, gasha, gasha.Id);
         response.CoinGasha = gasha;
         tx.Track(MissionType.IncrementShopCoinGashaDrawCount, request.DrawCount, [gasha.Id]);
         tx.MissionRefresh = true;
         return response;
+    }
+
+    public CoinGashaResetBoxResponse ResetBox(UserTransaction tx, string coinGashaId)
+    {
+        var gasha = State(tx, coinGashaId);
+        if (gasha is not { Type: CoinGashaType.Box } || !CanReset(gasha))
+        {
+            throw GameErrorException.Invalid($"coin gasha {coinGashaId} cannot be reset");
+        }
+        var previous = new Common.CoinGashaBox();
+        previous.FeatureGashaRewards.AddRange(gasha.FeatureGashaRewards);
+        previous.CommonGashaRewards.AddRange(gasha.CommonGashaRewards);
+        gasha.PrevBoxList.Add(previous);
+        var next = gasha.NextBoxList.FirstOrDefault()?.Clone() ?? previous.Clone();
+        if (gasha.NextBoxList.Count > 1)
+        {
+            gasha.NextBoxList.RemoveAt(0);
+        }
+        gasha.FeatureGashaRewards.Clear();
+        gasha.FeatureGashaRewards.AddRange(next.FeatureGashaRewards);
+        gasha.CommonGashaRewards.Clear();
+        gasha.CommonGashaRewards.AddRange(next.CommonGashaRewards);
+        Refill(gasha);
+        gasha.ResetCount++;
+        gasha.IsResettable = false;
+        tx.PutLocal(StateTable, gasha, gasha.Id);
+        return new CoinGashaResetBoxResponse { CoinGasha = gasha };
+    }
+
+    private static bool CanReset(Common.CoinGasha gasha)
+    {
+        var rewards = gasha.FeatureGashaRewards.Count > 0 ? gasha.FeatureGashaRewards : gasha.CommonGashaRewards;
+        return rewards.All(r => r.RemainingDrawCount == 0);
+    }
+
+    private static Common.CoinGasha BoxState(UserTransaction tx, Common.CoinGasha box)
+    {
+        if (tx.FindLocal<Common.CoinGasha>(StateTable, box.Id) is { } stored)
+        {
+            stored.EndTime = box.EndTime;
+            return stored;
+        }
+        Refill(box);
+        return box;
+    }
+
+    private static void Refill(Common.CoinGasha gasha)
+    {
+        foreach (var reward in gasha.FeatureGashaRewards.Concat(gasha.CommonGashaRewards))
+        {
+            reward.RemainingDrawCount = reward.MaxEmissionCount;
+        }
     }
 
     private Common.RewardResult Provide(UserTransaction tx, Common.Reward reward)
@@ -83,6 +149,10 @@ public sealed class CoinGacha(MasterStore master, ReplayStore replay, Collection
 
     private Common.CoinGasha? State(UserTransaction tx, string coinGashaId)
     {
+        if (scoreRush.Box(tx) is { } box && box.Id == coinGashaId)
+        {
+            return BoxState(tx, box);
+        }
         var recorded = Recorded().FirstOrDefault(g => g.Id == coinGashaId);
         if (recorded is null)
         {

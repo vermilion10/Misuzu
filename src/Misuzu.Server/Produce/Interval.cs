@@ -88,8 +88,7 @@ public static class Interval
                     throw GameErrorException.Invalid($"{card.ProduceCardId} cannot be upgraded");
                 }
                 Pay(run, row.Price);
-                card.UpgradeCount++;
-                run.Transaction.Put(card);
+                run.UpgradeCard(card);
                 p.IntervalCurrentProduceCardUpgradeCount++;
                 row.Price = row.NextPrice;
                 row.NextPrice += UpgradePriceStep;

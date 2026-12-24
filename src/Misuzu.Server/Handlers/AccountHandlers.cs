@@ -151,6 +151,15 @@ public static class AccountHandlers
             return null;
         });
 
+        dispatcher.Map<TutorialUnlockFeatureRequest>("/client.api.Tutorial/UnlockFeature", (request, tx) =>
+        {
+            if (tx.All<UserTutorial>().All(t => t.Type != request.Type))
+            {
+                tx.Put(new UserTutorial { Type = request.Type });
+            }
+            return null;
+        });
+
         dispatcher.Map<TutorialProgressRequest>("/client.api.Tutorial/Progress", (request, tx) =>
         {
             tx.Put(new UserTutorial { Type = request.Type, Step = request.Step });

@@ -270,11 +270,16 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         var points = ProduceLayouts.SelfLessonProducePoint(lesson.ProgressLevel);
         p.ProducePoint += points;
         p.InProgressStep = false;
+        var gold = RushRun.FinishLesson(run);
         SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.EndLesson, kind.Parameter, kind.Sp ? "sp" : "normal"), logger);
         EndStep(run);
         run.SaveProgress();
         var response = new ProduceStepSelfLessonEndResponse();
         response.RewardResults.Add(new ProduceRewardResult { ResourceType = ProduceResourceType.ProducePoint, Quantity = points });
+        if (gold is not null)
+        {
+            response.RewardResults.Add(gold);
+        }
         response.EffectResults.AddRange(run.EffectResults);
         return response;
     }
@@ -307,8 +312,10 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
     {
         var run = Load(tx);
         RequirePresentStep(run, true);
+        ProduceRewardResult? gold = null;
         if (LegendLessons.Kind(run.Progress.StepType) is { } legend)
         {
+            gold = RushRun.FinishLesson(run);
             SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.EndLesson, legend.Parameter, legend.Sp ? "sp" : "normal"), logger);
         }
         else
@@ -318,6 +325,10 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         EndStep(run);
         run.SaveProgress();
         var response = new ProduceStepPresentEndResponse();
+        if (gold is not null)
+        {
+            response.RewardResults.Add(gold);
+        }
         response.EffectResults.AddRange(run.EffectResults);
         return response;
     }
@@ -547,12 +558,14 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         return new ProduceRerollMemoryResponse();
     }
 
-    public ProduceResultResponse Result(UserTransaction tx, ProduceResultRequest request)
+    public ProduceResultResponse Result(UserTransaction tx, ProduceResultRequest request, Daily.ScoreRush scoreRush)
     {
         var run = Load(tx);
         var rewards = ProduceFinish.Result(run, request);
+        var selected = request.MemoryNumber == 0 ? run.Progress.ResultMemory : tx.All<UserProduceRerollMemory>().FirstOrDefault(r => r.Number == request.MemoryNumber)?.ResultMemory;
+        var highScore = scoreRush.Finish(tx, run.Progress, MemoryRoll.Grade(run, run.Progress.ProduceScore), request.IsMemoryExchanged ? "" : selected?.UserMemoryId ?? "");
         run.SaveProgress();
-        var response = new ProduceResultResponse();
+        var response = new ProduceResultResponse { HighScoreUpdateResult = highScore };
         response.RewardResults.AddRange(rewards);
         return response;
     }
@@ -676,11 +689,16 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         {
             throw GameErrorException.Invalid($"open lesson end while {run.Progress.Status}");
         }
+        var gold = RushRun.FinishLesson(run);
         var rewards = OpenLessons.End(run);
         EndStep(run);
         run.SaveProgress();
         var response = new ProduceStepOpenLessonEndResponse();
         response.RewardResults.AddRange(rewards);
+        if (gold is not null)
+        {
+            response.RewardResults.Add(gold);
+        }
         response.EffectResults.AddRange(run.EffectResults);
         return response;
     }

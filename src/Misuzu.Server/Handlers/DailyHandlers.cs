@@ -10,7 +10,7 @@ namespace Misuzu.Server.Handlers;
 
 public static class DailyHandlers
 {
-    public static void Register(GrpcDispatcher dispatcher, MasterStore master, ReplayStore replay, Gacha gacha, Collection collection, bool ownEverything)
+    public static void Register(GrpcDispatcher dispatcher, MasterStore master, ReplayStore replay, Gacha gacha, ScoreRush scoreRush, Collection collection, Refine.RefineSeasons refineSeasons, bool ownEverything)
     {
         var setting = master.All<Master.Setting>().First();
         var giftLimit = Math.Max(1, setting.GiftDefaultLimitCount);
@@ -35,6 +35,8 @@ public static class DailyHandlers
             response.CommonResponse = null;
             response.GiftCount = Gifts.Count(tx);
             gacha.Decorate(tx, response);
+            scoreRush.Decorate(tx, response);
+            refineSeasons.Decorate(response, tx.Now);
             return response;
         });
 

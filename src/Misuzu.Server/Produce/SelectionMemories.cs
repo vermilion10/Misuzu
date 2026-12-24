@@ -126,6 +126,7 @@ public static class SelectionMemories
             DanceAdditionalLimit = p.DanceAdditionalLimit,
             VisualAdditionalLimit = p.VisualAdditionalLimit,
             ClearedTime = tx.Now.ToUnixTimeMilliseconds(),
+            ProduceHighScoreId = p.ProduceHighScoreId,
         };
         memory.ExcludeProduceCardIds.AddRange(p.ExcludeProduceCardIds);
         foreach (var panel in tx.All<UserProduceGrowthPanel>().Where(g => g.Enable).OrderBy(g => g.ProduceGrowthPanelId, StringComparer.Ordinal))

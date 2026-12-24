@@ -7,10 +7,10 @@ namespace Misuzu.Server.Handlers;
 
 public static class ProduceHandlers
 {
-    public static void Register(GrpcDispatcher dispatcher, MasterStore master, ReplayStore replay, Random random, ILogger logger)
+    public static void Register(GrpcDispatcher dispatcher, MasterStore master, ReplayStore replay, Daily.ScoreRush scoreRush, Random random, ILogger logger)
     {
         dispatcher.Map<ProduceStartRequest>("/client.api.Produce/Start", (request, tx) =>
-            ProduceStarter.Start(tx, master, replay, request, random, logger));
+            ProduceStarter.Start(tx, master, replay, scoreRush, request, random, logger));
         var steps = new ProduceSteps(master, random, logger);
         dispatcher.Map<ProduceUnlockGrowthPanelRequest>("/client.api.Produce/UnlockGrowthPanel", (request, tx) =>
         {
@@ -68,7 +68,7 @@ public static class ProduceHandlers
         dispatcher.Map<ProduceReadDearnessStoryRequest>("/client.api.Produce/ReadDearnessStory", (request, tx) => steps.ReadDearnessStory(tx, request));
         dispatcher.Map<ProduceEndRequest>("/client.api.Produce/End", (request, tx) => steps.End(tx, request));
         dispatcher.Map<ProduceRerollMemoryRequest>("/client.api.Produce/RerollMemory", (request, tx) => steps.RerollMemory(tx, request));
-        dispatcher.Map<ProduceResultRequest>("/client.api.Produce/Result", (request, tx) => steps.Result(tx, request));
+        dispatcher.Map<ProduceResultRequest>("/client.api.Produce/Result", (request, tx) => steps.Result(tx, request, scoreRush));
         dispatcher.Map<Google.Protobuf.WellKnownTypes.Empty>("/client.api.Produce/ListRentalSupportCard", (_, _) => Rentals.SupportCards(master, replay));
         dispatcher.Map<ProduceListRentalMemoryRequest>("/client.api.Produce/ListRentalMemory", (_, tx) => Rentals.MemoryList(tx, master));
         dispatcher.Map<ProduceHistoryRequest>("/client.api.Produce/History", (request, tx) => ProduceHistories.Get(tx, master, replay, request));

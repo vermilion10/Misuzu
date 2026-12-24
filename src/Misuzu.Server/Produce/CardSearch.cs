@@ -27,6 +27,7 @@ public static partial class CardSearch
             if (search.PlanType != ProducePlanType.Unknown && card.PlanType != search.PlanType) return false;
             if (search.CardCategories.Count > 0 && !search.CardCategories.Contains(card.Category)) return false;
             if (search.EffectGroupIds.Count > 0 && !search.EffectGroupIds.Any(card.EffectGroupIds.Contains)) return false;
+            if (search.CardSearchTag.Length > 0 && card.SearchTag != search.CardSearchTag) return false;
             if (search.CostType != ExamCostType.Unknown && card.CostType != search.CostType) return false;
             return true;
         }

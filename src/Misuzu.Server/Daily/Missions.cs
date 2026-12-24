@@ -375,6 +375,7 @@ public sealed class Missions(MasterStore master, ILogger logger)
                 MissionType.AbsoluteIdolCardLevelLimitRankCount => idolCards.Count(c => (int)c.LevelLimitRank >= mission.TargetValue),
                 MissionType.AbsoluteSupportCardLevelCount => supportCards.Count(c => c.Level >= mission.TargetValue),
                 MissionType.AbsolutePvpRateUnitOverallPower => profile.MaxPvpRateUnitPower,
+                MissionType.AbsoluteRefineGrade => Refine.RefineRecords.BestCleared(tx, master, mission),
                 MissionType.AbsoluteProduceCharacterEnding when mission.TargetIds3.Contains("TrueEnd") => TrueEndValue(mission, trueEnds, groupTypes),
                 _ => null,
             };
@@ -421,6 +422,8 @@ public sealed class Missions(MasterStore master, ILogger logger)
         tx.Put(row);
     }
 
+    private static bool IsRefine(MissionType type) => type is >= MissionType.IncrementRefineClearSectionCount and <= MissionType.AbsoluteRefineGrade;
+
     private static bool Matches(Master.Mission mission, MissionEvent e)
     {
         if (mission.TargetIds1.Count > 0 && !mission.TargetIds1.Intersect(e.Ids1).Any()
@@ -458,7 +461,7 @@ public sealed class Missions(MasterStore master, ILogger logger)
         public Index(MasterStore master)
         {
             Missions = master.All<Master.Mission>().ToDictionary(m => m.Id, StringComparer.Ordinal);
-            var tracked = Missions.Values.Where(m => Tracked.Contains(m.Category) && !m.IsEventMission).ToList();
+            var tracked = Missions.Values.Where(m => Tracked.Contains(m.Category) && !m.IsEventMission || IsRefine(m.Type)).ToList();
             ByType = tracked.Where(m => m.Type.ToString().StartsWith("Increment", StringComparison.Ordinal)).GroupBy(m => m.Type).ToDictionary(g => g.Key, g => g.ToList());
             Absolute = tracked.Where(m => m.Type.ToString().StartsWith("Absolute", StringComparison.Ordinal)).ToList();
             Achievements = master.All<Master.Achievement>().ToDictionary(a => a.Id, StringComparer.Ordinal);

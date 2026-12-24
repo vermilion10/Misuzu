@@ -31,7 +31,7 @@ public static class EventEngine
         long recordedIndex = 0;
         if (detail is not null)
         {
-            ApplyEffects(run, detail.ProduceEffectIds, origin, logger);
+            ApplyEffects(run, RushRun.ItemEffect(run) is { } rushItems ? detail.ProduceEffectIds.Append(rushItems) : detail.ProduceEffectIds, origin, logger);
             if (detail.ProduceStepEventSuggestionIds.Count > 0)
             {
                 var index = Math.Clamp(suggestionIndex, 0, detail.ProduceStepEventSuggestionIds.Count - 1);

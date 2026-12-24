@@ -97,6 +97,20 @@ public static class CustomizeItems
         }
     }
 
+    public static void CountQueued(ProduceRun run, UserProduceProgressEffect row)
+    {
+        if (run.Master.Find<Master.ProduceCustomizeItem>(row.OriginOwnerId)?.ProduceEffectIds.FirstOrDefault() != row.ProduceEffectId)
+        {
+            return;
+        }
+        if (run.Transaction.All<UserProduceProgressProduceCustomizeItem>().FirstOrDefault(i => i.ProduceCustomizeItemId == row.OriginOwnerId) is { } item)
+        {
+            item.TriggerCount++;
+            item.ReactionCount++;
+            run.Transaction.Put(item);
+        }
+    }
+
     private static UserProduceProgressEffect.Types.Reward Reward(Master.ProduceCustomizeItem item) => new()
     {
         ResourceType = ProduceResourceType.ProduceCustomizeItem,

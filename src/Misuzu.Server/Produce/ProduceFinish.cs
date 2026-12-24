@@ -103,10 +103,13 @@ public static class ProduceFinish
         tx.MissionRefresh = true;
         Bonds.Evaluate(run, memory.Grade, true);
 
-        if (!request.IsMemoryExchanged && !selection)
+        if (!selection)
         {
-            tx.Put(ToUserMemory(run, memory, request));
             ProduceHistories.Save(run, memory);
+            if (!request.IsMemoryExchanged)
+            {
+                tx.Put(ToUserMemory(run, memory, request));
+            }
         }
 
         rewards.Add(Progression.AddExp(tx, run.Master, ResultExp));
@@ -188,7 +191,14 @@ public static class ProduceFinish
         var idolCard = tx.All<UserProduceIdolCard>().FirstOrDefault(r => r.ProduceId == p.ProduceId && r.IdolCardId == p.IdolCardId)
             ?? new UserProduceIdolCard { ProduceId = p.ProduceId, IdolCardId = p.IdolCardId };
         idolCard.ClearCount++;
-        idolCard.SeasonHighestScore = Math.Max(idolCard.SeasonHighestScore, score);
+        if (RushRun.Is(run))
+        {
+            idolCard.EventHighestScore = Math.Max(idolCard.EventHighestScore, score);
+        }
+        else
+        {
+            idolCard.SeasonHighestScore = Math.Max(idolCard.SeasonHighestScore, score);
+        }
         idolCard.LiveType = Better(idolCard.LiveType, p.LiveType);
         tx.Put(idolCard);
 
@@ -227,6 +237,7 @@ public static class ProduceFinish
             EndingLiveType = p.LiveType,
             ProduceLiveType = p.IsFailedProduce ? ProduceLiveType.Unknown : p.LiveType,
             LiveIdolCardSkinId = memory.IdolCardSkinId,
+            IsHighScoreRush = RushRun.Is(run),
         };
         if (run.Master.Find<Master.IdolCardSkin>(memory.IdolCardSkinId) is { } skin)
         {

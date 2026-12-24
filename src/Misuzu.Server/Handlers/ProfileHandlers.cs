@@ -118,6 +118,21 @@ public static class ProfileHandlers
         return replay.Find(path, request) is { } recorded ? recorded.Descriptor.Parser.ParseFrom(recorded.ToByteString()) : null;
     }
 
+    public static Common.SimpleProfile Simple(UserTransaction tx, ReplayStore replay, MasterStore master)
+    {
+        var context = new CardContext(tx, replay, master);
+        return new Common.SimpleProfile
+        {
+            PublicUserId = context.PublicUserId,
+            Name = context.Profile.Name,
+            Level = context.ProducerLevel,
+            LastLoginTime = tx.Now.ToUnixTimeMilliseconds(),
+            Comment = context.Profile.Comment,
+            BadgeId = context.Profile.BadgeId,
+            Meishi = context.Render(context.Profile.SelectedMeishiNumber)?.Meishi,
+        };
+    }
+
     private static ProfileGetResponse BuildProfile(CardContext context)
     {
         var tx = context.Transaction;

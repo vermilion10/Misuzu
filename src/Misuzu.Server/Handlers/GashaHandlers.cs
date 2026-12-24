@@ -14,5 +14,6 @@ public static class GashaHandlers
         dispatcher.Map<Google.Protobuf.WellKnownTypes.Empty>("/client.api.CoinGasha/List", (_, tx) => coinGacha.List(tx));
         dispatcher.Map<CoinGashaGetRequest>("/client.api.CoinGasha/Get", (request, tx) => coinGacha.Get(tx, request.CoinGashaId));
         dispatcher.Map<CoinGashaDrawRequest>("/client.api.CoinGasha/Draw", (request, tx) => coinGacha.Draw(tx, request));
+        dispatcher.Map<CoinGashaResetBoxRequest>("/client.api.CoinGasha/ResetBox", (request, tx) => coinGacha.ResetBox(tx, request.CoinGashaId));
     }
 }

@@ -117,6 +117,12 @@ Calls without a handler are answered from the recordings. When several recording
 
 To start over from the recorded account, stop the server and delete the database file.
 
+### Event mode and TOPS
+
+The High Score Rush event stays open permanently and accepts every idol. Its reward cards and P-items follow the idol's own style, chosen from the newest ultimate cards of that style. The event screen, score rewards, coins and event shop work from the stored account.
+
+TOPS runs on the server from start to result, including lessons, presents, setup shops, auditions, records and the leaderboard. Leaderboard entries come from the recordings; a player whose history was not recorded shows only basic information.
+
 ## Patcher commands
 
 Close the client before changing its metadata.

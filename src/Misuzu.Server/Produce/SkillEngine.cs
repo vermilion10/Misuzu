@@ -71,11 +71,17 @@ public static class SkillEngine
         foreach (var item in run.Progress.ProduceItems.ToList())
         {
             var master = run.Master.Find<Master.ProduceItem>(item.ProduceItemId);
-            if (master is null || master.IsExamEffect || (master.FireLimit > 0 && item.FireCount >= master.FireLimit))
+            if (master is null || master.IsExamEffect)
+            {
+                continue;
+            }
+            var limited = master.FireLimit > 0 && item.FireCount + QueuedFires(run, master) >= master.FireLimit;
+            if (limited && master.FireInterval <= 1)
             {
                 continue;
             }
             var fired = false;
+            var reacted = false;
             var slots = master.Skills.Count > 0
                 ? master.Skills.Select(s => (Trigger: s.ProduceTriggerId.Length > 0 ? s.ProduceTriggerId : master.ProduceTriggerId, EffectId: s.ProduceItemEffectId))
                 : master.ProduceItemEffectIds.Select(id => (Trigger: master.ProduceTriggerId, EffectId: id));
@@ -94,6 +100,18 @@ public static class SkillEngine
                 {
                     continue;
                 }
+                if (master.FireInterval > 1)
+                {
+                    if (!reacted)
+                    {
+                        reacted = true;
+                        item.ReactionCount++;
+                    }
+                    if (limited || item.ReactionCount % master.FireInterval != 0)
+                    {
+                        break;
+                    }
+                }
                 var itemEffect = run.Master.All<Master.ProduceItemEffect>().FirstOrDefault(e => e.Id == itemEffectId);
                 var effect = itemEffect is null || itemEffect.ProduceEffectId.Length == 0 ? null : run.Master.Find<Master.ProduceEffect>(itemEffect.ProduceEffectId);
                 if (effect is null)
@@ -109,8 +127,37 @@ public static class SkillEngine
             if (fired)
             {
                 item.FireCount++;
+                if (!reacted)
+                {
+                    item.ReactionCount++;
+                }
             }
         }
+    }
+
+    public static void CountQueuedItem(ProduceRun run, UserProduceProgressEffect row)
+    {
+        var master = run.Master.Find<Master.ProduceItem>(row.OriginOwnerId);
+        var item = run.Progress.ProduceItems.LastOrDefault(i => i.ProduceItemId == row.OriginOwnerId);
+        if (master is null || item is null || row.OriginId != FirstEffect(master))
+        {
+            return;
+        }
+        item.FireCount++;
+        if (master.FireInterval <= 1)
+        {
+            item.ReactionCount++;
+        }
+    }
+
+    private static int QueuedFires(ProduceRun run, Master.ProduceItem master)
+    {
+        return run.Transaction.All<UserProduceProgressEffect>().Count(e => e.OriginType == ProduceTriggerOriginType.Item && e.OriginOwnerId == master.Id && e.OriginId == FirstEffect(master) && e.PickRangeType != ProducePickRangeType.Select);
+    }
+
+    private static string FirstEffect(Master.ProduceItem master)
+    {
+        return master.Skills.Count > 0 ? master.Skills[0].ProduceItemEffectId : master.ProduceItemEffectIds.FirstOrDefault("");
     }
 
     public static bool Matches(ProduceRun run, TriggerCondition condition, TriggerContext context)

@@ -13,7 +13,7 @@ public static class ProduceStarter
     private const int LessonSpBasePermil = 150;
     private const string MoneyItemId = "item-money";
 
-    public static ProduceStartResponse Start(UserTransaction tx, MasterStore master, ReplayStore replay, ProduceStartRequest request, Random random, ILogger logger)
+    public static ProduceStartResponse Start(UserTransaction tx, MasterStore master, ReplayStore replay, Daily.ScoreRush scoreRush, ProduceStartRequest request, Random random, ILogger logger)
     {
         var produce = master.Find<Master.Produce>(request.ProduceId) ?? throw GameErrorException.Invalid($"produce {request.ProduceId}");
         var group = master.Find<Master.ProduceGroup>(request.ProduceGroupId) ?? throw GameErrorException.Invalid($"produce group {request.ProduceGroupId}");
@@ -98,6 +98,11 @@ public static class ProduceStarter
                 progress.ProduceItems.Add(new UserProduceProgress.Types.ProduceItem { ProduceItemId = itemId });
             }
         }
+        RushRun.Clear(tx);
+        if (request.IsHighScoreRush)
+        {
+            RushRun.Begin(tx, master, progress, scoreRush.EventId, scoreRush.Open(tx, idolCard.CharacterId, group.Id));
+        }
         AddCharacterSkills(master, progress, idolCard.CharacterId);
         AddIdolCardSkills(master, progress, idolCard, ownedCard);
 
@@ -112,15 +117,17 @@ public static class ProduceStarter
         }
         else
         {
-            run.SetDeck(SelectionDeck(selection));
+            run.SetDeck(SelectionDeck(master, selection));
             run.SetSupportCards(SelectionSupportCards(master, selection));
             run.SetMemories(SelectionSlots(selection));
         }
 
+        progress.MaxStamina = progress.Stamina;
         SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.ProduceStart), logger);
         if (selection is not null)
         {
             RestoreSelection(run, selection);
+            RushRun.RestoreItems(run);
             GrowthPanels.ApplyLevelChanges(run, selection);
         }
         GrowthPanels.Apply(run, produce, group, logger);
@@ -168,7 +175,7 @@ public static class ProduceStarter
         return response;
     }
 
-    private static IEnumerable<UserProduceProgressProduceCard> SelectionDeck(Common.SelectionMemory selection)
+    private static IEnumerable<UserProduceProgressProduceCard> SelectionDeck(MasterStore master, Common.SelectionMemory selection)
     {
         var number = 1;
         foreach (var card in selection.ProduceCards)
@@ -179,7 +186,7 @@ public static class ProduceStarter
                 ProduceCardId = card.ProduceCard.Id,
                 UpgradeCount = card.ProduceCard.UpgradeCount,
                 ProduceCardSkinId = card.ProduceCard.ProduceCardSkinId,
-                OriginType = card.FromMemory ? ProduceResourceOriginType.MemoryAbility : card.ProduceCard.Id.Contains("-ido-", StringComparison.Ordinal) ? ProduceResourceOriginType.IdolCard : ProduceResourceOriginType.Produce,
+                OriginType = card.FromMemory ? ProduceResourceOriginType.MemoryAbility : master.Find<Master.ProduceCard>(card.ProduceCard.Id, card.ProduceCard.UpgradeCount)?.OriginIdolCardId == selection.IdolCardId ? ProduceResourceOriginType.IdolCard : ProduceResourceOriginType.Produce,
             };
             row.Customizes.AddRange(card.ProduceCard.Customizes);
             yield return row;

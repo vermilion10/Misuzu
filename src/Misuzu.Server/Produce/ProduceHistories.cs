@@ -1,5 +1,6 @@
 using Misuzu.Server.Handlers;
 using Campus.Common.Proto.Client.Api;
+using Campus.Common.Proto.Client.Enums;
 using Campus.Common.Proto.Client.Transaction;
 using Misuzu.Server.State;
 using Common = Campus.Common.Proto.Client.Common;
@@ -11,6 +12,21 @@ public static class ProduceHistories
     private const string Table = "ProduceHistory";
 
     public static void Save(ProduceRun run, Common.Memory memory)
+    {
+        run.Transaction.PutLocal(Table, Build(run, memory), memory.UserMemoryId);
+    }
+
+    private static Common.ProduceHistory? Pending(UserTransaction tx, MasterStore master, string userMemoryId)
+    {
+        if (tx.All<UserProduceProgress>().FirstOrDefault() is not { Status: ProduceProgressStatus.Result, ResultMemory: { } memory } || memory.UserMemoryId != userMemoryId)
+        {
+            return null;
+        }
+        var latest = tx.All<UserProduceRerollMemory>().MaxBy(r => r.Number)?.ResultMemory ?? memory;
+        return Build(new ProduceRun(tx, master, Random.Shared), latest);
+    }
+
+    private static Common.ProduceHistory Build(ProduceRun run, Common.Memory memory)
     {
         var p = run.Progress;
         var tx = run.Transaction;
@@ -37,13 +53,14 @@ public static class ProduceHistories
             VoteCount = p.VoteCount,
             Star = p.Star,
             HighScoreGold = p.HighScoreGold,
+            IsHighScoreRush = RushRun.Is(run),
             ProduceHighScoreId = p.ProduceHighScoreId,
         };
         history.TrueEndProduceTypes.AddRange(p.TrueEndProduceTypes);
         history.Auditions.AddRange(p.Auditions.Select(a => new Common.ProduceHistory.Types.Audition { StepType = a.AuditionStepType, StepSelectNumber = a.SelectNumber, Rank = a.Rank, Score = a.Score }));
         history.DeckSupportCards.AddRange(run.SupportCards.Select(s => new Common.ProduceHistory.Types.DeckSupportCard { Id = s.SupportCardId, Level = s.Level, LevelLimitRank = s.LevelLimitRank, IsRental = s.IsRental }));
         history.DeckMemories.AddRange(run.Memories.Where(m => m.Memory is not null).Select(m => new Common.ProduceHistory.Types.DeckMemory { Memory = m.Memory.Clone(), IsRental = m.IsRental }));
-        history.ProduceCards.AddRange(run.Deck.Where(c => !c.Deleted).Select(c => new Common.ProduceHistory.Types.DeckProduceCard { ProduceCard = MemoryRoll.Card(c), FromMemory = c.OriginType == Campus.Common.Proto.Client.Enums.ProduceResourceOriginType.MemoryAbility }));
+        history.ProduceCards.AddRange(run.Deck.Where(c => !c.Deleted).Select(c => new Common.ProduceHistory.Types.DeckProduceCard { ProduceCard = MemoryRoll.Card(c), FromMemory = c.OriginType == ProduceResourceOriginType.MemoryAbility }));
         history.ProduceItemIds.AddRange(p.ProduceItems.Select(i => i.ProduceItemId));
         history.Schedules.AddRange(tx.All<UserProduceProgressSchedule>().OrderBy(s => s.StepNumber).Select(s =>
         {
@@ -52,7 +69,7 @@ public static class ProduceHistories
             schedule.StepSubParameterTypes.AddRange(s.StepSubParameterTypes);
             return schedule;
         }));
-        tx.PutLocal(Table, history, memory.UserMemoryId);
+        return history;
     }
 
     public static void MarkMissing(UserTransaction tx, ReplayStore replay)
@@ -79,6 +96,10 @@ public static class ProduceHistories
         if (replay.FindExact("/client.api.Produce/History", request) is ProduceHistoryResponse recorded)
         {
             return new ProduceHistoryResponse { ProduceHistory = recorded.ProduceHistory, Profile = recorded.Profile };
+        }
+        if (Pending(tx, master, request.UserMemoryId) is { } pending)
+        {
+            return new ProduceHistoryResponse { ProduceHistory = pending };
         }
         var memory = tx.Find<UserMemory>(request.UserMemoryId) ?? throw GameErrorException.NotFound($"memory {request.UserMemoryId}");
         var history = new Common.ProduceHistory

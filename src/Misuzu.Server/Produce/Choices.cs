@@ -79,7 +79,7 @@ public static class Choices
             }
             case ProduceEffectType.ProduceCardUpgrade:
             {
-                var candidates = DeckIndexes(run, c => CanUpgrade(run, c)).ToList();
+                var candidates = DeckIndexes(run, c => CanUpgrade(run, c) && InSearch(run, effect, c)).ToList();
                 result.EffectValue = 0;
                 if (IsChoice(effect))
                 {
@@ -97,11 +97,20 @@ public static class Choices
             }
             case ProduceEffectType.ProduceCardDelete:
             {
-                var candidates = DeckIndexes(run, _ => true).ToList();
+                var candidates = DeckIndexes(run, c => InSearch(run, effect, c)).ToList();
                 result.EffectValue = 0;
-                if (IsChoice(effect) && candidates.Count > 0)
+                if (IsChoice(effect))
                 {
-                    Queue(run, effect, origin, result, [], candidates);
+                    if (candidates.Count > 0)
+                    {
+                        Queue(run, effect, origin, result, [], candidates);
+                    }
+                    return true;
+                }
+                var deck = run.ActiveDeck();
+                foreach (var card in candidates.OrderBy(_ => run.Random.Next()).Take(Math.Max(1, effect.PickCountMax)).Select(i => deck[i]).ToList())
+                {
+                    Remove(run, card, result);
                 }
                 return true;
             }
@@ -122,6 +131,23 @@ public static class Choices
             default:
                 return false;
         }
+    }
+
+    public static void ChangeUpgrade(ProduceRun run, Master.ProduceEffect effect, ProduceEffectResult result)
+    {
+        var upgrade = result.EffectValue;
+        result.EffectValue = 0;
+        var replacement = run.Master.All<Master.ProduceSkill>()
+            .FirstOrDefault(s => s.ProduceEffectId1 == effect.Id || s.ProduceEffectId2 == effect.Id || s.ProduceEffectId3 == effect.Id)?
+            .ProduceDescriptions.LastOrDefault(d => d.ProduceDescriptionType == ProduceDescriptionType.ProduceCard)?.TargetId;
+        var targets = DeckIndexes(run, c => run.Master.Find<Master.ProduceCard>(c.ProduceCardId, c.UpgradeCount) is { } card && CardSearch.Matches(run, effect.ProduceCardSearchId, card)).ToList();
+        if (replacement is null || targets.Count == 0 || run.Master.Find<Master.ProduceCard>(replacement, upgrade) is null)
+        {
+            run.Logger?.LogWarning("Card change {Effect} found {Targets} cards to replace with {Card}", effect.Id, targets.Count, replacement);
+            return;
+        }
+        var target = targets[run.Random.Next(targets.Count)];
+        ChangeCard(run, result, target, new UserProduceProgressEffect.Types.Reward { ResourceType = ProduceResourceType.ProduceCard, ResourceId = replacement }, upgrade);
     }
 
     private static void QueueCardChange(ProduceRun run, Master.ProduceEffect effect, ProduceTriggerOrigin origin, ProduceEffectResult result)
@@ -165,7 +191,7 @@ public static class Choices
         run.DiscardEffectResult(result);
     }
 
-    private static void ChangeCard(ProduceRun run, ProduceEffectResult result, int deckIndex, UserProduceProgressEffect.Types.Reward reward)
+    private static void ChangeCard(ProduceRun run, ProduceEffectResult result, int deckIndex, UserProduceProgressEffect.Types.Reward reward, int? upgradeCount = null)
     {
         var deck = run.ActiveDeck();
         if (deckIndex < 0 || deckIndex >= deck.Count)
@@ -175,7 +201,7 @@ public static class Choices
         var old = deck[deckIndex];
         old.Deleted = true;
         run.Transaction.Put(old);
-        var added = run.AddCard(reward.ResourceId, old.UpgradeCount, ProduceResourceOriginType.Unknown);
+        var added = run.AddCard(reward.ResourceId, upgradeCount ?? old.UpgradeCount, ProduceResourceOriginType.Unknown, upgradeCount is null);
         result.BeforeProduceCards.Add(new ProduceCard { Id = old.ProduceCardId, UpgradeCount = old.UpgradeCount });
         result.AfterProduceCards.Add(new ProduceCard { Id = added.ProduceCardId, UpgradeCount = added.UpgradeCount });
     }
@@ -225,8 +251,7 @@ public static class Choices
                 var deck = run.ActiveDeck();
                 foreach (var index in picks.Where(i => i >= 0 && i < deck.Count))
                 {
-                    deck[index].Deleted = true;
-                    run.Transaction.Put(deck[index]);
+                    Remove(run, deck[index], result);
                 }
                 break;
             case ProduceEffectType.ProduceCardChange when !declined:
@@ -297,8 +322,8 @@ public static class Choices
                 throw GameErrorException.Invalid($"exclude index {pickIndex}");
             }
             var excluded = present.Rewards[pickIndex].ResourceId;
-            var replacement = Replacement(run, present.Rewards.Select(r => r.ResourceId), excluded, () => RewardPools.RandomCards(run, OfferCount, Business.Period(run), 600));
             p.ExcludeProduceCardIds.Add(excluded);
+            var replacement = Replacement(run, present.Rewards.Select(r => r.ResourceId), excluded, () => Present.OfferCards(run, OfferCount));
             if (replacement is null)
             {
                 present.Rewards.RemoveAt(pickIndex);
@@ -333,7 +358,7 @@ public static class Choices
         {
             throw GameErrorException.Invalid("no rerolls left");
         }
-        var offered = RewardPools.RandomCards(run, Math.Max(OfferCount, present.Rewards.Count), Business.Period(run), 600);
+        var offered = Present.OfferCards(run, Math.Max(OfferCount, present.Rewards.Count), present.Rewards.Select(r => r.ResourceId).ToHashSet(StringComparer.Ordinal));
         present.Rewards.Clear();
         present.Rewards.AddRange(offered.Select(c => new UserProduceProgressPresent.Types.Reward { ResourceType = c.ResourceType, ResourceId = c.ResourceId, ResourceLevel = c.ResourceLevel, Quantity = 1 }));
         present.RewardCount = present.Rewards.Count;
@@ -491,6 +516,14 @@ public static class Choices
         {
             SkillEngine.CountQueued(run, row.OriginType, row.OriginOwnerId, row.OriginId);
         }
+        else if (row.OriginType == ProduceTriggerOriginType.Item)
+        {
+            SkillEngine.CountQueuedItem(run, row);
+        }
+        else if (row.OriginType == ProduceTriggerOriginType.ProduceCustomizeItem)
+        {
+            CustomizeItems.CountQueued(run, row);
+        }
         if (run.EffectResults.Count == count)
         {
             return new ProduceEffectResult { EffectType = row.Type, ProduceEffectId = row.ProduceEffectId, Origin = origin };
@@ -517,6 +550,7 @@ public static class Choices
             BeforeDance = p.Dance,
             BeforeVisual = p.Visual,
             BeforeVoteCount = p.VoteCount,
+            BeforeHighScoreGold = p.HighScoreGold,
         };
         result.EffectNumbers.AddRange(pending.Numbers);
         return result;
@@ -532,6 +566,7 @@ public static class Choices
         result.AfterDance = p.Dance;
         result.AfterVisual = p.Visual;
         result.AfterVoteCount = p.VoteCount;
+        result.AfterHighScoreGold = p.HighScoreGold;
     }
 
     private static void Provide(ProduceRun run, ProduceEffectResult result, UserProduceProgressEffect.Types.Reward reward)
@@ -551,6 +586,17 @@ public static class Choices
         }
     }
 
+    private static bool InSearch(ProduceRun run, Master.ProduceEffect effect, UserProduceProgressProduceCard card)
+    {
+        return effect.ProduceCardSearchId.Length == 0 || run.Master.Find<Master.ProduceCard>(card.ProduceCardId, card.UpgradeCount) is not { } master || CardSearch.Matches(run, effect.ProduceCardSearchId, master);
+    }
+
+    private static void Remove(ProduceRun run, UserProduceProgressProduceCard card, ProduceEffectResult result)
+    {
+        result.BeforeProduceCards.Add(new ProduceCard { Id = card.ProduceCardId, UpgradeCount = card.UpgradeCount });
+        run.DeleteCard(card);
+    }
+
     private static bool CanUpgrade(ProduceRun run, UserProduceProgressProduceCard card)
     {
         return card.UpgradeCount < 1 && run.Master.Find<Master.ProduceCard>(card.ProduceCardId, card.UpgradeCount + 1) is not null;
@@ -564,9 +610,8 @@ public static class Choices
             return;
         }
         var card = deck[index];
-        card.UpgradeCount++;
-        run.Transaction.Put(card);
         result.EffectTargetId = card.ProduceCardId;
+        run.UpgradeCard(card);
     }
 
     private static UserProduceProgressEffect.Types.Reward? ParseRewardId(string effectId)

@@ -91,13 +91,18 @@ var master = app.Services.GetRequiredService<MasterStore>();
 ProfileHandlers.Register(dispatcher, replay, master);
 var collection = new Misuzu.Server.Cards.Collection(master);
 var gacha = new Misuzu.Server.Cards.Gacha(master, replay, collection, Random.Shared);
-DailyHandlers.Register(dispatcher, master, replay, gacha, collection, options.OwnEverything);
+var scoreRush = new Misuzu.Server.Daily.ScoreRush(replay, master);
+var coinGacha = new Misuzu.Server.Cards.CoinGacha(master, replay, collection, scoreRush, Random.Shared);
+var refineSeasons = new Misuzu.Server.Refine.RefineSeasons(master, replay);
+RefineHandlers.Register(dispatcher, master, replay, refineSeasons, options.ProduceRandomSeed is { } refineSeed ? new Random(refineSeed) : Random.Shared);
+DailyHandlers.Register(dispatcher, master, replay, gacha, scoreRush, collection, refineSeasons, options.OwnEverything);
+ScoreRushHandlers.Register(dispatcher, scoreRush, coinGacha);
 var missions = new Misuzu.Server.Daily.Missions(master, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Missions"));
 var photos = new Misuzu.Server.State.PhotoStorage(Path.Combine(Path.GetDirectoryName(app.Services.GetRequiredService<LocalAccount>().DatabasePath)!, "storage"), app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.State.PhotoStorage>());
 var idolRoad = new Misuzu.Server.Road.IdolRoad(master, replay, missions, Random.Shared);
 var admin = new Misuzu.Server.Admin.AdminApi(app.Services.GetRequiredService<LocalAccount>(), master, collection, missions, idolRoad, app.Services.GetRequiredService<SessionKick>(), options, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.Admin.AdminApi>());
 CardHandlers.Register(dispatcher, master);
-GashaHandlers.Register(dispatcher, gacha, new Misuzu.Server.Cards.CoinGacha(master, replay, collection, Random.Shared));
+GashaHandlers.Register(dispatcher, gacha, coinGacha);
 MissionHandlers.Register(dispatcher, missions);
 TowerHandlers.Register(dispatcher, idolRoad);
 PhotoHandlers.Register(dispatcher, master, photos);
@@ -107,7 +112,7 @@ ExchangeHandlers.Register(dispatcher, new Misuzu.Server.Daily.Exchanges(master, 
 dispatcher.Map<Google.Protobuf.WellKnownTypes.Empty>("/client.api.Seminar/ListExam", (_, _) => new Campus.Common.Proto.Client.Api.SeminarListExamResponse());
 if (options.ProduceEnabled)
 {
-    ProduceHandlers.Register(dispatcher, master, replay, options.ProduceRandomSeed is { } seed ? new Random(seed) : Random.Shared, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Produce"));
+    ProduceHandlers.Register(dispatcher, master, replay, scoreRush, options.ProduceRandomSeed is { } seed ? new Random(seed) : Random.Shared, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Produce"));
 }
 
 using (var seed = await app.Services.GetRequiredService<LocalAccount>().BeginAsync())

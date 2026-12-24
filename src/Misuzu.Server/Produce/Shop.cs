@@ -58,13 +58,25 @@ public static class Shop
     {
         var period = Business.Period(run);
         var position = 1;
-        foreach (var card in RewardPools.RandomCards(run, CardSlots, period, CardUpgradePermil))
+        var rushCard = RushRun.ShopCard(run);
+        var rushDrink = RushRun.ShopDrink(run);
+        if (rushCard is not null)
+        {
+            var row = new UserProduceProgressShop { PositionNumber = position++, ResourceType = ProduceResourceType.ProduceCard, ResourceId = rushCard, Price = CardPrice(run, rushCard, 0), DiscountPermil = DiscountPermil, HighScoreReward = true };
+            row.EffectResourceDiscountPermils.AddRange(CardDiscounts(run, rushCard, 0));
+            Put(run, row, false);
+        }
+        foreach (var card in RewardPools.RandomCards(run, CardSlots - (rushCard is null ? 0 : 1), period, CardUpgradePermil))
         {
             var row = new UserProduceProgressShop { PositionNumber = position++, ResourceType = ProduceResourceType.ProduceCard, ResourceId = card.ResourceId, UpgradeCount = card.ResourceLevel, Price = CardPrice(run, card.ResourceId, card.ResourceLevel) };
             row.EffectResourceDiscountPermils.AddRange(CardDiscounts(run, card.ResourceId, card.ResourceLevel));
             Put(run, row, true);
         }
-        foreach (var drink in RewardPools.RandomDrinks(run, DrinkSlots))
+        if (rushDrink is not null)
+        {
+            Put(run, new UserProduceProgressShop { PositionNumber = position++, ResourceType = ProduceResourceType.ProduceDrink, ResourceId = rushDrink, Price = DrinkPrice(run, rushDrink), DiscountPermil = DiscountPermil, HighScoreReward = true }, false);
+        }
+        foreach (var drink in RewardPools.RandomDrinks(run, DrinkSlots + 1).Where(d => d.ResourceId != rushDrink).Take(DrinkSlots - (rushDrink is null ? 0 : 1)))
         {
             Put(run, new UserProduceProgressShop { PositionNumber = position++, ResourceType = ProduceResourceType.ProduceDrink, ResourceId = drink.ResourceId, Price = DrinkPrice(run, drink.ResourceId) }, true);
         }
@@ -111,16 +123,14 @@ public static class Shop
                 {
                     throw GameErrorException.Invalid($"{card.ProduceCardId} cannot be upgraded");
                 }
-                card.UpgradeCount++;
-                run.Transaction.Put(card);
+                run.UpgradeCard(card);
                 p.ShopProduceCardUpgradePrice = row.NextPrice;
                 break;
             }
             case ProduceResourceType.CardDelete:
             {
                 var card = DeckCard(run, deckIndex);
-                card.Deleted = true;
-                run.Transaction.Put(card);
+                run.DeleteCard(card);
                 p.ShopProduceCardDeletePrice = row.NextPrice;
                 break;
             }

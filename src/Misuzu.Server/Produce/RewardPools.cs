@@ -8,6 +8,25 @@ public static class RewardPools
 {
     private const int OfferCount = 3;
 
+    private static readonly (string Token, string[] Ids)[] ItemSets =
+    [
+        ("produce_004-end_mid1", ["pitem_00-3-095-0", "pitem_01-3-100-0", "pitem_01-3-101-0", "pitem_02-3-102-0", "pitem_02-3-103-0", "pitem_03-3-104-0", "pitem_03-3-105-0"]),
+        ("produce_005-end_mid1", ["pitem_00-3-097-0", "pitem_00-3-098-0", "pitem_00-3-099-0"]),
+        ("produce_005-end_mid2", ["pitem_00-3-002-0", "pitem_01-3-176-0", "pitem_01-3-177-0", "pitem_02-3-178-0", "pitem_02-3-179-0", "pitem_03-3-180-0", "pitem_03-3-181-0"]),
+        ("produce_006-end_mid1", ["pitem_00-3-192-0", "pitem_01-3-186-0", "pitem_01-3-187-0", "pitem_02-3-188-0", "pitem_02-3-189-0", "pitem_03-3-190-0", "pitem_03-3-191-0"]),
+        ("end_mid", ["pitem_00-3-002-0", "pitem_01-3-003-0", "pitem_01-3-004-0", "pitem_02-3-005-0", "pitem_02-3-006-0", "pitem_03-3-007-0", "pitem_03-3-008-0"]),
+    ];
+
+    private static readonly Dictionary<ProduceExamEffectType, string> FinalItems = new()
+    {
+        [ProduceExamEffectType.ExamParameterBuff] = "pitem_01-3-266-0",
+        [ProduceExamEffectType.ExamLessonBuff] = "pitem_01-3-267-0",
+        [ProduceExamEffectType.ExamReview] = "pitem_02-3-268-0",
+        [ProduceExamEffectType.ExamCardPlayAggressive] = "pitem_02-3-269-0",
+        [ProduceExamEffectType.ExamConcentration] = "pitem_03-3-270-0",
+        [ProduceExamEffectType.ExamFullPower] = "pitem_03-3-271-0",
+    };
+
     public static List<UserProduceProgressEffect.Types.Reward> Offer(ProduceRun run, Master.ProduceEffect effect)
     {
         var setId = SetId(effect.Id);
@@ -24,7 +43,8 @@ public static class RewardPools
         return type switch
         {
             ProduceResourceType.ProduceDrink => Drinks(run, tokens, count),
-            ProduceResourceType.ProduceItem => Items(run, tokens, count),
+            ProduceResourceType.ProduceItem when tokens.Contains(RushRun.ItemSetToken) => Sample(run, RushRun.Items(run), count).Select(id => Reward(ProduceResourceType.ProduceItem, id)).ToList(),
+            ProduceResourceType.ProduceItem => Items(run, setId, count),
             ProduceResourceType.ProduceCustomizeItem => CustomizeItems.Bases(run),
             _ => Cards(run, tokens, count),
         };
@@ -49,7 +69,7 @@ public static class RewardPools
         return body;
     }
 
-    private static List<UserProduceProgressEffect.Types.Reward> Drinks(ProduceRun run, HashSet<string> tokens, int count)
+    private static List<UserProduceProgressEffect.Types.Reward> Drinks(ProduceRun run, HashSet<string> tokens, int count, IEnumerable<string>? extra = null)
     {
         var plan = PlanType(run);
         var rarity = tokens.Contains("ssr") ? ProduceDrinkRarity.Ssr : tokens.Contains("sr") ? ProduceDrinkRarity.Sr : tokens.Contains("r") ? ProduceDrinkRarity.R : ProduceDrinkRarity.Unknown;
@@ -58,20 +78,21 @@ public static class RewardPools
             .Where(d => d.UnlockProducerLevel <= run.Progress.ProducerLevel)
             .Where(d => rarity == ProduceDrinkRarity.Unknown || d.Rarity == rarity)
             .Select(d => d.Id)
+            .Union(extra ?? [])
             .ToList();
         return Sample(run, pool, count).Select(id => Reward(ProduceResourceType.ProduceDrink, id)).ToList();
     }
 
-    private static List<UserProduceProgressEffect.Types.Reward> Items(ProduceRun run, HashSet<string> tokens, int count)
+    private static List<UserProduceProgressEffect.Types.Reward> Items(ProduceRun run, string setId, int count)
     {
+        if (setId.Contains("produce_008-end_mid", StringComparison.Ordinal))
+        {
+            var style = run.Master.Find<Master.IdolCard>(run.Progress.IdolCardId)?.ExamEffectType ?? ProduceExamEffectType.Unknown;
+            return FinalItems.TryGetValue(style, out var item) ? [Reward(ProduceResourceType.ProduceItem, item)] : [];
+        }
         var plan = PlanType(run);
-        var owned = run.Progress.ProduceItems.Select(i => i.ProduceItemId).ToHashSet(StringComparer.Ordinal);
-        var pool = run.Master.All<Master.ProduceItem>()
-            .Where(i => !i.LibraryHidden && !i.IsChallenge && !i.IsHighScoreRush && !i.IsResearch && !i.IsEasy && !i.IsRefine && !i.IsUpgraded)
-            .Where(i => i.OriginIdolCardId.Length == 0 && i.OriginSupportCardId.Length == 0)
-            .Where(i => i.Rarity == ProduceItemRarity.Ssr && (i.PlanType == ProducePlanType.Common || i.PlanType == plan))
-            .Where(i => !owned.Contains(i.Id))
-            .Select(i => i.Id)
+        var pool = (ItemSets.FirstOrDefault(s => setId.Contains(s.Token, StringComparison.Ordinal)).Ids ?? [])
+            .Where(id => run.Master.Find<Master.ProduceItem>(id) is { } item && (item.PlanType == ProducePlanType.Common || item.PlanType == plan))
             .ToList();
         return Sample(run, pool, count).Select(id => Reward(ProduceResourceType.ProduceItem, id)).ToList();
     }
@@ -124,9 +145,9 @@ public static class RewardPools
         return picked;
     }
 
-    public static List<UserProduceProgressEffect.Types.Reward> RandomDrinks(ProduceRun run, int count)
+    public static List<UserProduceProgressEffect.Types.Reward> RandomDrinks(ProduceRun run, int count, IEnumerable<string>? extra = null)
     {
-        return Drinks(run, [], count);
+        return Drinks(run, [], count, extra);
     }
 
     public static List<UserProduceProgressEffect.Types.Reward> RandomCards(ProduceRun run, int count, int period, int upgradePermil)
@@ -157,13 +178,13 @@ public static class RewardPools
         return run.Master.Find<Master.IdolCard>(run.Progress.IdolCardId)?.PlanType ?? ProducePlanType.Common;
     }
 
-    private static string? ExamEffectGroup(ProduceRun run)
+    public static string? ExamEffectGroup(ProduceRun run)
     {
         var type = run.Master.Find<Master.IdolCard>(run.Progress.IdolCardId)?.ExamEffectType ?? ProduceExamEffectType.Unknown;
         return type == ProduceExamEffectType.Unknown ? null : SnakeCase(type.ToString());
     }
 
-    private static string SnakeCase(string name)
+    public static string SnakeCase(string name)
     {
         var builder = new System.Text.StringBuilder();
         foreach (var ch in name)

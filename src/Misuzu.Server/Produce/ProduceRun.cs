@@ -52,7 +52,7 @@ public sealed class ProduceRun
 
     public int DrinkLimit => Setting.ProduceDrinkPossessLimit + Progress.ProduceDrinkPossessAdditionalCount;
 
-    public UserProduceProgressProduceCard AddCard(string produceCardId, int upgradeCount, ProduceResourceOriginType origin)
+    public UserProduceProgressProduceCard AddCard(string produceCardId, int upgradeCount, ProduceResourceOriginType origin, bool trigger = true)
     {
         var card = new UserProduceProgressProduceCard
         {
@@ -63,11 +63,33 @@ public sealed class ProduceRun
         };
         Deck.Add(card);
         Transaction.Put(card);
-        if (Master.Find<Master.ProduceCard>(produceCardId, upgradeCount) is { } master)
+        if (trigger && Master.Find<Master.ProduceCard>(produceCardId, upgradeCount) is { } master)
         {
             SkillEngine.Fire(this, new TriggerContext(ProducePhaseType.GetProduceCard, Card: master), Logger);
         }
         return card;
+    }
+
+    public void UpgradeCard(UserProduceProgressProduceCard card)
+    {
+        card.UpgradeCount++;
+        Transaction.Put(card);
+        FireCard(ProducePhaseType.UpgradeProduceCard, card);
+    }
+
+    public void DeleteCard(UserProduceProgressProduceCard card)
+    {
+        card.Deleted = true;
+        Transaction.Put(card);
+        FireCard(ProducePhaseType.DeleteProduceCard, card);
+    }
+
+    private void FireCard(ProducePhaseType phase, UserProduceProgressProduceCard card)
+    {
+        if (Master.Find<Master.ProduceCard>(card.ProduceCardId, card.UpgradeCount) is { } master)
+        {
+            SkillEngine.Fire(this, new TriggerContext(phase, Card: master), Logger);
+        }
     }
 
     public void SetSupportCards(IEnumerable<UserProduceProgressSupportCard> rows) => _supportCards = rows.ToList();

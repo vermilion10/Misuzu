@@ -143,9 +143,9 @@ public static class Audition
     {
         var p = run.Progress;
         var row = Row(run);
-        if (row.Status != ProduceProgressAuditionStatusType.ExamBattleFailure)
+        if (row.Status is not (ProduceProgressAuditionStatusType.ExamBattleSuccess or ProduceProgressAuditionStatusType.ExamBattleFailure) || row.Rank == 1)
         {
-            throw GameErrorException.Invalid("the audition was not lost");
+            throw GameErrorException.Invalid("the audition can not be retried");
         }
         if (p.ContinueCount >= run.Setting.ContinueCount)
         {
@@ -220,6 +220,10 @@ public static class Audition
             }
             rewards.Add(reward);
         }
+        if (success && RushRun.FinishAudition(run, type) is { } gold)
+        {
+            rewards.Add(gold);
+        }
 
         SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.EndAudition), run.Logger);
         SkillEngine.Fire(run, new TriggerContext(EndPhase(type)), run.Logger);
@@ -238,7 +242,7 @@ public static class Audition
         p.InProgressStep = false;
         p.ExamStatusEnchants.Clear();
         p.ExamSeedValue = 0;
-        if (type == ProduceStepType.AuditionFinal && success && (FirstStar.Is(run) || Hif.Is(run)) && EventEngine.CharacterEvent(run, "after-audition-final-normal") is { } finalStory)
+        if (type == ProduceStepType.AuditionFinal && success && (FirstStar.Is(run) || Hif.Is(run)) && EventEngine.CharacterEvent(run, FirstStar.Is(run) ? $"after-audition-final-normal-{Math.Clamp(row.Rank, 1, 4):00}" : "after-audition-final-normal") is { } finalStory)
         {
             p.IsFailedProduce = false;
             EventEngine.Begin(run, finalStory, ProduceProgressStatus.AfterStepAuditionCharacterEvent);
@@ -274,7 +278,7 @@ public static class Audition
             var hardest = p.StepSelectNumber >= Math.Max(1, schedule.MaxAuditionStepSelectNumber);
             var story = Hif.Is(run) ? Hif.AfterAuditionStory(run, type)
                 : FirstStar.Is(run)
-                ? EventEngine.CharacterEvent(run, $"after-audition-{letter}-normal")
+                ? EventEngine.CharacterEvent(run, $"after-audition-{letter}-normal-{Math.Clamp(row.Rank, 1, 4):00}")
                 : EventEngine.CharacterEvent(run, $"after-audition-{letter}-normal-{(hardest ? "02" : "03")}") ?? EventEngine.CharacterEvent(run, $"after-audition-{letter}");
             if (story is not null)
             {

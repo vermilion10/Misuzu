@@ -39,8 +39,16 @@ public static class MemoryRoll
         var plan = RewardPools.PlanType(run);
         var deck = run.ActiveDeck();
         var idolCards = deck.Where(c => c.OriginType == ProduceResourceOriginType.IdolCard).ToList();
-        var idolCard = idolCards.Count == 0 ? null : idolCards[run.Random.Next(idolCards.Count)];
-        var pool = deck.Where(c => c.OriginType is not (ProduceResourceOriginType.IdolCard or ProduceResourceOriginType.MemoryAbility) && Rarity(run, c) != ProduceCardRarity.N).ToList();
+        if (idolCards.Count == 0)
+        {
+            idolCards = run.Deck.Where(c => c.OriginType == ProduceResourceOriginType.IdolCard).ToList();
+        }
+        if (idolCards.Count == 0)
+        {
+            idolCards.Add(new UserProduceProgressProduceCard { ProduceCardId = run.Master.Get<Master.IdolCard>(p.IdolCardId).ProduceCardId, UpgradeCount = 1 });
+        }
+        var idolCard = idolCards[run.Random.Next(idolCards.Count)];
+        var pool = deck.Where(c => c.OriginType is not (ProduceResourceOriginType.IdolCard or ProduceResourceOriginType.MemoryAbility) && Rarity(run, c) != ProduceCardRarity.N && !IsIdolCardOf(run, c)).ToList();
 
         var memory = new Common.Memory
         {
@@ -56,6 +64,7 @@ public static class MemoryRoll
             Dance = p.Dance,
             Visual = p.Visual,
             Stamina = p.MaxStamina,
+            IsHighScoreRush = RushRun.Is(run),
         };
         if (defaultImage && p.IsFailedProduce)
         {
@@ -74,14 +83,11 @@ public static class MemoryRoll
             }
         }
 
-        if (idolCard is not null)
-        {
-            memory.ExamBattleProduceCards.Add(Card(idolCard));
-        }
+        memory.ExamBattleProduceCards.Add(Card(idolCard));
         memory.ExamBattleProduceCards.AddRange(pool.OrderBy(_ => run.Random.Next()).Take(ExamCardCount - memory.ExamBattleProduceCards.Count)
             .OrderBy(c => c.ProduceCardId, StringComparer.Ordinal).ThenBy(c => c.UpgradeCount).Select(Card));
 
-        var items = p.ProduceItems.Select(i => i.ProduceItemId).Distinct().ToList();
+        var items = p.ProduceItems.Select(i => i.ProduceItemId).Distinct().Where(id => CanInherit(run, id)).ToList();
         if (items.Count > 0)
         {
             memory.ExamBattleProduceItemIds.Add(items[0]);
@@ -146,6 +152,17 @@ public static class MemoryRoll
     {
         var parts = skillId.Split('-');
         return parts.Length > 2 ? parts[^2] : "";
+    }
+
+    private static bool IsIdolCardOf(ProduceRun run, UserProduceProgressProduceCard card)
+    {
+        return run.Master.Find<Master.ProduceCard>(card.ProduceCardId, card.UpgradeCount) is { OriginIdolCardId.Length: > 0 };
+    }
+
+    private static bool CanInherit(ProduceRun run, string itemId)
+    {
+        return run.Master.Find<Master.ProduceItem>(itemId) is not { } item
+            || (!item.IsHighScoreRush && !item.IsChallenge && (item.OriginIdolCardId.Length == 0 || item.OriginIdolCardId == run.Progress.IdolCardId));
     }
 
     private static ProduceCardRarity Rarity(ProduceRun run, UserProduceProgressProduceCard card)

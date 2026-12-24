@@ -37,8 +37,8 @@ public static class Present
         var rows = new List<UserProduceProgressPresent>
         {
             Itself(1, ProduceResourceType.ProducePoint, FirstStar.Is(run) ? FirstStar.PresentProducePoint : Hif.Is(run) ? Hif.PresentProducePoint : period == 1 ? 40 : 80),
-            Choice(2, RewardPools.RandomDrinks(run, ChoiceCount)),
-            Choice(3, RewardPools.RandomCards(run, ChoiceCount, period, CardUpgradePermil)),
+            Choice(2, RewardPools.RandomDrinks(run, ChoiceCount, RushRun.Drinks(run))),
+            Choice(3, OfferCards(run, ChoiceCount)),
         };
         if (run.Progress.VoteCount > 0 || run.Progress.ProduceGroupId == "produce_group-002")
         {
@@ -81,6 +81,16 @@ public static class Present
         row.RewardIndexes.AddRange(picks);
         run.Transaction.Put(row);
         return provided;
+    }
+
+    public static List<UserProduceProgressEffect.Types.Reward> OfferCards(ProduceRun run, int count, IReadOnlySet<string>? replaced = null)
+    {
+        var cards = RushRun.OffersCards(run) ? RushRun.Cards(run, count, replaced) : [];
+        if (cards.Count < count)
+        {
+            cards.AddRange(RewardPools.RandomCards(run, count - cards.Count, Business.Period(run), CardUpgradePermil));
+        }
+        return cards;
     }
 
     private static int Period(ProduceRun run, int stepNumber)
