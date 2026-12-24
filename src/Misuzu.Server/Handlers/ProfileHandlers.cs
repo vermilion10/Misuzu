@@ -14,14 +14,14 @@ public static class ProfileHandlers
     private const string ProfileGet = "/client.api.Profile/Get";
     private const string MeishiList = "/client.api.Meishi/List";
 
-    public static void Register(GrpcDispatcher dispatcher, ReplayStore replay, MasterStore master)
+    public static void Register(GrpcDispatcher dispatcher, ReplayStore replay, MasterStore master, Contests.ContestRivals players)
     {
         dispatcher.Map<ProfileGetRequest>(ProfileGet, (request, tx) =>
         {
             var context = new CardContext(tx, replay, master);
             if (!context.IsSelf(request.PublicUserId))
             {
-                return Replayed(replay, ProfileGet, request);
+                return replay.FindExact(ProfileGet, request) is null && players.Profile(request.PublicUserId) is { } player ? player : Replayed(replay, ProfileGet, request);
             }
             return BuildProfile(context);
         });
@@ -31,7 +31,7 @@ public static class ProfileHandlers
             var context = new CardContext(tx, replay, master);
             if (!context.IsSelf(request.PublicUserId))
             {
-                return Replayed(replay, "/client.api.Meishi/Get", request);
+                return replay.FindExact("/client.api.Meishi/Get", request) is null && players.Profile(request.PublicUserId) is { } player ? new MeishiGetResponse { Meishi = player.Meishi } : Replayed(replay, "/client.api.Meishi/Get", request);
             }
             return new MeishiGetResponse { Meishi = context.Render(tx.Single<UserProfile>().SelectedMeishiNumber)?.Meishi };
         });
@@ -147,7 +147,7 @@ public static class ProfileHandlers
         response.TotalFanCount = profile.TotalFanCount;
         response.MaxPvpRateUnitPower = profile.MaxPvpRateUnitPower;
         response.MaxCompetitionDeckPower = profile.MaxCompetitionDeckPower;
-        response.PvpRateGrade = tx.Single<UserPvpRate>().Grade;
+        response.PvpRateGrade = tx.Single<UserPvpRate>().BestGrade;
         response.Followable = false;
         response.SupportCard = tx.Find<UserSupportCard>(profile.SupportCardId) is { } supportCard
             ? new Common.SupportCard { Id = supportCard.SupportCardId, Level = supportCard.Level, LevelLimitRank = supportCard.LevelLimitRank }

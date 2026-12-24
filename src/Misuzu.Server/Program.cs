@@ -88,14 +88,18 @@ dispatcher.Map("/client.api.Auth/Login", request =>
 
 AccountHandlers.Register(dispatcher);
 var master = app.Services.GetRequiredService<MasterStore>();
-ProfileHandlers.Register(dispatcher, replay, master);
 var collection = new Misuzu.Server.Cards.Collection(master);
 var gacha = new Misuzu.Server.Cards.Gacha(master, replay, collection, Random.Shared);
 var scoreRush = new Misuzu.Server.Daily.ScoreRush(replay, master);
 var coinGacha = new Misuzu.Server.Cards.CoinGacha(master, replay, collection, scoreRush, Random.Shared);
 var refineSeasons = new Misuzu.Server.Refine.RefineSeasons(master, replay);
 RefineHandlers.Register(dispatcher, master, replay, refineSeasons, options.ProduceRandomSeed is { } refineSeed ? new Random(refineSeed) : Random.Shared);
-DailyHandlers.Register(dispatcher, master, replay, gacha, scoreRush, collection, refineSeasons, options.OwnEverything);
+var contestTeams = new Misuzu.Server.Contests.ContestTeams(master, refineSeasons.AppVersion, refineSeasons.MasterVersion);
+var contestRivals = new Misuzu.Server.Contests.ContestRivals(replay, contestTeams);
+ProfileHandlers.Register(dispatcher, replay, master, contestRivals);
+var contest = new Misuzu.Server.Contests.Contest(master, replay, new Misuzu.Server.Contests.ContestSeasons(master), contestTeams, contestRivals, Random.Shared);
+DailyHandlers.Register(dispatcher, master, replay, gacha, scoreRush, collection, refineSeasons, contest, options.OwnEverything);
+ContestHandlers.Register(dispatcher, contest);
 ScoreRushHandlers.Register(dispatcher, scoreRush, coinGacha);
 var missions = new Misuzu.Server.Daily.Missions(master, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Missions"));
 var photos = new Misuzu.Server.State.PhotoStorage(Path.Combine(Path.GetDirectoryName(app.Services.GetRequiredService<LocalAccount>().DatabasePath)!, "storage"), app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.State.PhotoStorage>());

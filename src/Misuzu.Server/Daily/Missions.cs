@@ -375,6 +375,7 @@ public sealed class Missions(MasterStore master, ILogger logger)
                 MissionType.AbsoluteIdolCardLevelLimitRankCount => idolCards.Count(c => (int)c.LevelLimitRank >= mission.TargetValue),
                 MissionType.AbsoluteSupportCardLevelCount => supportCards.Count(c => c.Level >= mission.TargetValue),
                 MissionType.AbsolutePvpRateUnitOverallPower => profile.MaxPvpRateUnitPower,
+                MissionType.AbsolutePvpRateGrade or MissionType.AbsolutePvpRateCurrentGrade or MissionType.AbsolutePvpRateRank or MissionType.AbsolutePvpRateExamBattleMaxScore => Contests.Contest.MissionValue(tx, mission),
                 MissionType.AbsoluteRefineGrade => Refine.RefineRecords.BestCleared(tx, master, mission),
                 MissionType.AbsoluteProduceCharacterEnding when mission.TargetIds3.Contains("TrueEnd") => TrueEndValue(mission, trueEnds, groupTypes),
                 _ => null,
@@ -382,6 +383,10 @@ public sealed class Missions(MasterStore master, ILogger logger)
             if (value is not { } v || v <= 0)
             {
                 continue;
+            }
+            if (mission.Category == MissionCategory.Achievement && Data.Steps.GetValueOrDefault(mission.Id, []) is { Count: > 0 } achieved)
+            {
+                v = Math.Min(v, achieved.Max(s => s.Threshold));
             }
             var row = tx.Find<UserMission>(mission.Id);
             if (row is null || row.Progress < v)
@@ -411,7 +416,11 @@ public sealed class Missions(MasterStore master, ILogger logger)
         var steps = Data.Steps.GetValueOrDefault(mission.Id, []);
         if (mission.Category is MissionCategory.Daily or MissionCategory.Weekly && steps.Count > 0)
         {
-            progress = Math.Min(progress, steps[^1].Threshold);
+            progress = Math.Min(progress, steps.Max(s => s.Threshold));
+        }
+        if (progress == row.Progress)
+        {
+            return;
         }
         var first = steps.Select(s => s.Threshold).DefaultIfEmpty(long.MaxValue).Min();
         if (row.Progress < first && progress >= first)

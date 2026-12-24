@@ -29,6 +29,7 @@ public static class CollectionHandlers
                     Grants.Item(tx, item.ItemId, quantity);
                 }
             }
+            Contests.Contest.ForgetMemories(tx);
             return new MemoryExchangeResponse();
         });
 

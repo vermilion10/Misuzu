@@ -123,6 +123,10 @@ The High Score Rush event stays open permanently and accepts every idol. Its rew
 
 TOPS runs on the server from start to result, including lessons, presents, setup shops, auditions, records and the leaderboard. Leaderboard entries come from the recordings; a player whose history was not recorded shows only basic information.
 
+### Contest
+
+Contest runs on the server from season start to season result, including rivals, matches, rehearsals, the ranking, history replays and rewards. Rivals and ranked players come from the recorded rankings, with their recorded teams. Seasons follow the official dates and grades carry over between them.
+
 ## Patcher commands
 
 Close the client before changing its metadata.
