@@ -43,6 +43,11 @@ public static class Audition
     public static void Start(ProduceRun run)
     {
         var p = run.Progress;
+        if (p.HasInterruptedBefore && Row(run).Status == ProduceProgressAuditionStatusType.InProgressExamBattle)
+        {
+            p.ExamSeedValue = run.Random.Next(1, int.MaxValue);
+            return;
+        }
         SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.StartAudition), run.Logger);
         SkillEngine.Fire(run, new TriggerContext(StartPhase(p.StepType)), run.Logger);
         if (p.StepType != ProduceStepType.AuditionFinal)

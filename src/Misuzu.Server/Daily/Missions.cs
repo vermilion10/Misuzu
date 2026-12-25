@@ -8,7 +8,7 @@ using Master = Campus.Common.Proto.Client.Master;
 
 namespace Misuzu.Server.Daily;
 
-public sealed class Missions(MasterStore master, ILogger logger)
+public sealed class Missions(MasterStore master, Social.Friends friends, ILogger logger)
 {
     private const string ResetTable = "MissionReset";
 
@@ -131,9 +131,10 @@ public sealed class Missions(MasterStore master, ILogger logger)
         var points = tx.Find<UserMissionPassPoint>(pass.Id, pass.MissionPassPointId)?.Point ?? 0;
         var row = tx.Find<UserMissionPass>(pass.Id) ?? new UserMissionPass { MissionPassId = pass.Id };
         var steps = master.All<Master.MissionPassProgress>().Where(p => p.MissionPassId == pass.Id).ToDictionary(p => p.Threshold);
+        var repeat = steps.Values.FirstOrDefault(p => p.Repeat && p.RepeatPoint > 0);
         foreach (var threshold in request.NormalThresholds)
         {
-            var step = steps.GetValueOrDefault(threshold) ?? throw GameErrorException.NotFound($"mission pass {pass.Id} step {threshold}");
+            var step = Step(threshold);
             if (points < threshold || row.ReceivedNormalThresholds.Contains(threshold))
             {
                 throw GameErrorException.Invalid($"mission pass {pass.Id} step {threshold} is not receivable");
@@ -143,14 +144,50 @@ public sealed class Missions(MasterStore master, ILogger logger)
         }
         foreach (var threshold in request.PremiumThresholds)
         {
-            var step = steps.GetValueOrDefault(threshold) ?? throw GameErrorException.NotFound($"mission pass {pass.Id} step {threshold}");
+            var step = Step(threshold);
             if (!row.HasPremiumPass || points < threshold || row.ReceivedPremiumThresholds.Contains(threshold))
             {
                 throw GameErrorException.Invalid($"mission pass {pass.Id} premium step {threshold} is not receivable");
             }
             row.ReceivedPremiumThresholds.Add(threshold);
-            Grant(tx, step.PremiumReward);
+            if (step.PremiumReward is { ResourceType: not ResourceType.Unknown })
+            {
+                Grant(tx, step.PremiumReward);
+            }
         }
+        tx.Put(row);
+
+        Master.MissionPassProgress Step(int threshold)
+        {
+            if (steps.TryGetValue(threshold, out var step))
+            {
+                return step;
+            }
+            return repeat is not null && threshold > repeat.Threshold && (threshold - repeat.Threshold) % repeat.RepeatPoint == 0
+                ? repeat
+                : throw GameErrorException.NotFound($"mission pass {pass.Id} step {threshold}");
+        }
+    }
+
+    public void ExchangePassPoint(UserTransaction tx, string missionPassId, int threshold)
+    {
+        var now = tx.Now.ToUnixTimeMilliseconds();
+        var pass = master.All<Master.MissionPass>().FirstOrDefault(p => p.Id == missionPassId) ?? throw GameErrorException.NotFound($"mission pass {missionPassId}");
+        if (now < pass.StartTime || now > pass.EndTime)
+        {
+            throw GameErrorException.Invalid($"mission pass {pass.Id} is not open");
+        }
+        if (!master.All<Master.MissionPassProgress>().Any(p => p.MissionPassId == pass.Id && p.Threshold == threshold && !p.Repeat))
+        {
+            throw GameErrorException.NotFound($"mission pass {pass.Id} step {threshold}");
+        }
+        var row = tx.Find<UserMissionPassPoint>(pass.Id, pass.MissionPassPointId) ?? new UserMissionPassPoint { MissionPassId = pass.Id, MissionPassPointId = pass.MissionPassPointId };
+        if (threshold <= row.Point)
+        {
+            throw GameErrorException.Invalid($"mission pass {pass.Id} already has {row.Point} points");
+        }
+        Inventory.ConsumeJewels(tx, (long)(threshold - row.Point) * master.All<Master.Setting>().First().MissionPassPointExchangeJewel);
+        row.Point = threshold;
         tx.Put(row);
     }
 
@@ -215,7 +252,7 @@ public sealed class Missions(MasterStore master, ILogger logger)
     {
         switch (reward.ResourceType)
         {
-            case ResourceType.Item or ResourceType.JewelTotal:
+            case ResourceType.Item or ResourceType.JewelTotal or ResourceType.ProduceCardSkin:
                 return Grants.Resource(tx, reward.ResourceType, reward.ResourceId, reward.Quantity);
             case ResourceType.UserExp:
                 return Progression.AddExp(tx, master, reward.Quantity);
@@ -229,6 +266,14 @@ public sealed class Missions(MasterStore master, ILogger logger)
             }
             case ResourceType.MissionPassPoint:
                 return AddPassPoint(tx, reward.ResourceId, reward.Quantity);
+            case ResourceType.FriendFollowLimitCount:
+            {
+                var profile = tx.Single<UserProfile>();
+                var before = profile.AdditionFollowLimitCount;
+                profile.AdditionFollowLimitCount += reward.Quantity;
+                tx.Put(profile);
+                return new Common.RewardResult { ResourceType = reward.ResourceType, Quantity = reward.Quantity, BeforeQuantity = before, AfterQuantity = profile.AdditionFollowLimitCount };
+            }
             case ResourceType.Costume:
                 Cards.Collection.GrantCostume(tx, reward.ResourceId, "");
                 return new Common.RewardResult { ResourceType = reward.ResourceType, ResourceId = reward.ResourceId, Quantity = reward.Quantity, AfterQuantity = 1 };
@@ -330,7 +375,7 @@ public sealed class Missions(MasterStore master, ILogger logger)
         var idolCards = tx.All<UserIdolCard>().ToList();
         var supportCards = tx.All<UserSupportCard>().ToList();
         var characters = tx.All<UserCharacter>().ToDictionary(c => c.CharacterId, StringComparer.Ordinal);
-        var dearness = tx.All<UserDearnessStory>().GroupBy(s => s.CharacterId).ToDictionary(g => g.Key, g => (long)g.Max(s => s.DearnessLevel), StringComparer.Ordinal);
+        var dearness = tx.All<UserDearnessStory>().Where(Progression.IsReached).GroupBy(s => s.CharacterId).ToDictionary(g => g.Key, g => (long)g.Max(s => s.DearnessLevel), StringComparer.Ordinal);
         var cardCharacter = master.All<Master.IdolCard>().ToDictionary(c => c.Id, c => c.CharacterId, StringComparer.Ordinal);
         var costumeCharacter = master.All<Master.Costume>().ToDictionary(c => c.Id, c => c.CharacterId, StringComparer.Ordinal);
         var costumes = tx.All<UserCostume>().GroupBy(c => costumeCharacter.GetValueOrDefault(c.CostumeId, "")).ToDictionary(g => g.Key, g => (long)g.Count(), StringComparer.Ordinal);
@@ -372,6 +417,10 @@ public sealed class Missions(MasterStore master, ILogger logger)
                 MissionType.AbsoluteTowerTotalClearRank => towerStars,
                 MissionType.AbsoluteTowerCharacterTotalClearRank when mission.TargetIds1.Count > 0 => Road.IdolRoad.CharacterStars(tx, mission.TargetIds1[0]),
                 MissionType.AbsoluteAchievementCount => achievementCount,
+                MissionType.AbsoluteIdolCardPrimaStellaCount => idolCards.Count(c => c.PrimaStellaUpgradedTime > 0),
+                MissionType.AbsoluteFollowCount => friends.FollowCount(tx),
+                MissionType.AbsoluteFollowerCount => friends.FollowerCount(tx),
+                MissionType.AbsoluteMeishiExchangeCount => tx.Find<UserCount>(CountType.MeishiFollow)?.TotalCount ?? 0,
                 MissionType.AbsoluteIdolCardLevelLimitRankCount => idolCards.Count(c => (int)c.LevelLimitRank >= mission.TargetValue),
                 MissionType.AbsoluteSupportCardLevelCount => supportCards.Count(c => c.Level >= mission.TargetValue),
                 MissionType.AbsolutePvpRateUnitOverallPower => profile.MaxPvpRateUnitPower,

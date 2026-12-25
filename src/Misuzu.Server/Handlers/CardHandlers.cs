@@ -40,6 +40,12 @@ public static class CardHandlers
             return null;
         });
 
+        dispatcher.Map<IdolCardUpgradePrimaStellaRequest>("/client.api.IdolCard/UpgradePrimaStella", (request, tx) =>
+        {
+            growth.UpgradePrimaStella(tx, request.IdolCardId);
+            return null;
+        });
+
         dispatcher.Map<IdolCardReleaseRequest>("/client.api.IdolCard/Release", (request, tx) =>
         {
             growth.ReleaseIdolCard(tx, request.IdolCardId);

@@ -7,7 +7,7 @@ namespace Misuzu.Server.Handlers;
 
 public static class RefineHandlers
 {
-    public static void Register(GrpcDispatcher dispatcher, MasterStore master, ReplayStore replay, RefineSeasons seasons, Random random)
+    public static void Register(GrpcDispatcher dispatcher, MasterStore master, ReplayStore replay, RefineSeasons seasons, Social.Friends friends, Random random)
     {
         var records = new RefineRecords(master, replay, seasons);
         var steps = new RefineSteps(master, seasons, records, random);
@@ -17,7 +17,7 @@ public static class RefineHandlers
             RefineStarter.UpdateMemoryDeck(tx, master, request);
             return new RefineUpdateMemoryDeckResponse();
         });
-        dispatcher.Map<RefineRankingRequest>("/client.api.Refine/Ranking", (request, tx) => records.Ranking(tx, request));
+        dispatcher.Map<RefineRankingRequest>("/client.api.Refine/Ranking", (request, tx) => friends.MarkBlocked(tx, records.Ranking(tx, request)));
         dispatcher.Map<RefineHistoryRequest>("/client.api.Refine/History", (request, tx) => records.History(tx, request));
         dispatcher.Map<Empty>("/client.api.Refine/Restart", (_, tx) => steps.Restart(tx));
         dispatcher.Map<Empty>("/client.api.Refine/Retire", (_, tx) => steps.Retire(tx));

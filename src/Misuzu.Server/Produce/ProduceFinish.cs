@@ -199,6 +199,10 @@ public static class ProduceFinish
         {
             idolCard.SeasonHighestScore = Math.Max(idolCard.SeasonHighestScore, score);
         }
+        if (ProduceLives.Played(run.Master, p) is { } live && !tx.All<UserProduceLive>().Any(l => l.MusicId == live.MusicId && l.LiveType == live.Type))
+        {
+            tx.Put(new UserProduceLive { MusicId = live.MusicId, LiveType = live.Type });
+        }
         idolCard.LiveType = Better(idolCard.LiveType, p.LiveType);
         tx.Put(idolCard);
 
@@ -211,6 +215,7 @@ public static class ProduceFinish
     private static UserMemory ToUserMemory(ProduceRun run, Common.Memory memory, ProduceResultRequest request)
     {
         var p = run.Progress;
+        var live = ProduceLives.Played(run.Master, p);
         var row = new UserMemory
         {
             UserMemoryId = memory.UserMemoryId,
@@ -235,15 +240,13 @@ public static class ProduceFinish
             Visual = memory.Visual,
             Stamina = memory.Stamina,
             EndingLiveType = p.LiveType,
-            ProduceLiveType = p.IsFailedProduce ? ProduceLiveType.Unknown : p.LiveType,
+            ProduceLiveType = live?.Type ?? ProduceLiveType.Unknown,
+            MusicId = live?.MusicId ?? "",
+            IsPrimaStella = memory.IsPrimaStella,
             LiveIdolCardSkinId = memory.IdolCardSkinId,
             IsHighScoreRush = RushRun.Is(run),
         };
-        if (run.Master.Find<Master.IdolCardSkin>(memory.IdolCardSkinId) is { } skin)
-        {
-            row.LiveCostumeId = skin.CostumeId;
-            row.LiveCostumeHeadId = skin.CostumeHeadId;
-        }
+        (row.LiveCostumeId, row.LiveCostumeHeadId) = ProduceLives.Costume(run.Transaction, run.Master, p, live);
         row.Abilities.AddRange(memory.Abilities.Select(a => new UserMemory.Types.MemoryAbility { Id = a.Id, Level = a.Level }));
         row.ExamBattleProduceCards.AddRange(memory.ExamBattleProduceCards.Select(c => c.Clone()));
         row.ExamBattleProduceItemIds.AddRange(memory.ExamBattleProduceItemIds);

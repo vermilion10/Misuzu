@@ -113,7 +113,7 @@ public static class RewardPools
         var cards = run.Master.All<Master.ProduceCard>()
             .Where(c => c.UpgradeCount == upgrade && !c.LibraryHidden && !c.IsLimited && !c.IsConversion && !c.IsInitial && !c.IsRestrict)
             .Where(c => c.Category is ProduceCardCategory.ActiveSkill or ProduceCardCategory.MentalSkill)
-            .Where(c => c.OriginIdolCardId.Length == 0 && c.OriginSupportCardId.Length == 0 && c.OriginCharacterId.Length == 0)
+            .Where(c => c.OriginIdolCardId.Length == 0 && c.OriginSupportCardId.Length == 0 && c.OriginCharacterId.Length == 0 && c.OriginPrimaStellaIdolCardId.Length == 0)
             .Where(c => c.PlanType == ProducePlanType.Common || c.PlanType == plan)
             .Where(c => c.UnlockProducerLevel <= run.Progress.ProducerLevel)
             .Where(c => category == ProduceCardCategory.Unknown || c.Category == category)

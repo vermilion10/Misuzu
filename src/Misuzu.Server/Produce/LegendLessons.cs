@@ -56,6 +56,11 @@ public static class LegendLessons
     {
         var p = run.Progress;
         var kind = Kind(p.StepType) ?? throw GameErrorException.Invalid($"lesson start during {p.StepType}");
+        if (p.InProgressStep && p.HasInterruptedBefore)
+        {
+            p.ExamSeedValue = run.Random.Next(1, int.MaxValue);
+            return;
+        }
         if (p.InProgressStep)
         {
             throw GameErrorException.Invalid("the lesson already started");

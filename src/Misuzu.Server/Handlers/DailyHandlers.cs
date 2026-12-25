@@ -20,7 +20,7 @@ public static class DailyHandlers
         {
             LoginBonus.Login(tx);
             Progression.SyncTrueEnds(tx, master);
-            Produce.ProduceHistories.MarkMissing(tx, replay);
+            Produce.ProduceHistories.MarkMissing(tx, master, replay);
             tx.Put(ActionPoints.Settle(tx, master));
             if (ownEverything || Admin.AdminSettings.OwnEverything(tx))
             {

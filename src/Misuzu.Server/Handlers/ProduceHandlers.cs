@@ -7,7 +7,7 @@ namespace Misuzu.Server.Handlers;
 
 public static class ProduceHandlers
 {
-    public static void Register(GrpcDispatcher dispatcher, MasterStore master, ReplayStore replay, Daily.ScoreRush scoreRush, Random random, ILogger logger)
+    public static void Register(GrpcDispatcher dispatcher, MasterStore master, ReplayStore replay, Daily.ScoreRush scoreRush, Social.Friends friends, Social.ProducerRankings rankings, Random random, ILogger logger)
     {
         dispatcher.Map<ProduceStartRequest>("/client.api.Produce/Start", (request, tx) =>
             ProduceStarter.Start(tx, master, replay, scoreRush, request, random, logger));
@@ -68,7 +68,7 @@ public static class ProduceHandlers
         dispatcher.Map<ProduceReadDearnessStoryRequest>("/client.api.Produce/ReadDearnessStory", (request, tx) => steps.ReadDearnessStory(tx, request));
         dispatcher.Map<ProduceEndRequest>("/client.api.Produce/End", (request, tx) => steps.End(tx, request));
         dispatcher.Map<ProduceRerollMemoryRequest>("/client.api.Produce/RerollMemory", (request, tx) => steps.RerollMemory(tx, request));
-        dispatcher.Map<ProduceResultRequest>("/client.api.Produce/Result", (request, tx) => steps.Result(tx, request, scoreRush));
+        dispatcher.Map<ProduceResultRequest>("/client.api.Produce/Result", (request, tx) => steps.Result(tx, request, scoreRush, rankings));
         dispatcher.Map<Google.Protobuf.WellKnownTypes.Empty>("/client.api.Produce/ListRentalSupportCard", (_, _) => Rentals.SupportCards(master, replay));
         dispatcher.Map<ProduceListRentalMemoryRequest>("/client.api.Produce/ListRentalMemory", (_, tx) => Rentals.MemoryList(tx, master));
         dispatcher.Map<ProduceHistoryRequest>("/client.api.Produce/History", (request, tx) => ProduceHistories.Get(tx, master, replay, request));
@@ -84,6 +84,14 @@ public static class ProduceHandlers
         dispatcher.Map<ProduceStepOpenLessonEndRequest>("/client.api.Produce/StepOpenLessonEnd", (request, tx) => steps.StepOpenLessonEnd(tx, request));
         dispatcher.Map<ProduceStepLessonStartRequest>("/client.api.Produce/StepLessonStart", (request, tx) => steps.StepLessonStart(tx, request));
         dispatcher.Map<ProduceStepLessonEndRequest>("/client.api.Produce/StepLessonEnd", (request, tx) => steps.StepLessonEnd(tx, request));
+        dispatcher.Map<Empty>("/client.api.Produce/Restart", (_, tx) => steps.Restart(tx));
+        dispatcher.Map<ProduceStepSkipRequest>("/client.api.Produce/StepSkip", (_, tx) => steps.StepSkip(tx));
+        dispatcher.Map<ProduceListLatestHistoryRequest>("/client.api.Produce/ListLatestHistory", (request, tx) => ProduceHistories.Latest(tx, master, replay, request));
+        var seasonRankings = new SeasonRankings(master, replay);
+        dispatcher.Map<ProduceSeasonRankingTopRequest>("/client.api.ProduceSeason/RankingTop", (request, tx) => friends.MarkBlocked(tx, seasonRankings.Top(tx, request)));
+        dispatcher.Map<ProduceSeasonRankingRequest>("/client.api.ProduceSeason/Ranking", (request, tx) => friends.MarkBlocked(tx, seasonRankings.Ranking(tx, request)));
+        dispatcher.Map<ProduceSeasonRankingTopHistoryRequest>("/client.api.ProduceSeason/RankingTopHistory", (request, tx) => seasonRankings.TopHistory(tx, request));
+        dispatcher.Map<ProduceSeasonRankingHistoryRequest>("/client.api.ProduceSeason/RankingHistory", (_, _) => new ProduceSeasonRankingHistoryResponse { SelfRank = new ProduceSeasonRank() });
         dispatcher.Map<Empty>("/client.api.Produce/Retire", (_, tx) => steps.Retire(tx));
         dispatcher.Map<ProduceStepRefreshRequest>("/client.api.Produce/StepRefresh", (request, tx) => steps.StepRefresh(tx, request));
     }

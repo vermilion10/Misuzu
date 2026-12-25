@@ -77,18 +77,7 @@ public sealed class Work(MasterStore master, Random random)
         var stepMs = Math.Max(1, Setting.WorkSkipConsumeMinutes) * 60_000L;
         var remainingMs = Math.Max(0, work.StartedTime + work.DurationMinutes * 60_000L - tx.Now.ToUnixTimeMilliseconds());
         var cost = (int)((remainingMs + stepMs - 1) / stepMs) * perStep;
-        if (cost > 0)
-        {
-            var balance = tx.Single<UserBalance>();
-            if ((long)balance.FreeBalance + balance.PaidBalance < cost)
-            {
-                throw GameErrorException.Invalid($"not enough jewels to skip ({cost})");
-            }
-            var free = Math.Min(balance.FreeBalance, cost);
-            balance.FreeBalance -= free;
-            balance.PaidBalance -= cost - free;
-            tx.Put(balance);
-        }
+        Inventory.ConsumeJewels(tx, cost);
         work.SkipCount = today + 1;
         work.LastSkippedTime = tx.Now.ToUnixTimeMilliseconds();
         return new WorkSkipResponse { FinishResult = Complete(tx, work) };
@@ -201,6 +190,6 @@ public sealed class Work(MasterStore master, Random random)
 
     private static int DearnessLevel(UserTransaction tx, string characterId)
     {
-        return tx.All<UserDearnessStory>().Where(s => s.CharacterId == characterId).Select(s => s.DearnessLevel).DefaultIfEmpty(0).Max();
+        return Progression.BondLevel(tx, characterId);
     }
 }

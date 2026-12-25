@@ -31,9 +31,11 @@ public static class Progression
         }
     }
 
+    public static bool IsReached(UserDearnessStory story) => story.SatisfyDearnessProduceConditionSet || story.Read;
+
     public static int BondLevel(UserTransaction tx, string characterId)
     {
-        return tx.All<UserDearnessStory>().Where(s => s.CharacterId == characterId).Select(s => s.DearnessLevel).DefaultIfEmpty(0).Max();
+        return tx.All<UserDearnessStory>().Where(s => s.CharacterId == characterId && IsReached(s)).Select(s => s.DearnessLevel).DefaultIfEmpty(0).Max();
     }
 
     public static int MaxBondLevel(MasterStore master, string characterId)
@@ -68,7 +70,17 @@ public static class Progression
         tx.Put(character);
         foreach (var story in tx.All<UserDearnessStory>().Where(s => s.CharacterId == characterId && s.DearnessLevel > level).ToList())
         {
-            tx.Delete(story);
+            if (story.ItemUnlocked)
+            {
+                story.SatisfyDearnessProduceConditionSet = false;
+                story.Read = false;
+                story.ReadTime = 0;
+                tx.Put(story);
+            }
+            else
+            {
+                tx.Delete(story);
+            }
         }
         var newlyRead = new List<int>();
         for (var n = 1; n <= level; n++)
@@ -101,7 +113,7 @@ public static class Progression
 
     public static void SyncTrueEnds(UserTransaction tx, MasterStore master)
     {
-        var levels = tx.All<UserDearnessStory>().GroupBy(s => s.CharacterId).ToDictionary(g => g.Key, g => g.Max(s => s.DearnessLevel), StringComparer.Ordinal);
+        var levels = tx.All<UserDearnessStory>().Where(IsReached).GroupBy(s => s.CharacterId).ToDictionary(g => g.Key, g => g.Max(s => s.DearnessLevel), StringComparer.Ordinal);
         foreach (var bond in master.All<Master.CharacterDearnessLevel>().Where(d => d.TrueEndAchievementProduceType != ProduceType.Unknown && levels.GetValueOrDefault(d.CharacterId) >= d.DearnessLevel))
         {
             var character = tx.Find<UserCharacter>(bond.CharacterId) ?? new UserCharacter { CharacterId = bond.CharacterId };

@@ -79,6 +79,13 @@ public sealed class ReplayStore
         return responses;
     }
 
+    public IReadOnlyList<(IMessage Request, IMessage Response)> Exchanges(string path)
+    {
+        return _exchanges.TryGetValue(path, out var exchanges) ? exchanges : [];
+    }
+
+    public IEnumerable<IMessage> Responses() => _history.Values.SelectMany(h => h);
+
     public IReadOnlyList<IMessage> Every(string path)
     {
         return _history.TryGetValue(path, out var history) ? history : [];

@@ -118,7 +118,7 @@ public static class Rentals
         }
     }
 
-    private static Common.SimpleProfile Profile() => new() { PublicUserId = PublicUserId, Name = "Misuzu", Level = 99, Comment = "よろしくお願いします！" };
+    public static Common.SimpleProfile Profile() => new() { PublicUserId = PublicUserId, Name = "Misuzu", Level = 99, Comment = "よろしくお願いします！" };
 
     private static int Seed(string text) => BitConverter.ToInt32(MD5.HashData(Encoding.UTF8.GetBytes(text)), 0);
 

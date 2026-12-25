@@ -4,16 +4,33 @@ using Campus.Common.Proto.Client.Enums;
 using Campus.Common.Proto.Client.Transaction;
 using Misuzu.Server.State;
 using Common = Campus.Common.Proto.Client.Common;
+using Master = Campus.Common.Proto.Client.Master;
 
 namespace Misuzu.Server.Produce;
 
 public static class ProduceHistories
 {
     private const string Table = "ProduceHistory";
+    private const int SupportCardSlots = 6;
 
     public static void Save(ProduceRun run, Common.Memory memory)
     {
         run.Transaction.PutLocal(Table, Build(run, memory), memory.UserMemoryId);
+    }
+
+    public static IReadOnlyList<Common.ProduceHistory> All(UserTransaction tx) => tx.AllLocal<Common.ProduceHistory>(Table);
+
+    public static ProduceListLatestHistoryResponse Latest(UserTransaction tx, MasterStore master, ReplayStore replay, ProduceListLatestHistoryRequest request)
+    {
+        var response = new ProduceListLatestHistoryResponse();
+        var profile = ProfileHandlers.Simple(tx, replay, master);
+        response.Histories.AddRange(All(tx)
+            .Where(h => h.ProduceId == request.ProduceId && h.IdolCardId == request.IdolCardId && h.Memory is not null)
+            .Where(h => h.ProducerLevel >= request.ProducerLevelMin && (request.ProducerLevelMax == 0 || h.ProducerLevel <= request.ProducerLevelMax))
+            .Where(h => h.IsHighScoreRush == request.IsHighScoreRush && (h.ResearchId.Length > 0) == request.IsResearch)
+            .OrderByDescending(h => h.ClearedTime)
+            .Select(h => new ProduceListLatestHistoryResponse.Types.History { ProduceHistory = h, Profile = profile }));
+        return response;
     }
 
     private static Common.ProduceHistory? Pending(UserTransaction tx, MasterStore master, string userMemoryId)
@@ -72,16 +89,42 @@ public static class ProduceHistories
         return history;
     }
 
-    public static void MarkMissing(UserTransaction tx, ReplayStore replay)
+    public static void MarkMissing(UserTransaction tx, MasterStore master, ReplayStore replay)
     {
+        RestoreLives(tx, master);
         var recorded = replay.Every("/client.api.Produce/History").OfType<ProduceHistoryResponse>()
             .Select(r => r.ProduceHistory?.Memory?.UserMemoryId ?? "")
             .ToHashSet(StringComparer.Ordinal);
-        foreach (var memory in tx.All<UserMemory>().Where(m => !m.NoProduceHistory).ToList())
+        foreach (var memory in tx.All<UserMemory>().Where(m => !m.NoProduceHistory && m.MusicId.Length == 0).ToList())
         {
             if (!recorded.Contains(memory.UserMemoryId) && tx.FindLocal<Common.ProduceHistory>(Table, memory.UserMemoryId) is null)
             {
                 memory.NoProduceHistory = true;
+                tx.Put(memory);
+            }
+        }
+    }
+
+    private static void RestoreLives(UserTransaction tx, MasterStore master)
+    {
+        foreach (var memory in tx.All<UserMemory>().Where(m => m.MusicId.Length > 0 ? m.NoProduceHistory : !m.NoProduceHistory && m.EndingLiveType != ProduceLiveType.Unknown).ToList())
+        {
+            if (memory.MusicId.Length > 0)
+            {
+                memory.NoProduceHistory = false;
+                tx.Put(memory);
+                continue;
+            }
+            if (tx.FindLocal<Common.ProduceHistory>(Table, memory.UserMemoryId) is null || master.All<Master.ProduceGroup>().FirstOrDefault(g => g.ProduceIds.Contains(memory.ProduceId)) is not { } group)
+            {
+                continue;
+            }
+            var progress = new UserProduceProgress { ProduceGroupId = group.Id, ProduceId = memory.ProduceId, CharacterId = memory.CharacterId, IdolCardId = memory.IdolCardId, IdolCardSkinId = memory.IdolCardSkinId, LiveType = memory.EndingLiveType };
+            ProduceLives.Prepare(tx, master, progress);
+            if (ProduceLives.Played(master, progress) is { } live)
+            {
+                memory.MusicId = live.MusicId;
+                memory.ProduceLiveType = live.Type;
                 tx.Put(memory);
             }
         }
@@ -120,7 +163,13 @@ public static class ProduceHistories
             Memory = MessageCopy.ByName(memory, new Common.Memory()),
         };
         history.ProduceCards.AddRange(memory.ExamBattleProduceCards.Select(c => new Common.ProduceHistory.Types.DeckProduceCard { ProduceCard = c.Clone() }));
+        if (history.ProduceCards.Count == 0 && master.Find<Master.IdolCard>(memory.IdolCardId) is { ProduceCardId.Length: > 0 } idolCard)
+        {
+            history.ProduceCards.Add(new Common.ProduceHistory.Types.DeckProduceCard { ProduceCard = new Common.ProduceCard { Id = idolCard.ProduceCardId } });
+        }
         history.ProduceItemIds.AddRange(memory.ExamBattleProduceItemIds);
+        history.DeckSupportCards.AddRange(master.All<Master.SupportCard>().OrderBy(c => c.Rarity).ThenBy(c => c.Id, StringComparer.Ordinal).Take(SupportCardSlots)
+            .Select(c => new Common.ProduceHistory.Types.DeckSupportCard { Id = c.Id, Level = 1 }));
         return new ProduceHistoryResponse { ProduceHistory = history };
     }
 }

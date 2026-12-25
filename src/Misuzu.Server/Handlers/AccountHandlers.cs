@@ -93,6 +93,28 @@ public static class AccountHandlers
             return null;
         });
 
+        dispatcher.Map<MemoryUpdateResearchFavoriteRequest>("/client.api.Memory/UpdateResearchFavorite", (request, tx) =>
+        {
+            var memory = RequireMemory(tx, request.UserMemoryId);
+            memory.IsResearchFavorite = request.IsResearchFavorite;
+            tx.Put(memory);
+            return null;
+        });
+
+        dispatcher.Map<MemoryReshootingRequest>("/client.api.Memory/Reshooting", (request, tx) =>
+        {
+            var memory = RequireMemory(tx, request.UserMemoryId);
+            if (memory.IsProtected)
+            {
+                throw GameErrorException.Invalid($"memory {memory.UserMemoryId} is protected");
+            }
+            memory.ReshootingCount++;
+            memory.ImagePath = PhotoStorage.MemoryPath(tx.Single<User>().PublicUserId, $"{memory.UserMemoryId}_{memory.ReshootingCount}");
+            memory.AssetId = "";
+            tx.Put(memory);
+            return null;
+        });
+
         dispatcher.Map<MemoryInheritRequest>("/client.api.Memory/Inherit", (request, tx) =>
         {
             if (tx.Single<UserMemoryInherit>().UserMemoryId.Length > 0)

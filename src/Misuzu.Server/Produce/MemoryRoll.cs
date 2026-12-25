@@ -64,6 +64,7 @@ public static class MemoryRoll
             Dance = p.Dance,
             Visual = p.Visual,
             Stamina = p.MaxStamina,
+            IsPrimaStella = p.IsPrimaStella,
             IsHighScoreRush = RushRun.Is(run),
         };
         if (defaultImage && p.IsFailedProduce)
@@ -156,13 +157,13 @@ public static class MemoryRoll
 
     private static bool IsIdolCardOf(ProduceRun run, UserProduceProgressProduceCard card)
     {
-        return run.Master.Find<Master.ProduceCard>(card.ProduceCardId, card.UpgradeCount) is { OriginIdolCardId.Length: > 0 };
+        return run.Master.Find<Master.ProduceCard>(card.ProduceCardId, card.UpgradeCount) is { } master && (master.OriginIdolCardId.Length > 0 || master.OriginPrimaStellaIdolCardId.Length > 0);
     }
 
     private static bool CanInherit(ProduceRun run, string itemId)
     {
         return run.Master.Find<Master.ProduceItem>(itemId) is not { } item
-            || (!item.IsHighScoreRush && !item.IsChallenge && (item.OriginIdolCardId.Length == 0 || item.OriginIdolCardId == run.Progress.IdolCardId));
+            || (item.IsExamEffect && !item.IsHighScoreRush && !item.IsChallenge && (item.OriginIdolCardId.Length == 0 || item.OriginIdolCardId == run.Progress.IdolCardId));
     }
 
     private static ProduceCardRarity Rarity(ProduceRun run, UserProduceProgressProduceCard card)

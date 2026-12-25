@@ -51,7 +51,7 @@ public static class ProduceStarter
             IdolCardSkinId = ownedCard.IdolCardSkinId.Length > 0 ? ownedCard.IdolCardSkinId : idolCard.OriginalIdolCardSkinId,
             IdolCardLevelLimitRank = ownedCard.LevelLimitRank,
             IdolCardPotentialRank = ownedCard.PotentialRank,
-            StartDearnessLevel = DearnessLevel(tx, idolCard.CharacterId),
+            StartDearnessLevel = Progression.BondLevel(tx, idolCard.CharacterId),
             Status = ProduceProgressStatus.OpeningAdv,
             ProduceNavigationNormalNumber = 1,
             ProduceNavigationAuditionNumber = NavigationNumber(master, produce.ProduceNavigationAuditionId, random),
@@ -61,6 +61,7 @@ public static class ProduceStarter
             ProduceCardRemainSelectRerollCount = 1,
             HiddenProduceCardExclude = true,
             HiddenShopReroll = true,
+            IsPrimaStella = ownedCard.PrimaStellaUpgradedTime > 0,
             IsChangeCostumeProduce = request.IsChangeCostumeProduce,
             IsChangeCostumeLive = request.IsChangeCostumeLive,
             IsChangeCostumeTraining = request.IsChangeCostumeTraining,
@@ -71,6 +72,11 @@ public static class ProduceStarter
             progress.IdolCardSkinId = selection.IdolCardSkinId.Length > 0 ? selection.IdolCardSkinId : progress.IdolCardSkinId;
             progress.StartDearnessLevel = selection.StartDearnessLevel;
         }
+        progress.ChangeCostumeLiveUnitCharacterIds.AddRange(request.ChangeCostumeLiveUnitCharacterIds);
+        progress.ChangeCostumeTrainingUnitCharacterIds.AddRange(request.ChangeCostumeTrainingUnitCharacterIds);
+        progress.LiveAdditionalAssetNumbers.AddRange(request.LiveAdditionalAssetNumbers);
+        progress.ProduceCardSkins.AddRange(Cards.CardSkins.For(tx, idolCard.CharacterId).Select(s => new UserProduceProgress.Types.ProduceCardSkin { ProduceCardId = s.CardId, ProduceCardSkinId = s.SkinId }));
+        ProduceLives.Prepare(tx, master, progress);
         progress.ProduceBoostItemIds.AddRange(request.ProduceBoostItemIds);
         progress.TrueEndProduceTypes.AddRange(userCharacter.TrueEndProduceTypes);
         foreach (var clearGroup in master.All<Master.ProduceGroup>())
@@ -98,6 +104,8 @@ public static class ProduceStarter
                 progress.ProduceItems.Add(new UserProduceProgress.Types.ProduceItem { ProduceItemId = itemId });
             }
         }
+        var easyItems = EasyMode.Items(tx, master, group, produce, idolCard.CharacterId, progress.StartDearnessLevel);
+        progress.ProduceItems.AddRange(easyItems.Select(id => new UserProduceProgress.Types.ProduceItem { ProduceItemId = id }));
         RushRun.Clear(tx);
         if (request.IsHighScoreRush)
         {
@@ -105,6 +113,11 @@ public static class ProduceStarter
         }
         AddCharacterSkills(master, progress, idolCard.CharacterId);
         AddIdolCardSkills(master, progress, idolCard, ownedCard);
+        if (progress.IsPrimaStella && produce.ProduceSplitType == ProduceSplitType.Final)
+        {
+            progress.IdolCardProduceSkills.AddRange(master.All<Master.IdolCardPrimaStellaProduceSkill>().Where(s => s.Id == idolCard.IdolCardPrimaStellaProduceSkillId).OrderBy(s => s.Order)
+                .Select(s => new UserProduceProgress.Types.ProduceSkill { Id = s.ProduceSkillId, Level = s.ProduceSkillLevel }));
+        }
 
         tx.DeleteLocal("ProduceShopDiscount", "p_card_search-deck_all");
         var run = new ProduceRun(tx, master, random, progress);
@@ -122,11 +135,22 @@ public static class ProduceStarter
             run.SetMemories(SelectionSlots(selection));
         }
 
+        var upgradeEventCards = EasyMode.UpgradeSupportEventCards(tx, master);
+        foreach (var support in run.SupportCards)
+        {
+            support.EventProduceCardUpgrade = upgradeEventCards;
+        }
         progress.MaxStamina = progress.Stamina;
         SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.ProduceStart), logger);
+        var firedEasyItems = progress.ProduceItems.Where(i => easyItems.Contains(i.ProduceItemId)).ToList();
         if (selection is not null)
         {
             RestoreSelection(run, selection);
+            foreach (var item in progress.ProduceItems.Where(i => EasyMode.IsEasy(master, i.ProduceItemId)).ToList())
+            {
+                progress.ProduceItems.Remove(item);
+            }
+            progress.ProduceItems.AddRange(firedEasyItems);
             RushRun.RestoreItems(run);
             GrowthPanels.ApplyLevelChanges(run, selection);
         }
@@ -172,6 +196,7 @@ public static class ProduceStarter
         };
         response.EffectResults.AddRange(run.EffectResults);
         tx.PutLocal("ProduceSession", new ProduceStartResponse { ProduceUuid = response.ProduceUuid, DeviceProduceUuid = response.DeviceProduceUuid }, "current");
+        tx.PutLocal("ProduceSession", new Google.Protobuf.WellKnownTypes.StringValue { Value = request.ClientProduceUuid }, "client");
         return response;
     }
 
@@ -232,11 +257,16 @@ public static class ProduceStarter
         }
     }
 
+    private static bool IsLegend(ProduceRun run, UserProduceProgressProduceCard card)
+    {
+        return run.Master.Find<Master.ProduceCard>(card.ProduceCardId, card.UpgradeCount) is { } master && master.OriginPrimaStellaIdolCardId == run.Progress.IdolCardId;
+    }
+
     private static void RestoreSelection(ProduceRun run, Common.SelectionMemory selection)
     {
         var p = run.Progress;
         run.EffectResults.Clear();
-        foreach (var extra in run.Deck.Where(c => c.Number > selection.ProduceCards.Count).ToList())
+        foreach (var extra in run.Deck.Where(c => c.Number > selection.ProduceCards.Count && !IsLegend(run, c)).ToList())
         {
             run.Transaction.Delete(extra);
             run.Deck.Remove(extra);
@@ -290,6 +320,7 @@ public static class ProduceStarter
                 support.ProduceSkillTriggerCounts[i] = support.ProduceSkills[i].TriggerCount;
             }
         }
+        SupportUpgrades.Apply(run);
         foreach (var slot in run.Memories)
         {
             var saved = selection.Memories.FirstOrDefault(m => m.Number == slot.Number);
@@ -525,10 +556,5 @@ public static class ProduceStarter
     public static int ProducerLevel(MasterStore master, long exp)
     {
         return master.All<Master.ProducerLevel>().Where(l => l.TotalExp <= exp).Select(l => l.Level).DefaultIfEmpty(1).Max();
-    }
-
-    private static int DearnessLevel(UserTransaction tx, string characterId)
-    {
-        return tx.All<UserDearnessStory>().Where(s => s.CharacterId == characterId).Select(s => s.DearnessLevel).DefaultIfEmpty(0).Max();
     }
 }

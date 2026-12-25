@@ -91,6 +91,7 @@ public static class RefineStarter
             MaxStamina = memory.Stamina,
         };
         progress.RefineExcludeProduceCardIds.AddRange(season.ExcludeProduceCardIds);
+        progress.ProduceCardSkins.AddRange(Cards.CardSkins.For(tx, memory.CharacterId).Select(s => new UserRefineProgress.Types.ProduceCardSkin { ProduceCardId = s.CardId, ProduceCardSkinId = s.SkinId }));
         progress.ConvertProduceCardIds.AddRange(conversions.Select(c => c.AfterProduceCardId));
         progress.VariantProduceCards.AddRange((deck?.VariantProduceCards ?? []).Where(c => !Dropped(c.Id)));
         progress.ProduceItems.AddRange(memory.ExamBattleProduceItemIds.Select(id => new UserRefineProgress.Types.ProduceItem { ProduceItemId = id }));

@@ -93,17 +93,22 @@ var gacha = new Misuzu.Server.Cards.Gacha(master, replay, collection, Random.Sha
 var scoreRush = new Misuzu.Server.Daily.ScoreRush(replay, master);
 var coinGacha = new Misuzu.Server.Cards.CoinGacha(master, replay, collection, scoreRush, Random.Shared);
 var refineSeasons = new Misuzu.Server.Refine.RefineSeasons(master, replay);
-RefineHandlers.Register(dispatcher, master, replay, refineSeasons, options.ProduceRandomSeed is { } refineSeed ? new Random(refineSeed) : Random.Shared);
 var contestTeams = new Misuzu.Server.Contests.ContestTeams(master, refineSeasons.AppVersion, refineSeasons.MasterVersion);
 var contestRivals = new Misuzu.Server.Contests.ContestRivals(replay, contestTeams);
-ProfileHandlers.Register(dispatcher, replay, master, contestRivals);
+var players = new Misuzu.Server.Social.PlayerDirectory(replay, master, contestRivals);
+var friends = new Misuzu.Server.Social.Friends(master, replay, players);
+ProfileHandlers.Register(dispatcher, replay, master, friends);
+SocialHandlers.Register(dispatcher, replay, friends);
+var producerRankings = new Misuzu.Server.Social.ProducerRankings(master, replay, players);
+ProducerRankingHandlers.Register(dispatcher, producerRankings);
+RefineHandlers.Register(dispatcher, master, replay, refineSeasons, friends, options.ProduceRandomSeed is { } refineSeed ? new Random(refineSeed) : Random.Shared);
 var contest = new Misuzu.Server.Contests.Contest(master, replay, new Misuzu.Server.Contests.ContestSeasons(master), contestTeams, contestRivals, Random.Shared);
 DailyHandlers.Register(dispatcher, master, replay, gacha, scoreRush, collection, refineSeasons, contest, options.OwnEverything);
-ContestHandlers.Register(dispatcher, contest);
+ContestHandlers.Register(dispatcher, contest, friends);
 ScoreRushHandlers.Register(dispatcher, scoreRush, coinGacha);
-var missions = new Misuzu.Server.Daily.Missions(master, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Missions"));
+var missions = new Misuzu.Server.Daily.Missions(master, friends, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Missions"));
 var photos = new Misuzu.Server.State.PhotoStorage(Path.Combine(Path.GetDirectoryName(app.Services.GetRequiredService<LocalAccount>().DatabasePath)!, "storage"), app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.State.PhotoStorage>());
-var idolRoad = new Misuzu.Server.Road.IdolRoad(master, replay, missions, Random.Shared);
+var idolRoad = new Misuzu.Server.Road.IdolRoad(master, replay, missions, producerRankings, Random.Shared);
 var admin = new Misuzu.Server.Admin.AdminApi(app.Services.GetRequiredService<LocalAccount>(), master, collection, missions, idolRoad, contest, app.Services.GetRequiredService<SessionKick>(), options, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.Admin.AdminApi>());
 CardHandlers.Register(dispatcher, master);
 GashaHandlers.Register(dispatcher, gacha, coinGacha);
@@ -112,11 +117,13 @@ TowerHandlers.Register(dispatcher, idolRoad);
 PhotoHandlers.Register(dispatcher, master, photos);
 BondHandlers.Register(dispatcher, master, missions);
 CollectionHandlers.Register(dispatcher, master);
+ItemHandlers.Register(dispatcher, master, replay, collection, missions);
+PreferenceHandlers.Register(dispatcher, master);
 ExchangeHandlers.Register(dispatcher, new Misuzu.Server.Daily.Exchanges(master, replay, collection));
 dispatcher.Map<Google.Protobuf.WellKnownTypes.Empty>("/client.api.Seminar/ListExam", (_, _) => new Campus.Common.Proto.Client.Api.SeminarListExamResponse());
 if (options.ProduceEnabled)
 {
-    ProduceHandlers.Register(dispatcher, master, replay, scoreRush, options.ProduceRandomSeed is { } seed ? new Random(seed) : Random.Shared, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Produce"));
+    ProduceHandlers.Register(dispatcher, master, replay, scoreRush, friends, producerRankings, options.ProduceRandomSeed is { } seed ? new Random(seed) : Random.Shared, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Produce"));
 }
 
 using (var seed = await app.Services.GetRequiredService<LocalAccount>().BeginAsync())

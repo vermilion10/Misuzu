@@ -14,7 +14,15 @@ public static class BondHandlers
             var story = tx.Find<UserDearnessStory>(request.CharacterId, request.DearnessLevel)
                 ?? throw GameErrorException.NotFound($"bond story {request.CharacterId} {request.DearnessLevel}");
             var response = new StoryReadDearnessStoryResponse { CharacterId = request.CharacterId, BeforeDearnessLevel = ReadLevel(tx, request.CharacterId) };
-            if (!story.Read)
+            if (story.ItemUnlocked && !Progression.IsReached(story))
+            {
+                if (!story.ItemRead)
+                {
+                    story.ItemRead = true;
+                    tx.Put(story);
+                }
+            }
+            else if (!story.Read)
             {
                 story.Read = true;
                 story.ReadTime = tx.Now.ToUnixTimeMilliseconds();

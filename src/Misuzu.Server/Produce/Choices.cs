@@ -34,7 +34,7 @@ public static class Choices
             case ProduceEffectType.ProduceReward when IsChoice(effect):
             {
                 var offered = effect.ProduceRewards
-                    .Select(r => new UserProduceProgressEffect.Types.Reward { ResourceType = r.ResourceType, ResourceId = r.ResourceId, ResourceLevel = r.ResourceLevel, Quantity = 1 })
+                    .Select(r => new UserProduceProgressEffect.Types.Reward { ResourceType = r.ResourceType, ResourceId = r.ResourceId, ResourceLevel = EventLevel(run, origin, r.ResourceType, r.ResourceId, r.ResourceLevel), Quantity = 1 })
                     .ToList();
                 if (effect.Id.Contains("card_set-legend", StringComparison.Ordinal))
                 {
@@ -54,10 +54,11 @@ public static class Choices
             case ProduceEffectType.ProduceReward:
                 foreach (var reward in effect.ProduceRewards)
                 {
-                    Provide(run, result, new UserProduceProgressEffect.Types.Reward { ResourceType = reward.ResourceType, ResourceId = reward.ResourceId, ResourceLevel = reward.ResourceLevel, Quantity = Math.Max(1, result.EffectValue) });
+                    Provide(run, result, new UserProduceProgressEffect.Types.Reward { ResourceType = reward.ResourceType, ResourceId = reward.ResourceId, ResourceLevel = EventLevel(run, origin, reward.ResourceType, reward.ResourceId, reward.ResourceLevel), Quantity = Math.Max(1, result.EffectValue) });
                 }
                 if (effect.ProduceRewards.Count == 0 && ParseRewardId(effect.Id) is { } parsed)
                 {
+                    parsed.ResourceLevel = EventLevel(run, origin, parsed.ResourceType, parsed.ResourceId, parsed.ResourceLevel);
                     Provide(run, result, parsed);
                 }
                 result.EffectValue = 0;
@@ -131,6 +132,13 @@ public static class Choices
             default:
                 return false;
         }
+    }
+
+    private static int EventLevel(ProduceRun run, ProduceTriggerOrigin origin, ProduceResourceType type, string cardId, int level)
+    {
+        return level == 0 && type == ProduceResourceType.ProduceCard && origin.OriginType == ProduceTriggerOriginType.Event
+            && run.SupportCards.Any(s => s.EventProduceCardUpgrade && origin.OriginOwnerId.StartsWith($"event-detail-{s.SupportCardId}-", StringComparison.Ordinal))
+            && run.Master.Find<Master.ProduceCard>(cardId, 1) is not null ? 1 : level;
     }
 
     public static void ChangeUpgrade(ProduceRun run, Master.ProduceEffect effect, ProduceEffectResult result)

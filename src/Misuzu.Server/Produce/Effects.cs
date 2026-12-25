@@ -152,7 +152,6 @@ public static class Effects
                 if (support is not null) support.EventProbabilityUpPermyriad += value;
                 break;
             case ProduceEffectType.SupportCardProduceCardUpgradeProbabilityUp:
-                if (support is not null) support.EventProduceCardUpgrade = value > 0;
                 break;
             default:
                 logger?.LogWarning("Produce effect type {Type} ({Effect}) is not implemented yet", effect.ProduceEffectType, effect.Id);

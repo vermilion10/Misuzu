@@ -192,18 +192,8 @@ public sealed class Exchanges(MasterStore master, ReplayStore replay, Collection
                 Inventory.Consume(tx, id, amount);
                 break;
             case ResourceType.JewelTotal or ResourceType.Unknown:
-            {
-                var balance = tx.Single<UserBalance>();
-                if ((long)balance.FreeBalance + balance.PaidBalance < amount)
-                {
-                    throw GameErrorException.Invalid($"not enough jewels ({amount})");
-                }
-                var free = (int)Math.Min(balance.FreeBalance, amount);
-                balance.FreeBalance -= free;
-                balance.PaidBalance -= (int)(amount - free);
-                tx.Put(balance);
+                Inventory.ConsumeJewels(tx, amount);
                 break;
-            }
             default:
                 throw GameErrorException.Invalid($"exchange currency {type} is not supported");
         }

@@ -300,9 +300,11 @@ public sealed class ContestRivals
             MaxPvpRateUnitPower = team.Power,
             PvpRateGrade = _upper.Exists(u => u.Profile?.PublicUserId == publicUserId) ? PvpRateGrade._4 : PvpRateGrade._3,
         };
-        profile.ProduceRecords.AddRange(_records.Select(type => new ProfileGetResponse.Types.ProduceRecord { ProduceType = type }));
+        profile.ProduceRecords.AddRange(EmptyRecords());
         return profile;
     }
+
+    public IEnumerable<ProfileGetResponse.Types.ProduceRecord> EmptyRecords() => _records.Select(type => new ProfileGetResponse.Types.ProduceRecord { ProduceType = type });
 
     private sealed record Member(PvpRateUnitStageFormation.Types.Slot Slot, int Power);
 

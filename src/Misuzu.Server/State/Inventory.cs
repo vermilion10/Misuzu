@@ -6,6 +6,23 @@ namespace Misuzu.Server.State;
 
 public static class Inventory
 {
+    public static void ConsumeJewels(UserTransaction tx, long amount)
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+        var balance = tx.Single<UserBalance>();
+        if ((long)balance.FreeBalance + balance.PaidBalance < amount)
+        {
+            throw GameErrorException.Invalid($"not enough jewels ({amount})");
+        }
+        var free = (int)Math.Min(balance.FreeBalance, amount);
+        balance.FreeBalance -= free;
+        balance.PaidBalance -= (int)(amount - free);
+        tx.Put(balance);
+    }
+
     public static void Consume(UserTransaction tx, string itemId, long amount)
     {
         var now = tx.Now.ToUnixTimeMilliseconds();
@@ -81,7 +98,17 @@ public static class Grants
         return new Common.RewardResult { ResourceType = ResourceType.JewelTotal, Quantity = quantity, BeforeQuantity = before, AfterQuantity = before + quantity };
     }
 
-    public static bool CanGrant(ResourceType type) => type is ResourceType.Item or ResourceType.JewelTotal;
+    private static Common.RewardResult CardSkin(UserTransaction tx, string skinId)
+    {
+        var owned = tx.Find<UserProduceCardSkin>(skinId) is not null;
+        if (!owned)
+        {
+            tx.Put(new UserProduceCardSkin { ProduceCardSkinId = skinId });
+        }
+        return new Common.RewardResult { ResourceType = ResourceType.ProduceCardSkin, ResourceId = skinId, Quantity = 1, BeforeQuantity = owned ? 1 : 0, AfterQuantity = 1, IsNew = !owned };
+    }
+
+    public static bool CanGrant(ResourceType type) => type is ResourceType.Item or ResourceType.JewelTotal or ResourceType.ProduceCardSkin;
 
     public static Common.RewardResult Resource(UserTransaction tx, ResourceType type, string resourceId, int quantity)
     {
@@ -89,6 +116,7 @@ public static class Grants
         {
             ResourceType.Item => Item(tx, resourceId, quantity),
             ResourceType.JewelTotal => Jewel(tx, quantity),
+            ResourceType.ProduceCardSkin => CardSkin(tx, resourceId),
             _ => throw GameErrorException.Invalid($"cannot grant {type} {resourceId}"),
         };
     }

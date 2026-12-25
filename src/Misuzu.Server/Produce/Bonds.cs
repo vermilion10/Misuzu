@@ -17,7 +17,7 @@ public static partial class Bonds
     {
         var p = run.Progress;
         var tx = run.Transaction;
-        var unlocked = tx.All<UserDearnessStory>().Where(s => s.CharacterId == p.CharacterId).Select(s => s.DearnessLevel).DefaultIfEmpty(0).Max();
+        var unlocked = Progression.BondLevel(tx, p.CharacterId);
         var facts = new Facts(run, grade);
         var added = new List<int>();
         foreach (var level in run.Master.All<Master.CharacterDearnessLevel>().Where(d => d.CharacterId == p.CharacterId && d.DearnessLevel > unlocked).OrderBy(d => d.DearnessLevel))
@@ -26,7 +26,9 @@ public static partial class Bonds
             {
                 break;
             }
-            tx.Put(new UserDearnessStory { CharacterId = p.CharacterId, DearnessLevel = level.DearnessLevel, SatisfyDearnessProduceConditionSet = true });
+            var story = tx.Find<UserDearnessStory>(p.CharacterId, level.DearnessLevel) ?? new UserDearnessStory { CharacterId = p.CharacterId, DearnessLevel = level.DearnessLevel };
+            story.SatisfyDearnessProduceConditionSet = true;
+            tx.Put(story);
             added.Add(level.DearnessLevel);
         }
         if (finished && facts.Type == ProduceType.NextIdolAudition && facts.Cleared)

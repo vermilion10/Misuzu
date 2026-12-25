@@ -14,14 +14,14 @@ public static class ProfileHandlers
     private const string ProfileGet = "/client.api.Profile/Get";
     private const string MeishiList = "/client.api.Meishi/List";
 
-    public static void Register(GrpcDispatcher dispatcher, ReplayStore replay, MasterStore master, Contests.ContestRivals players)
+    public static void Register(GrpcDispatcher dispatcher, ReplayStore replay, MasterStore master, Social.Friends friends)
     {
         dispatcher.Map<ProfileGetRequest>(ProfileGet, (request, tx) =>
         {
             var context = new CardContext(tx, replay, master);
             if (!context.IsSelf(request.PublicUserId))
             {
-                return replay.FindExact(ProfileGet, request) is null && players.Profile(request.PublicUserId) is { } player ? player : Replayed(replay, ProfileGet, request);
+                return friends.Profile(tx, request.PublicUserId);
             }
             return BuildProfile(context);
         });
@@ -31,7 +31,7 @@ public static class ProfileHandlers
             var context = new CardContext(tx, replay, master);
             if (!context.IsSelf(request.PublicUserId))
             {
-                return replay.FindExact("/client.api.Meishi/Get", request) is null && players.Profile(request.PublicUserId) is { } player ? new MeishiGetResponse { Meishi = player.Meishi } : Replayed(replay, "/client.api.Meishi/Get", request);
+                return friends.Card(tx, request.PublicUserId);
             }
             return new MeishiGetResponse { Meishi = context.Render(tx.Single<UserProfile>().SelectedMeishiNumber)?.Meishi };
         });
@@ -41,7 +41,9 @@ public static class ProfileHandlers
             var context = new CardContext(tx, replay, master);
             if (!context.IsSelf(request.PublicUserId))
             {
-                return Replayed(replay, "/client.api.Meishi/GetDetail", request);
+                return replay.FindExact("/client.api.Meishi/GetDetail", request) is MeishiGetDetailResponse recorded
+                    ? new MeishiGetDetailResponse { Meishi = recorded.Meishi }
+                    : new MeishiGetDetailResponse { Meishi = friends.Card(tx, request.PublicUserId).Meishi };
             }
             var card = context.Render(request.Number) ?? throw GameErrorException.NotFound($"meishi {request.Number}");
             return new MeishiGetDetailResponse { Meishi = card.Meishi };
@@ -89,6 +91,10 @@ public static class ProfileHandlers
                 throw GameErrorException.Invalid($"meishi {request.Number} is selected");
             }
             tx.Delete(meishi);
+            foreach (var movie in tx.All<UserMovie>().Where(m => m.MeishiNumber == request.Number).ToList())
+            {
+                tx.Delete(movie);
+            }
             tx.DeleteLocal(LayoutTable, request.Number);
             return null;
         });
@@ -113,10 +119,22 @@ public static class ProfileHandlers
         return seeded;
     }
 
-    private static IMessage? Replayed(ReplayStore replay, string path, IMessage request)
+    public static void SetCardImage(UserTransaction tx, int number, string imageId)
     {
-        return replay.Find(path, request) is { } recorded ? recorded.Descriptor.Parser.ParseFrom(recorded.ToByteString()) : null;
+        if (tx.Find<UserMeishi>(number) is not { } row)
+        {
+            return;
+        }
+        row.ImagePath = CardImagePath(tx.Single<User>().PublicUserId, number, imageId);
+        tx.Put(row);
+        if (tx.FindLocal<MeishiListResponse.Types.MeishiInfo>(LayoutTable, number) is { Meishi: not null } layout)
+        {
+            layout.Meishi.ImagePath = row.ImagePath;
+            tx.PutLocal(LayoutTable, layout, number);
+        }
     }
+
+    private static string CardImagePath(string publicUserId, int number, string imageId) => $"meishi/{publicUserId}/{number}/{imageId}.jpg";
 
     public static Common.SimpleProfile Simple(UserTransaction tx, ReplayStore replay, MasterStore master)
     {
@@ -182,7 +200,7 @@ public static class ProfileHandlers
                 AfterIdolCardSkinId = source.AfterIdolCardSkinId,
             },
             Timeline = request.Timeline,
-            ImagePath = request.MeishiImageId.Length > 0 ? $"meishi/{publicUserId}/{request.Number}/{request.MeishiImageId}.jpg" : "",
+            ImagePath = request.MeishiImageId.Length > 0 ? CardImagePath(publicUserId, request.Number, request.MeishiImageId) : "",
         };
         foreach (var item in request.Objects)
         {

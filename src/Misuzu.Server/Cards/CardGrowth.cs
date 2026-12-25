@@ -102,6 +102,22 @@ public sealed class CardGrowth(MasterStore master)
         tx.Put(card);
     }
 
+    public void UpgradePrimaStella(UserTransaction tx, string idolCardId)
+    {
+        var card = RequireIdolCard(tx, idolCardId);
+        var definition = master.Get<Master.IdolCard>(idolCardId);
+        var setting = master.All<Master.Setting>().First();
+        var bond = tx.All<UserDearnessStory>().Where(s => s.CharacterId == definition.CharacterId && s.Read).Select(s => s.DearnessLevel).DefaultIfEmpty(0).Max();
+        if (definition.PrimaStellaConsumptionSetId.Length == 0 || card.PrimaStellaUpgradedTime > 0 || (int)card.LevelLimitRank < (int)setting.IdolCardPrimaStellaLevelLimitRank || bond < setting.IdolCardPrimaStellaDearnessLevel)
+        {
+            throw GameErrorException.Invalid($"idol card {idolCardId} cannot be upgraded (limit {card.LevelLimitRank}, bond {bond})");
+        }
+        ConsumeSet(tx, definition.PrimaStellaConsumptionSetId);
+        card.PrimaStellaUpgradedTime = tx.Now.ToUnixTimeMilliseconds();
+        tx.Put(card);
+        tx.MissionRefresh = true;
+    }
+
     public void ReleaseIdolCard(UserTransaction tx, string idolCardId)
     {
         tx.MissionRefresh = true;

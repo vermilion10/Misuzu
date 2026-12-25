@@ -94,6 +94,10 @@ public static class OpenLessons
     {
         var p = run.Progress;
         var kind = Kind(p.StepType) ?? throw GameErrorException.Invalid($"open lesson start during {p.StepType}");
+        if (p.InProgressStep && p.HasInterruptedBefore)
+        {
+            return (p.Stamina, p.Stamina);
+        }
         if (p.InProgressStep)
         {
             throw GameErrorException.Invalid("the lesson already started");

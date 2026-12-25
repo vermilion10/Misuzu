@@ -102,6 +102,8 @@ public static class SelectionMemories
             IdolCardLevelLimitRank = p.IdolCardLevelLimitRank,
             IdolCardPotentialRank = p.IdolCardPotentialRank,
             StartDearnessLevel = p.StartDearnessLevel,
+            IsPrimaStella = p.IsPrimaStella,
+            IsEasyMode = EasyMode.Is(run),
             Vocal = p.Vocal,
             Dance = p.Dance,
             Visual = p.Visual,

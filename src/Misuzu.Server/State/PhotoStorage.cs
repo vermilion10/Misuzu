@@ -7,7 +7,7 @@ public sealed partial class PhotoStorage(string root, ILogger<PhotoStorage> logg
 {
     public const string Prefix = "/v0/b/";
     private const string OfficialHost = "https://firebasestorage.googleapis.com";
-    private const long MaxUploadBytes = 32 * 1024 * 1024;
+    private const long MaxUploadBytes = 256 * 1024 * 1024;
     private static readonly HttpClient Official = new() { Timeout = TimeSpan.FromSeconds(20) };
 
     public string Root { get; } = Path.GetFullPath(root);
@@ -132,7 +132,7 @@ public sealed partial class PhotoStorage(string root, ILogger<PhotoStorage> logg
 
     private static string Thumbnail(string name) => name.EndsWith(".jpg", StringComparison.Ordinal) ? name[..^4] + "_t.jpg" : name + "_t";
 
-    private static string ContentType(string name) => name.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? "image/png" : "image/jpeg";
+    private static string ContentType(string name) => name.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? "image/png" : name.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase) ? "video/mp4" : "image/jpeg";
 
     private static Dictionary<string, string> Metadata(string bucket, string name, string file, string? contentType)
     {

@@ -93,7 +93,7 @@ public static class RefineRewards
             .Where(c => c.UpgradeCount == 0 && c.Rarity == rarity && (c.PlanType == ProducePlanType.Common || c.PlanType == run.Season.PlanType))
             .Where(c => c.Category is ProduceCardCategory.ActiveSkill or ProduceCardCategory.MentalSkill)
             .Where(c => !c.LibraryHidden && !c.IsLimited && !c.IsConversion && !c.IsInitial && !c.IsRestrict && !c.IsRefine)
-            .Where(c => c.OriginIdolCardId.Length == 0 && c.OriginSupportCardId.Length == 0 && c.OriginCharacterId.Length == 0)
+            .Where(c => c.OriginIdolCardId.Length == 0 && c.OriginSupportCardId.Length == 0 && c.OriginCharacterId.Length == 0 && c.OriginPrimaStellaIdolCardId.Length == 0)
             .Where(c => !run.Season.ExcludeProduceCardIds.Contains(c.Id))
             .Select(c => conversions.GetValueOrDefault(c.Id, c.Id))
             .Where(id => !run.Season.ExcludeProduceCardIds.Contains(id))

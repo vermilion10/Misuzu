@@ -10,7 +10,7 @@ using Master = Campus.Common.Proto.Client.Master;
 
 namespace Misuzu.Server.Road;
 
-public sealed partial class IdolRoad(MasterStore master, ReplayStore replay, Missions missions, Random random)
+public sealed partial class IdolRoad(MasterStore master, ReplayStore replay, Missions missions, Social.ProducerRankings rankings, Random random)
 {
     private const string FloorTable = "TowerFloor";
     private const string RunTable = "TowerRun";
@@ -205,6 +205,10 @@ public sealed partial class IdolRoad(MasterStore master, ReplayStore replay, Mis
             row.ClearLayerCount = Math.Max(row.ClearLayerCount, number);
             tx.Put(row);
             tx.MissionRefresh = true;
+        }
+        if (request.Result.Rank > 0 && Row(tx, tower).UserMemoryIds.FirstOrDefault() is { } memory)
+        {
+            response.ProducerRankingResult = rankings.FinishTower(tx, tower.Id, tower.CharacterId, number, tx.Find<UserMemory>(memory)?.IdolCardId ?? "", request.Result.Score);
         }
         return response;
     }

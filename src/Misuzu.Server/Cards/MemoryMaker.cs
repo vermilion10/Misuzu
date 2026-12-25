@@ -234,6 +234,7 @@ public sealed class MemoryMaker(MasterStore master, Random random)
             IdolCardLevelLimitRank = owned.LevelLimitRank,
             IdolCardPotentialRank = owned.PotentialRank,
             ProduceCardPhaseType = ProduceMemoryProduceCardPhaseType.ProduceStart,
+            IsPrimaStella = owned.PrimaStellaUpgradedTime > 0,
         };
     }
 
@@ -269,6 +270,7 @@ public sealed class MemoryMaker(MasterStore master, Random random)
             EndingLiveType = mode == Mode.Hif ? ProduceLiveType.E : ProduceLiveType.TrueEnd,
             ProduceLiveType = mode == Mode.Hif ? ProduceLiveType.E : ProduceLiveType.TrueEnd,
             LiveIdolCardSkinId = memory.IdolCardSkinId,
+            IsPrimaStella = memory.IsPrimaStella,
         };
         if (master.Find<Master.IdolCardSkin>(memory.IdolCardSkinId) is { } skin)
         {
@@ -400,7 +402,7 @@ public sealed class MemoryMaker(MasterStore master, Random random)
 
     private IEnumerable<Master.ProduceCard> ProduceCards(Master.IdolCard idol)
     {
-        return BaseCards().Where(c => c.OriginSupportCardId.Length == 0 && c.OriginIdolCardId.Length == 0 && Plan(c.PlanType, idol)
+        return BaseCards().Where(c => c.OriginSupportCardId.Length == 0 && c.OriginIdolCardId.Length == 0 && c.OriginPrimaStellaIdolCardId.Length == 0 && Plan(c.PlanType, idol)
             && c.Rarity is ProduceCardRarity.Ssr or ProduceCardRarity.Sr
             && !c.IsRestrict && !c.IsConversion && !c.IsInitial && !c.IsInitialDeckProduceCard && !c.IsLimited);
     }

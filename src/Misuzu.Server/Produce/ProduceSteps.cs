@@ -2,6 +2,7 @@ using Campus.Common.Proto.Client.Api;
 using Campus.Common.Proto.Client.Common;
 using Campus.Common.Proto.Client.Enums;
 using Campus.Common.Proto.Client.Transaction;
+using Google.Protobuf.WellKnownTypes;
 using Misuzu.Server.State;
 using Master = Campus.Common.Proto.Client.Master;
 
@@ -9,6 +10,8 @@ namespace Misuzu.Server.Produce;
 
 public sealed class ProduceSteps(MasterStore master, Random random, ILogger logger)
 {
+    private const string SessionTable = "ProduceSession";
+
     private ProduceRun Load(UserTransaction tx)
     {
         var run = new ProduceRun(tx, master, random) { Logger = logger };
@@ -16,6 +19,7 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         {
             throw GameErrorException.Invalid("no produce is in progress");
         }
+        run.Progress.IsInterrupted = false;
         return run;
     }
 
@@ -154,9 +158,13 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         var stepNumber = p.StepNumber + 1;
         var schedule = run.Transaction.All<UserProduceProgressSchedule>().FirstOrDefault(s => s.StepNumber == stepNumber)
             ?? throw GameErrorException.Invalid($"no step {stepNumber}");
-        if (!schedule.StepTypes.Contains(request.StepType))
+        if (request.StepType == ProduceStepType.Unknown ? !MustSkip(run, schedule) : !schedule.StepTypes.Contains(request.StepType))
         {
             throw GameErrorException.Invalid($"{request.StepType} is not offered at step {stepNumber}");
+        }
+        if (request.StepType == ProduceStepType.Refresh && run.Produce.MaxRefreshCount > 0 && Refreshes(run) >= run.Produce.MaxRefreshCount)
+        {
+            throw GameErrorException.Invalid("no refreshes left");
         }
         schedule.SelectedStepType = request.StepType;
         if (request.SelectNumber > 0)
@@ -226,6 +234,11 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         var run = Load(tx);
         var lesson = CurrentSelfLesson(run);
         var before = run.Progress.Stamina;
+        if (run.Progress.InProgressStep && run.Progress.HasInterruptedBefore)
+        {
+            run.SaveProgress();
+            return new ProduceStepSelfLessonStartResponse { BeforeStamina = before, AfterStamina = before };
+        }
         if (before < lesson.Stamina)
         {
             throw GameErrorException.Invalid($"stamina {before} is below {lesson.Stamina}");
@@ -475,6 +488,7 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         var run = Load(tx);
         RequireAudition(run);
         Audition.Start(run);
+        SupportUpgrades.Apply(run);
         run.SaveProgress();
         var response = new ProduceStepAuditionStartResponse();
         response.EffectResults.AddRange(run.EffectResults);
@@ -558,14 +572,15 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         return new ProduceRerollMemoryResponse();
     }
 
-    public ProduceResultResponse Result(UserTransaction tx, ProduceResultRequest request, Daily.ScoreRush scoreRush)
+    public ProduceResultResponse Result(UserTransaction tx, ProduceResultRequest request, Daily.ScoreRush scoreRush, Social.ProducerRankings? rankings = null)
     {
         var run = Load(tx);
         var rewards = ProduceFinish.Result(run, request);
         var selected = request.MemoryNumber == 0 ? run.Progress.ResultMemory : tx.All<UserProduceRerollMemory>().FirstOrDefault(r => r.Number == request.MemoryNumber)?.ResultMemory;
-        var highScore = scoreRush.Finish(tx, run.Progress, MemoryRoll.Grade(run, run.Progress.ProduceScore), request.IsMemoryExchanged ? "" : selected?.UserMemoryId ?? "");
+        var memoryId = request.IsMemoryExchanged ? "" : selected?.UserMemoryId ?? "";
+        var highScore = scoreRush.Finish(tx, run.Progress, MemoryRoll.Grade(run, run.Progress.ProduceScore), memoryId);
         run.SaveProgress();
-        var response = new ProduceResultResponse { HighScoreUpdateResult = highScore };
+        var response = new ProduceResultResponse { HighScoreUpdateResult = highScore, RecommendEasyMode = EasyMode.Recommend(run), ProducerRankingResult = rankings?.FinishProduce(tx, run.Progress, selected?.UserMemoryId ?? "") };
         response.RewardResults.AddRange(rewards);
         return response;
     }
@@ -589,6 +604,7 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
     public ProduceSaveResponse Save(UserTransaction tx, ProduceSaveRequest request)
     {
         var run = Load(tx);
+        run.Progress.IsInterrupted = true;
         run.SaveProgress();
         return new ProduceSaveResponse();
     }
@@ -600,7 +616,60 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         {
             return new ProduceCheckProgressResponse();
         }
-        return new ProduceCheckProgressResponse { IsCurrentProduce = true, IsInterrupted = true };
+        var stored = tx.FindLocal<ProduceStartResponse>(SessionTable, "current")?.DeviceProduceUuid ?? "";
+        if (stored.Length == 0 || request.DeviceProduceUuid == stored)
+        {
+            return new ProduceCheckProgressResponse { IsCurrentProduce = true, IsInterrupted = true };
+        }
+        if (request.ClientProduceUuid.Length > 0 && request.ClientProduceUuid == tx.FindLocal<StringValue>(SessionTable, "client")?.Value)
+        {
+            return new ProduceCheckProgressResponse { IsCurrentProduce = true, IsInterrupted = true, DeviceProduceUuid = stored };
+        }
+        return new ProduceCheckProgressResponse { IsInterrupted = true };
+    }
+
+    public ProduceRestartResponse Restart(UserTransaction tx)
+    {
+        var run = Load(tx);
+        var session = tx.FindLocal<ProduceStartResponse>(SessionTable, "current") ?? new ProduceStartResponse { ProduceUuid = Guid.NewGuid().ToString() };
+        session.DeviceProduceUuid = Guid.NewGuid().ToString();
+        tx.PutLocal(SessionTable, session, "current");
+        tx.DeleteLocal(SessionTable, "client");
+        run.Progress.HasInterruptedBefore = true;
+        run.SaveProgress();
+        return new ProduceRestartResponse { DeviceProduceUuid = session.DeviceProduceUuid };
+    }
+
+    public ProduceStepSkipResponse StepSkip(UserTransaction tx)
+    {
+        var run = Load(tx);
+        RequireStep(run, ProduceStepType.Unknown);
+        var before = run.Progress.Stamina;
+        run.ChangeStamina(run.Progress.MaxStamina * run.Setting.StepSkipStaminaRecoveryPermil / 1000);
+        EndStep(run);
+        run.SaveProgress();
+        return new ProduceStepSkipResponse { BeforeStamina = before, AfterStamina = run.Progress.Stamina };
+    }
+
+    private static int Refreshes(ProduceRun run)
+    {
+        return run.Transaction.All<UserProduceProgressSchedule>().Count(s => s.SelectedStepType == ProduceStepType.Refresh);
+    }
+
+    private bool MustSkip(ProduceRun run, UserProduceProgressSchedule schedule)
+    {
+        var offered = schedule.StepTypes.Where(t => t != ProduceStepType.Refresh).ToList();
+        return run.Produce.MaxRefreshCount > 0 && Refreshes(run) >= run.Produce.MaxRefreshCount && offered.Count > 0 && offered.All(t => LessonStamina(schedule, t) > run.Progress.Stamina);
+    }
+
+    private int LessonStamina(UserProduceProgressSchedule schedule, ProduceStepType type)
+    {
+        if (SelfLesson(type) is { } kind)
+        {
+            var id = LessonId(schedule, kind.Parameter, kind.Sp);
+            return master.All<Master.ProduceStepSelfLesson>().FirstOrDefault(l => l.Id == id)?.Stamina ?? 0;
+        }
+        return OpenLessons.Kind(type) is null ? 0 : master.All<Master.ProduceStepOpenLesson>().FirstOrDefault(l => l.Id == OpenLessons.LessonId(schedule, type))?.Stamina ?? 0;
     }
 
     public ProduceRetireResponse Retire(UserTransaction tx)
@@ -650,7 +719,13 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         var before = run.Progress.Stamina;
         SkillEngine.Fire(run, new TriggerContext(ProducePhaseType.StartRefresh), logger);
         var recovery = run.Progress.MaxStamina * run.Setting.RefreshStaminaRecoveryPermil / 1000;
+        var rested = run.Progress.Stamina;
         run.ChangeStamina(recovery);
+        if (tx.All<UserProduceProgressSchedule>().FirstOrDefault(s => s.StepNumber == run.Progress.StepNumber) is { } schedule)
+        {
+            schedule.RefreshStamina = run.Progress.Stamina - rested;
+            tx.Put(schedule);
+        }
         EndStep(run);
         run.SaveProgress();
         var response = new ProduceStepRefreshResponse { BeforeStamina = before, AfterStamina = run.Progress.Stamina };
@@ -711,6 +786,7 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
             throw GameErrorException.Invalid($"lesson start while {run.Progress.Status}");
         }
         LegendLessons.Start(run);
+        SupportUpgrades.Apply(run);
         run.SaveProgress();
         var response = new ProduceStepLessonStartResponse();
         response.EffectResults.AddRange(run.EffectResults);
@@ -761,7 +837,7 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
 
     private static bool SupportCardEventStep(ProduceStepType type)
     {
-        return type is not (ProduceStepType.Refresh or ProduceStepType.AuditionMid1 or ProduceStepType.AuditionMid2 or ProduceStepType.AuditionFinal or ProduceStepType.Shop);
+        return type is not (ProduceStepType.Unknown or ProduceStepType.Refresh or ProduceStepType.AuditionMid1 or ProduceStepType.AuditionMid2 or ProduceStepType.AuditionFinal or ProduceStepType.Shop);
     }
 
     private Master.ProduceStepSelfLesson CurrentSelfLesson(ProduceRun run)
