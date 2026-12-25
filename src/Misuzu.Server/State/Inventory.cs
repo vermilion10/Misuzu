@@ -23,6 +23,21 @@ public static class Inventory
         tx.Put(balance);
     }
 
+    public static void ConsumePaidJewels(UserTransaction tx, long amount)
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+        var balance = tx.Single<UserBalance>();
+        if (balance.PaidBalance < amount)
+        {
+            throw GameErrorException.Invalid($"not enough paid jewels ({amount})");
+        }
+        balance.PaidBalance -= (int)amount;
+        tx.Put(balance);
+    }
+
     public static void Consume(UserTransaction tx, string itemId, long amount)
     {
         var now = tx.Now.ToUnixTimeMilliseconds();

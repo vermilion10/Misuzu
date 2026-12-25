@@ -79,7 +79,7 @@ public sealed class Collection(MasterStore master)
         }
     }
 
-    private void GrantSkin(UserTransaction tx, string idolCardSkinId)
+    public void GrantSkin(UserTransaction tx, string idolCardSkinId)
     {
         if (tx.Find<UserIdolCardSkin>(idolCardSkinId) is not null)
         {

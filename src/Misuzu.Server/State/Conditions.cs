@@ -37,6 +37,18 @@ public static class Conditions
                 return InRange(row, target == characterId && bondLevel is { } level ? level : Progression.BondLevel(tx, target));
             case ConditionType.IdolCard:
                 return tx.Find<UserIdolCard>(row.ResourceId1) is not null;
+            case ConditionType.Costume:
+                return tx.Find<UserCostume>(row.ResourceId1) is not null;
+            case ConditionType.CostumeHead:
+                return tx.Find<UserCostumeHead>(row.ResourceId1) is not null;
+            case ConditionType.Set:
+                return Met(tx, master, row.ResourceId1, characterId, bondLevel);
+            case ConditionType.StoryRead:
+                return tx.Find<UserStory>(row.ResourceId1) is { Read: true };
+            case ConditionType.ShopItemPurchase:
+                return InRange(row, tx.Find<UserShopItem>(row.ResourceId2)?.PurchasedCount ?? 0);
+            case ConditionType.MissionFirstThresholdClearHour:
+                return tx.Find<UserMission>(row.ResourceId1) is { FirstThresholdClearTime: > 0 } mission && InRange(row, (tx.Now.ToUnixTimeMilliseconds() - mission.FirstThresholdClearTime + 3_599_999) / 3_600_000);
             default:
                 return false;
         }

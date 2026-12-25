@@ -13,8 +13,6 @@ public sealed class Exchanges(MasterStore master, ReplayStore replay, Collection
 {
     private const string CountTable = "ExchangeCount";
     private const string ResetTable = "ExchangeReset";
-    private static readonly TimeSpan ResetHourJapan = TimeSpan.FromHours(5);
-    private static readonly TimeSpan Japan = TimeSpan.FromHours(9);
 
     private Catalog? _catalog;
 
@@ -120,7 +118,7 @@ public sealed class Exchanges(MasterStore master, ReplayStore replay, Collection
         view.Items.AddRange(recorded.Items.Select(i => ItemView(tx, recorded, i)));
         if (recorded.ResetTimingType != ResetTimingType.Never)
         {
-            view.NextResetTime = NextReset(recorded.ResetTimingType, tx.Now);
+            view.NextResetTime = State.Resets.Next(recorded.ResetTimingType, tx.Now);
         }
         if (recorded.ManualResettable)
         {
@@ -137,7 +135,7 @@ public sealed class Exchanges(MasterStore master, ReplayStore replay, Collection
         var timing = Timing(exchange, recorded);
         if (timing != ResetTimingType.Never)
         {
-            view.NextResetTime = NextReset(timing, tx.Now);
+            view.NextResetTime = State.Resets.Next(timing, tx.Now);
         }
         return view;
     }
@@ -147,7 +145,7 @@ public sealed class Exchanges(MasterStore master, ReplayStore replay, Collection
         var timing = Timing(exchange, item);
         if (tx.FindLocal<StringValue>(CountTable, item.Id)?.Value.Split('|') is [var period, var count])
         {
-            return period == Period(timing, tx.Now) ? int.Parse(count) : 0;
+            return period == State.Resets.Period(timing, tx.Now) ? int.Parse(count) : 0;
         }
         return timing == ResetTimingType.Never ? Data.RecordedCounts.GetValueOrDefault(item.Id) : 0;
     }
@@ -155,7 +153,7 @@ public sealed class Exchanges(MasterStore master, ReplayStore replay, Collection
     private void SetCount(UserTransaction tx, string itemId, int count)
     {
         var (exchange, item) = Data.Items[itemId];
-        tx.PutLocal(CountTable, new StringValue { Value = $"{Period(Timing(exchange, item), tx.Now)}|{count}" }, itemId);
+        tx.PutLocal(CountTable, new StringValue { Value = $"{State.Resets.Period(Timing(exchange, item), tx.Now)}|{count}" }, itemId);
     }
 
     private int? ResetPrice(ExchangeInfo exchange, int nth)
@@ -206,30 +204,6 @@ public sealed class Exchanges(MasterStore master, ReplayStore replay, Collection
     }
 
     private static string DayKey(DateTimeOffset now) => Counters.Day(now).ToString("yyyyMMdd");
-
-    private static string Period(ResetTimingType timing, DateTimeOffset now)
-    {
-        var day = Counters.Day(now);
-        return timing switch
-        {
-            ResetTimingType.Daily => day.ToString("yyyyMMdd"),
-            ResetTimingType.Weekly => day.AddDays(-(((int)day.DayOfWeek + 6) % 7)).ToString("yyyyMMdd"),
-            ResetTimingType.Monthly => day.ToString("yyyyMM"),
-            _ => "always",
-        };
-    }
-
-    private static long NextReset(ResetTimingType timing, DateTimeOffset now)
-    {
-        var day = Counters.Day(now);
-        var next = timing switch
-        {
-            ResetTimingType.Weekly => day.AddDays(7 - (((int)day.DayOfWeek + 6) % 7)),
-            ResetTimingType.Monthly => new DateTime(day.Year, day.Month, 1).AddMonths(1),
-            _ => day.AddDays(1),
-        };
-        return new DateTimeOffset(next.Add(ResetHourJapan), Japan).ToUnixTimeMilliseconds();
-    }
 
     private sealed class Catalog
     {

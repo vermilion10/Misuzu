@@ -227,6 +227,11 @@
             <span class="label">Paid</span><input class="field num" id="paid" type="number" min="0">
             <button class="pill" id="saveBalance">Save</button>
           </div>
+          <div class="row">
+            <span class="label">Premium mission pass</span>
+            <button class="pill" id="givePass">Unlock</button>
+          </div>
+          <p class="muted small-note">Costumes in the shop cost paid jewels. The shop never opens a real payment, so set jewels and unlock this month's premium pass here.</p>
         </div>
       </div>
       <div class="panel">
@@ -551,6 +556,8 @@ async function loadSummary() {
   if (document.activeElement !== $("free")) $("free").value = s.freeJewel;
   if (document.activeElement !== $("paid")) $("paid").value = s.paidJewel;
   if (document.activeElement !== $("ap")) $("ap").value = s.actionPoints;
+  $("givePass").disabled = s.premiumPass !== "locked";
+  $("givePass").textContent = ({ locked: "Unlock", unlocked: "Unlocked", none: "None on sale" })[s.premiumPass];
   $("apMax").textContent = `of ${s.actionPointMax}, regenerates over time`;
   $("ownEverything").setAttribute("aria-checked", s.ownEverything);
   $("ownSub").textContent = "Applied at each login, so new cards are included." + (s.ownEverythingFlag ? " Also on from the server's start-up option." : "");
@@ -698,6 +705,7 @@ document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click
 }));
 
 $("saveBalance").onclick = () => act(api("balance", { free: Number($("free").value), paid: Number($("paid").value) }), "Jewels saved");
+$("givePass").onclick = () => act(api("pass", {}), "Premium pass unlocked");
 $("saveAp").onclick = () => act(api("ap", { quantity: Number($("ap").value) }), "Action points saved");
 ["itemSearch", "itemType", "itemOwned"].forEach(id => $(id).addEventListener("input", renderItems));
 $("items").addEventListener("click", async e => {

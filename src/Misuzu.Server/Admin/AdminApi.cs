@@ -11,7 +11,7 @@ using Master = Campus.Common.Proto.Client.Master;
 
 namespace Misuzu.Server.Admin;
 
-public sealed partial class AdminApi(LocalAccount account, MasterStore master, Collection collection, Missions missions, Misuzu.Server.Road.IdolRoad idolRoad, Misuzu.Server.Contests.Contest contest, SessionKick kick, ServerOptions options, ILogger<AdminApi> logger)
+public sealed partial class AdminApi(LocalAccount account, MasterStore master, Collection collection, Missions missions, Misuzu.Server.Road.IdolRoad idolRoad, Misuzu.Server.Contests.Contest contest, Shop shop, SessionKick kick, ServerOptions options, ILogger<AdminApi> logger)
 {
     public const string Header = "X-Misuzu-Admin";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -61,6 +61,7 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
             {
                 "GET summary" => await Read(Summary),
                 "POST balance" => await Write(context, (BalanceRequest r, UserTransaction tx) => SetBalance(tx, r)),
+                "POST pass" => await Run(shop.GrantPremiumPass),
                 "POST ap" => await Write(context, (QuantityRequest r, UserTransaction tx) => SetActionPoints(tx, r.Quantity)),
                 "GET items" => await Read(Items),
                 "POST items" => await Write(context, (ItemRequest r, UserTransaction tx) => SetItem(tx, r.ItemId, r.Quantity)),
@@ -218,6 +219,7 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
             level = Progression.Level(master, profile.Exp),
             freeJewel = balance.FreeBalance,
             paidJewel = balance.PaidBalance,
+            premiumPass = shop.PremiumPassState(tx),
             money = Quantity(tx, "item-money"),
             actionPoints = points.Quantity,
             actionPointMax = setting.ActionPointMaxValue,

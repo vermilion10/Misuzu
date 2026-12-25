@@ -131,6 +131,10 @@ Contest runs on the server from season start to season result, including rivals,
 
 Friends, followers, the card folder and blocks are stored on the server and start from the recorded lists. Other players come from the recordings, so nobody new follows back. Season rankings show the recorded boards together with your own best results. The Producer Ranking keeps your own best produce and Idol Road points for every idol.
 
+### Shop
+
+Packs, costumes and free items can be bought with the jewels on the account, with the official sale dates, purchase limits and resets. Costumes need paid jewels. Items sold for real money, such as jewel packs and the premium mission pass, are always refused and never open a payment window. Jewels and the current premium pass can be set on the admin page instead.
+
 ## Patcher commands
 
 Close the client before changing its metadata.
