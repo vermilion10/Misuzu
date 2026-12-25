@@ -81,6 +81,8 @@ The server listens on two ports: gRPC over HTTP/2 cleartext on `50051`, and the 
 | `DatabasePath` | `data/misuzu.db`, relative to the project folder |
 | `LocalUserId` | `misuzu-local-user` |
 | `ClientDataPath` | Empty. The client's persistent data folder, which holds its downloaded master data. Set it in `appsettings.Local.json`. |
+| `ClientInstallPath` | Empty. The folder the client is installed in, used for the pictures on the admin page. Set it in `appsettings.Local.json`. |
+| `DownloadImages` | `true`. Gets pictures the client has not downloaded yet from the game's asset server. |
 | `MasterDirectory` | `data/master`, relative to the project folder |
 | `CompressResponses` | `false` (the official server compresses only very large responses) |
 
@@ -134,6 +136,10 @@ Friends, followers, the card folder and blocks are stored on the server and star
 ### Shop
 
 Packs, costumes and free items can be bought with the jewels on the account, with the official sale dates, purchase limits and resets. Costumes need paid jewels. Items sold for real money, such as jewel packs and the premium mission pass, are always refused and never open a payment window. Jewels and the current premium pass can be set on the admin page instead.
+
+### Admin page pictures
+
+The admin page shows the pictures of items, idol cards, support cards, skill cards and P-items. With `ClientInstallPath` set, the server reads them directly from the client's downloaded files when the page asks for them. Pictures the client doesn't have yet come from the game's asset server, unless `DownloadImages` is `false`. They are kept in memory only, so nothing is extracted or written to disk. Without `ClientInstallPath`, the page works as before with names only.
 
 ## Patcher commands
 

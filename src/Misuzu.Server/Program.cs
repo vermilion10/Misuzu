@@ -110,7 +110,8 @@ var missions = new Misuzu.Server.Daily.Missions(master, friends, app.Services.Ge
 var photos = new Misuzu.Server.State.PhotoStorage(Path.Combine(Path.GetDirectoryName(app.Services.GetRequiredService<LocalAccount>().DatabasePath)!, "storage"), app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.State.PhotoStorage>());
 var idolRoad = new Misuzu.Server.Road.IdolRoad(master, replay, missions, producerRankings, Random.Shared);
 var shop = new Misuzu.Server.Daily.Shop(master, replay, collection, missions);
-var admin = new Misuzu.Server.Admin.AdminApi(app.Services.GetRequiredService<LocalAccount>(), master, collection, missions, idolRoad, contest, shop, app.Services.GetRequiredService<SessionKick>(), options, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.Admin.AdminApi>());
+var images = new Misuzu.Server.Images.GameImages(options.ClientInstallPath, options.DownloadImages, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.Images.GameImages>());
+var admin = new Misuzu.Server.Admin.AdminApi(app.Services.GetRequiredService<LocalAccount>(), master, collection, missions, idolRoad, contest, shop, images, app.Services.GetRequiredService<SessionKick>(), options, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.Admin.AdminApi>());
 CardHandlers.Register(dispatcher, master);
 GashaHandlers.Register(dispatcher, gacha, coinGacha);
 MissionHandlers.Register(dispatcher, missions);

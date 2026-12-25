@@ -159,6 +159,11 @@
   .num { font-variant-numeric: tabular-nums; }
   .name { font-size: 15px; font-weight: 800; color: var(--text-strong); }
   .id { margin-top: 2px; font: 600 11.5px "Segoe UI", Consolas, monospace; color: var(--text-sub); }
+  .with-pic { display: flex; align-items: center; gap: 12px; }
+  .pic { flex: none; width: 48px; height: 48px; border-radius: 8px; object-fit: contain; background: var(--tile); }
+  .pic.round { border-radius: 50%; }
+  .pic.small { width: 34px; height: 34px; }
+  .pic.gone { visibility: hidden; }
   .muted { color: var(--text-sub); }
   .small-note { margin: 12px 0 4px; font-size: 13px; }
   .pill:disabled { opacity: .45; cursor: default; }
@@ -280,6 +285,7 @@
       <div class="panel-body">
         <p class="item-sub">Makes a memory without producing. The grade comes from that produce's rating: for First Star Legend, 1st place, the stats and the midterm and final scores; for H.I.F finals, the stats, stars and both round scores.</p>
         <div class="row">
+          <img class="pic gone" id="memoryPic" alt="">
           <select class="field wide" id="memoryCard" aria-label="Idol card"></select>
           <select class="field" id="memoryProduce" aria-label="Produce">
             <option value="FirstStar">First Star Legend (up to S4)</option>
@@ -571,13 +577,17 @@ async function loadItems() {
   renderItems();
 }
 
+const pic = (image, kind = "") => `<img class="pic ${kind}${image ? "" : " gone"}" ${image ? `src="/admin/images/${encodeURIComponent(image)}.png"` : ""} alt="" loading="lazy" decoding="async">`;
+const titled = (image, name, id, kind) => `<div class="with-pic">${pic(image, kind)}<div><div class="name">${name}</div>${id ? `<div class="id">${id}</div>` : ""}</div></div>`;
+document.addEventListener("error", e => { if (e.target.classList?.contains("pic")) e.target.classList.add("gone"); }, true);
+
 function renderItems() {
   const q = $("itemSearch").value.trim().toLowerCase();
   const type = $("itemType").value;
   const owned = $("itemOwned").checked;
   const rows = state.items.filter(i => (!type || i.type === type) && (!owned || i.quantity > 0) && (!q || i.id.toLowerCase().includes(q) || i.name.toLowerCase().includes(q)));
   $("items").innerHTML = rows.slice(0, 400).map(i => `<tr>
-    <td><div class="name">${esc(i.name)}</div><div class="id">${esc(i.id)}</div></td>
+    <td>${titled(i.image, esc(i.name), esc(i.id))}</td>
     <td><span class="chip">${esc(i.type)}</span></td>
     <td><input class="field small num" type="number" min="0" value="${i.quantity}" data-item="${esc(i.id)}" aria-label="Quantity of ${esc(i.name)}"></td>
     <td><button class="pill" data-set-item="${esc(i.id)}">Set</button></td></tr>`).join("")
@@ -607,7 +617,7 @@ function renderIdol() {
   $("idolCards").innerHTML = state.cards.idol.filter(c => (!r || c.rarity === r) && (!q || [c.id, c.name, c.character].some(v => v.toLowerCase().includes(q)))).map(c => `
     <tr class="${c.owned ? "" : "unowned"}" data-idol="${esc(c.id)}">
       <td><label class="check"><input type="checkbox" ${c.owned ? "checked" : ""} aria-label="Own ${esc(c.name)}"></label></td>
-      <td><div class="name">${esc(c.name)}</div><div class="id">${esc(c.id)}</div></td>
+      <td>${titled(c.image, esc(c.name), esc(c.id))}</td>
       <td>${esc(c.character)}</td>
       <td><span class="chip ${c.rarity}">${c.rarity}</span></td>
       <td><select class="field small" data-field="levelLimitRank" aria-label="Limit-break">${rankOptions(c.maxLevelLimitRank, c.levelLimitRank)}</select><span class="of">/ ${c.maxLevelLimitRank}</span></td>
@@ -623,7 +633,7 @@ function renderSupport() {
     const cap = c.levelCaps[c.levelLimitRank] ?? 1;
     return `<tr class="${c.owned ? "" : "unowned"}" data-support="${esc(c.id)}">
       <td><label class="check"><input type="checkbox" ${c.owned ? "checked" : ""} aria-label="Own ${esc(c.name)}"></label></td>
-      <td><div class="name">${esc(c.name)}</div><div class="id">${esc(c.id)}</div></td>
+      <td>${titled(c.image, esc(c.name), esc(c.id))}</td>
       <td><span class="chip ${c.rarity}">${c.rarity}</span></td>
       <td><select class="field small" data-field="levelLimitRank" aria-label="Limit-break">${rankOptions(maxRank, c.levelLimitRank)}</select><span class="of">/ ${maxRank}</span></td>
       <td><input class="field small num" type="number" data-field="level" min="1" max="${cap}" value="${Math.max(1, c.level)}" aria-label="Level"><span class="of">/ ${cap}</span></td>
@@ -655,9 +665,10 @@ async function saveSupport(row, field) {
 async function loadGifts() {
   const g = await api("gifts");
   const label = x => x.resourceType === "JewelTotal" ? "Jewels" : esc(state.items.find(i => i.id === x.resourceId)?.name ?? x.resourceId);
-  $("pending").innerHTML = g.pending.map(x => `<tr><td><div class="name">${label(x)}</div><div class="id">${esc(x.resourceId)}</div></td><td class="num">${fmt(x.quantity)}</td><td>${esc(x.message)}</td><td class="muted">${when(x.createdAt)}</td>
+  const image = x => state.items.find(i => i.id === x.resourceId)?.image;
+  $("pending").innerHTML = g.pending.map(x => `<tr><td>${titled(image(x), label(x), esc(x.resourceId))}</td><td class="num">${fmt(x.quantity)}</td><td>${esc(x.message)}</td><td class="muted">${when(x.createdAt)}</td>
     <td><button class="pill danger" data-delete-gift="${esc(x.id)}">Delete</button></td></tr>`).join("") || `<tr><td colspan="5" class="muted" style="text-align:center">The gift box is empty.</td></tr>`;
-  $("history").innerHTML = g.history.map(x => `<tr><td><div class="name">${label(x)}</div><div class="id">${esc(x.resourceId)}</div></td><td class="num">${fmt(x.quantity)}</td><td>${esc(x.message)}</td><td class="muted">${when(x.receivedTime)}</td></tr>`).join("")
+  $("history").innerHTML = g.history.map(x => `<tr><td>${titled(image(x), label(x), esc(x.resourceId))}</td><td class="num">${fmt(x.quantity)}</td><td>${esc(x.message)}</td><td class="muted">${when(x.receivedTime)}</td></tr>`).join("")
     || `<tr><td colspan="4" class="empty">Nothing received yet.</td></tr>`;
 }
 
@@ -676,14 +687,14 @@ async function loadProgress() {
     <td style="text-align:right;white-space:nowrap">${t.current ? `<button class="pill" data-task-complete="${esc(t.id)}"${t.current.progress >= t.current.threshold ? " disabled" : ""}>Complete</button>
       <input class="field small num" type="number" min="1" max="${t.total}" value="${t.current.number}" data-task-number="${esc(t.id)}" aria-label="Clear ${esc(t.title)} through task">
       <button class="pill" data-task-clear="${esc(t.id)}">Clear through</button>` : ""}</td></tr>`).join("");
-  $("bonds").innerHTML = p.bonds.map(b => `<tr><td><div class="name">${esc(b.name)}</div><div class="id">${esc(b.id)}</div></td>
+  $("bonds").innerHTML = p.bonds.map(b => `<tr><td>${titled(b.image, esc(b.name), esc(b.id), "round")}</td>
     <td><select class="field small" data-bond="${esc(b.id)}" aria-label="Bond level of ${esc(b.name)}">${rankOptions(b.max, b.level)}</select></td>
     <td class="num muted">${b.max}</td>
     <td>${b.trueEnds.map(t => `<span class="chip">${esc(t)}</span>`).join(" ") || `<span class="muted">None</span>`}</td></tr>`).join("");
-  $("roads").innerHTML = p.roads.map(r => `<tr><td class="name">${esc(r.name)}</td>
+  $("roads").innerHTML = p.roads.map(r => `<tr><td>${titled(r.image, esc(r.name), "", "round")}</td>
     <td><select class="field small" data-road="${esc(r.towerId)}" aria-label="Floors cleared on ${esc(r.name)}'s road">${rankOptions(r.floors, r.cleared)}</select><span class="of">/ ${r.floors}</span></td>
     <td class="num">${r.stars} <span class="muted">/ ${r.floors * 3}</span></td></tr>`).join("");
-  $("achievements").innerHTML = p.achievements.map(a => `<tr><td class="name">${esc(a.name)}</td>
+  $("achievements").innerHTML = p.achievements.map(a => `<tr><td>${titled(a.image, esc(a.name), "", "round")}</td>
     <td class="num">${a.done} / ${a.total}</td><td class="num muted">${a.claimed} / ${a.total}</td>
     <td style="text-align:right"><button class="pill" data-complete="${esc(a.group)}"${a.done === a.total ? " disabled" : ""}>Complete</button></td></tr>`).join("");
 }
@@ -831,8 +842,16 @@ function previewRating() {
 }
 
 const choiceLabel = c => `${c.match ? "★ " : ""}${c.name} (${c.rarity})${c.owned ? " · owned" : ""}`;
-const choiceOptions = (list, blank) => (blank ? `<option value="">(empty)</option>` : "") + list.map(c => `<option value="${esc(c.id)}">${esc(choiceLabel(c))}</option>`).join("");
+const choiceOptions = (list, blank) => (blank ? `<option value="">(empty)</option>` : "") + list.map(c => `<option value="${esc(c.id)}" data-image="${esc(c.image ?? "")}">${esc(choiceLabel(c))}</option>`).join("");
 const upgradeBox = (id, on) => `<label class="check"><input type="checkbox" id="${id}" ${on ? "checked" : ""}> Upgraded</label>`;
+
+function showPick(select) {
+  const image = select.selectedOptions[0]?.dataset.image;
+  const preview = select.previousElementSibling;
+  preview.classList.toggle("gone", !image);
+  if (image) preview.src = `/admin/images/${encodeURIComponent(image)}.png`;
+}
+["pickCards", "pickItems"].forEach(id => $(id).addEventListener("change", e => { if (e.target.matches("select")) showPick(e.target); }));
 
 function renderPick() {
   const o = memoryState.options;
@@ -844,22 +863,26 @@ function renderPick() {
   ["pickVocal", "pickDance", "pickVisual"].forEach(id => $(id).max = o.statLimit);
   document.querySelectorAll("[data-produce]").forEach(el => el.hidden = el.dataset.produce !== o.mode);
   const own = o.idol.card;
-  const rows = [`<div class="row"><span class="field small" style="display:flex;align-items:center">1 · ${own ? esc(own.name) : "No own skill card"}</span>${own && own.upgradable ? upgradeBox("pickUp0", true) : ""}</div>`];
-  rows.push(`<div class="row" style="flex-wrap:nowrap"><select class="field small" style="flex:1;min-width:0" id="pickCard1" aria-label="Slot 2">${choiceOptions(o.supportCards, true)}</select>${upgradeBox("pickUp1", true)}</div>`);
-  for (let i = 2; i < 6; i++) rows.push(`<div class="row" style="flex-wrap:nowrap"><select class="field small" style="flex:1;min-width:0" id="pickCard${i}" aria-label="Slot ${i + 1}">${choiceOptions(o.produceCards, true)}</select>${upgradeBox(`pickUp${i}`, true)}</div>`);
+  const rows = [`<div class="row">${pic(own?.image, "small")}<span class="field small" style="display:flex;align-items:center">1 · ${own ? esc(own.name) : "No own skill card"}</span>${own && own.upgradable ? upgradeBox("pickUp0", true) : ""}</div>`];
+  rows.push(`<div class="row" style="flex-wrap:nowrap">${pic("", "small")}<select class="field small" style="flex:1;min-width:0" id="pickCard1" aria-label="Slot 2">${choiceOptions(o.supportCards, true)}</select>${upgradeBox("pickUp1", true)}</div>`);
+  for (let i = 2; i < 6; i++) rows.push(`<div class="row" style="flex-wrap:nowrap">${pic("", "small")}<select class="field small" style="flex:1;min-width:0" id="pickCard${i}" aria-label="Slot ${i + 1}">${choiceOptions(o.produceCards, true)}</select>${upgradeBox(`pickUp${i}`, true)}</div>`);
   $("pickCards").innerHTML = rows.join("");
-  const items = [`<div class="row" style="flex-wrap:nowrap"><select class="field small" style="flex:1;min-width:0" id="pickItem0" aria-label="P-item 1">${choiceOptions(o.idol.items, o.idol.items.length === 0)}</select></div>`];
-  for (let i = 1; i < 4; i++) items.push(`<div class="row" style="flex-wrap:nowrap"><select class="field small" style="flex:1;min-width:0" id="pickItem${i}" aria-label="P-item ${i + 1}">${choiceOptions(o.items, true)}</select></div>`);
+  const items = [`<div class="row" style="flex-wrap:nowrap">${pic("", "small")}<select class="field small" style="flex:1;min-width:0" id="pickItem0" aria-label="P-item 1">${choiceOptions(o.idol.items, o.idol.items.length === 0)}</select></div>`];
+  for (let i = 1; i < 4; i++) items.push(`<div class="row" style="flex-wrap:nowrap">${pic("", "small")}<select class="field small" style="flex:1;min-width:0" id="pickItem${i}" aria-label="P-item ${i + 1}">${choiceOptions(o.items, true)}</select></div>`);
   $("pickItems").innerHTML = items.join("");
   if (o.supportCards[0]) $("pickCard1").value = o.supportCards[0].id;
   o.produceCards.slice(0, 4).forEach((c, i) => $(`pickCard${i + 2}`).value = c.id);
   o.items.slice(0, 2).forEach((c, i) => $(`pickItem${i + 1}`).value = c.id);
+  document.querySelectorAll("#pickCards select, #pickItems select").forEach(showPick);
   previewRating();
 }
 
 async function loadMemoryOptions() {
   const id = $("memoryCard").value;
   if (!id) return;
+  const image = state.cards.idol.find(c => c.id === id)?.image;
+  $("memoryPic").classList.toggle("gone", !image);
+  if (image) $("memoryPic").src = `/admin/images/${encodeURIComponent(image)}.png`;
   try {
     memoryState.options = await api(`memories/options?idolCardId=${encodeURIComponent(id)}&mode=${$("memoryProduce").value}`);
     const keep = $("memoryGrade").value;

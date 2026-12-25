@@ -11,11 +11,11 @@ using Master = Campus.Common.Proto.Client.Master;
 
 namespace Misuzu.Server.Admin;
 
-public sealed partial class AdminApi(LocalAccount account, MasterStore master, Collection collection, Missions missions, Misuzu.Server.Road.IdolRoad idolRoad, Misuzu.Server.Contests.Contest contest, Shop shop, SessionKick kick, ServerOptions options, ILogger<AdminApi> logger)
+public sealed partial class AdminApi(LocalAccount account, MasterStore master, Collection collection, Missions missions, Misuzu.Server.Road.IdolRoad idolRoad, Misuzu.Server.Contests.Contest contest, Shop shop, Misuzu.Server.Images.GameImages images, SessionKick kick, ServerOptions options, ILogger<AdminApi> logger)
 {
     public const string Header = "X-Misuzu-Admin";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-    private readonly MemoryMaker _memoryMaker = new(master, Random.Shared);
+    private readonly MemoryMaker _memoryMaker = new(master, Random.Shared, images);
     private readonly string _backups = Path.Combine(Path.GetDirectoryName(account.DatabasePath)!, "backups");
 
     public sealed record BalanceRequest(int Free, int Paid);
@@ -44,6 +44,11 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
             if (HttpMethods.IsGet(context.Request.Method) && (path == "/admin" || path == "/admin/"))
             {
                 await Page(context);
+                return;
+            }
+            if (HttpMethods.IsGet(context.Request.Method) && path.StartsWith("/admin/images/", StringComparison.Ordinal) && path.EndsWith(".png", StringComparison.Ordinal))
+            {
+                await Image(context, path["/admin/images/".Length..^".png".Length]);
                 return;
             }
             if (!path.StartsWith("/admin/api/", StringComparison.Ordinal))
@@ -120,6 +125,30 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
         context.Response.Headers.CacheControl = "no-store";
         await stream.CopyToAsync(context.Response.Body, context.RequestAborted);
     }
+
+    private async Task Image(HttpContext context, string name)
+    {
+        if (await images.Png(name, context.RequestAborted) is not { } data)
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+        context.Response.ContentType = "image/png";
+        context.Response.ContentLength = data.Length;
+        context.Response.Headers.CacheControl = "no-store";
+        await context.Response.Body.WriteAsync(data, context.RequestAborted);
+    }
+
+    private string? ItemImage(Master.Item item)
+    {
+        return item.Type == ItemType.IdolCardPiece
+            ? CardImage(item.Id.Replace("item-piece-idol_", "cidol-", StringComparison.Ordinal) + "_0")
+            : images.Known("img_general_" + item.AssetId) ?? images.Known("img_general_" + item.AssetId.ToLowerInvariant());
+    }
+
+    private string? CardImage(string assetId) => images.Known($"img_general_{assetId}_thumb-square") ?? images.Known($"img_general_{assetId}-thumb-square");
+
+    private string? CharacterImage(string characterId) => images.Known($"img_chr_{characterId}_00-thumb-circle");
 
     private async Task<object> Read(Func<UserTransaction, object> body)
     {
@@ -250,6 +279,7 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
             {
                 id = c.Id,
                 name = names[c.Id],
+                image = CharacterImage(c.Id),
                 level = Progression.BondLevel(tx, c.Id),
                 max = Progression.MaxBondLevel(master, c.Id),
                 trueEnds = (tx.Find<UserCharacter>(c.Id)?.TrueEndProduceTypes ?? []).Select(TrueEndName).ToList(),
@@ -258,6 +288,7 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
             {
                 towerId = r.TowerId,
                 name = names.GetValueOrDefault(r.CharacterId, r.CharacterId),
+                image = CharacterImage(r.CharacterId),
                 floors = r.Floors,
                 cleared = r.Cleared,
                 stars = r.Stars,
@@ -270,7 +301,7 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
                 {
                     var done = g.Count(a => missions.TryGetValue(a.Id, out var m) && m.Progress >= steps[a.Id].Max());
                     var claimed = g.Count(a => missions.TryGetValue(a.Id, out var m) && steps[a.Id].All(t => m.ReceivedThresholds.Contains(t)));
-                    return new { group = g.Key, name = g.Key.Length == 0 ? "General" : names.GetValueOrDefault(g.Key, g.Key), total = g.Count(), done, claimed };
+                    return new { group = g.Key, image = g.Key.Length == 0 ? null : CharacterImage(g.Key), name = g.Key.Length == 0 ? "General" : names.GetValueOrDefault(g.Key, g.Key), total = g.Count(), done, claimed };
                 }).ToList(),
         };
     }
@@ -442,7 +473,7 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
             .ToDictionary(g => g.Key, g => g.Sum(i => i.Quantity));
         return master.All<Master.Item>()
             .OrderBy(i => i.Type).ThenBy(i => i.Order).ThenBy(i => i.Id, StringComparer.Ordinal)
-            .Select(i => new { id = i.Id, name = i.Name, type = i.Type.ToString(), description = i.Description, quantity = owned.GetValueOrDefault(i.Id) })
+            .Select(i => new { id = i.Id, name = i.Name, image = ItemImage(i), type = i.Type.ToString(), description = i.Description, quantity = owned.GetValueOrDefault(i.Id) })
             .ToList();
     }
 
@@ -474,6 +505,7 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
                 {
                     id = c.Id,
                     name = c.Name,
+                    image = CardImage(c.AssetId + "_0"),
                     character = characters.GetValueOrDefault(c.CharacterId, c.CharacterId),
                     rarity = Rarity(c.Rarity.ToString()),
                     owned = owned is not null,
@@ -491,6 +523,7 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
                 {
                     id = c.Id,
                     name = c.Name,
+                    image = CardImage(c.AssetId),
                     rarity = Rarity(c.Rarity.ToString()),
                     type = c.Type.ToString(),
                     owned = owned is not null,

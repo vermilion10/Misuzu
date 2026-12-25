@@ -12,6 +12,10 @@ public sealed class ServerOptions
 
     public string ClientDataPath { get; set; } = "";
 
+    public string ClientInstallPath { get; set; } = "";
+
+    public bool DownloadImages { get; set; } = true;
+
     public string MasterDirectory { get; set; } = "data/master";
 
     public string Keyword { get; set; } = Protocol.MessageCodec.ProductionKeyword;

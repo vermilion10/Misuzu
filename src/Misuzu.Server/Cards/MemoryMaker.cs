@@ -7,7 +7,7 @@ using Master = Campus.Common.Proto.Client.Master;
 
 namespace Misuzu.Server.Cards;
 
-public sealed class MemoryMaker(MasterStore master, Random random)
+public sealed class MemoryMaker(MasterStore master, Random random, Images.GameImages? images = null)
 {
     private const int CardSlots = 6;
     private const int MaxItems = 4;
@@ -52,7 +52,7 @@ public sealed class MemoryMaker(MasterStore master, Random random)
 
     public sealed record Result(UserMemory Memory, Mode Mode, int Rating, Scores Scores);
 
-    public sealed record Choice(string Id, string Name, string Rarity, int Evaluation, bool Match, bool Owned, bool Upgradable);
+    public sealed record Choice(string Id, string Name, string Rarity, int Evaluation, bool Match, bool Owned, bool Upgradable, string? Image);
 
     public static Mode ParseMode(string? mode)
     {
@@ -188,7 +188,7 @@ public sealed class MemoryMaker(MasterStore master, Random random)
                 id = idol.Id,
                 plan = idol.PlanType.ToString(),
                 style = idol.ExamEffectType.ToString(),
-                card = Option(Base(idol.ProduceCardId), style, supports),
+                card = Option(Base(idol.ProduceCardId), style, supports, idol.CharacterId),
                 items = new[] { idol.BeforeProduceItemId, idol.AfterProduceItemId }.Where(id => id.Length > 0).Select(id => ItemOption(master.Find<Master.ProduceItem>(id), style, supports)).OfType<Choice>(),
                 defaults = new
                 {
@@ -199,8 +199,8 @@ public sealed class MemoryMaker(MasterStore master, Random random)
                     scores = mode == Mode.Hif ? new Scores(0, 0, 900, 1200000, 1800000) : new Scores(60000, 600000, 0, 0, 0),
                 },
             },
-            supportCards = SupportCards(idol).Select(c => Option(c, style, supports)).OfType<Choice>().OrderByDescending(o => o.Owned).ThenByDescending(o => o.Match).ThenByDescending(o => o.Evaluation),
-            produceCards = ProduceCards(idol).Select(c => Option(c, style, supports)).OfType<Choice>().OrderByDescending(o => o.Match).ThenByDescending(o => o.Evaluation),
+            supportCards = SupportCards(idol).Select(c => Option(c, style, supports, idol.CharacterId)).OfType<Choice>().OrderByDescending(o => o.Owned).ThenByDescending(o => o.Match).ThenByDescending(o => o.Evaluation),
+            produceCards = ProduceCards(idol).Select(c => Option(c, style, supports, idol.CharacterId)).OfType<Choice>().OrderByDescending(o => o.Match).ThenByDescending(o => o.Evaluation),
             items = SupportItems(idol).Concat(FreeItems(idol)).Select(i => ItemOption(i, style, supports)).OfType<Choice>().OrderByDescending(o => o.Owned).ThenByDescending(o => o.Match).ThenByDescending(o => o.Evaluation),
             grades = Grades(mode).Select(g => new { grade = g.Grade.ToString(), label = Label(g.Grade), threshold = g.Threshold }),
         };
@@ -445,7 +445,7 @@ public sealed class MemoryMaker(MasterStore master, Random random)
         return new Common.ProduceCard { Id = id, UpgradeCount = upgraded && canUpgrade ? 1 : 0 };
     }
 
-    private Choice? Option(Master.ProduceCard? card, string style, HashSet<string> supports)
+    private Choice? Option(Master.ProduceCard? card, string style, HashSet<string> supports, string characterId)
     {
         if (card is null)
         {
@@ -453,17 +453,18 @@ public sealed class MemoryMaker(MasterStore master, Random random)
         }
         return new Choice(card.Id, card.Name, card.Rarity.ToString().ToUpperInvariant(), card.Evaluation, Matches(card.EffectGroupIds, style),
             card.OriginSupportCardId.Length > 0 && supports.Contains(card.OriginSupportCardId),
-            master.All<Master.ProduceCard>().Any(c => c.Id == card.Id && c.UpgradeCount == 1));
+            master.All<Master.ProduceCard>().Any(c => c.Id == card.Id && c.UpgradeCount == 1),
+            images?.Known(card.IsCharacterAsset ? $"{card.AssetId}-{characterId}" : card.AssetId));
     }
 
-    private static Choice? ItemOption(Master.ProduceItem? item, string style, HashSet<string> supports)
+    private Choice? ItemOption(Master.ProduceItem? item, string style, HashSet<string> supports)
     {
         if (item is null)
         {
             return null;
         }
         return new Choice(item.Id, item.Name, item.Rarity.ToString().ToUpperInvariant(), item.Evaluation, Matches(item.EffectGroupIds, style),
-            item.OriginSupportCardId.Length > 0 && supports.Contains(item.OriginSupportCardId), false);
+            item.OriginSupportCardId.Length > 0 && supports.Contains(item.OriginSupportCardId), false, images?.Known(item.AssetId));
     }
 
     private static HashSet<string> OwnedSupports(UserTransaction tx)
