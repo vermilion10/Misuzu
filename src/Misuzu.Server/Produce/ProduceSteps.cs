@@ -489,6 +489,7 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         RequireAudition(run);
         Audition.Start(run);
         SupportUpgrades.Apply(run);
+        ExamReplays.Begin(run);
         run.SaveProgress();
         var response = new ProduceStepAuditionStartResponse();
         response.EffectResults.AddRange(run.EffectResults);
@@ -616,6 +617,7 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         {
             return new ProduceCheckProgressResponse();
         }
+        Choices.Repair(run);
         var stored = tx.FindLocal<ProduceStartResponse>(SessionTable, "current")?.DeviceProduceUuid ?? "";
         if (stored.Length == 0 || request.DeviceProduceUuid == stored)
         {
@@ -636,6 +638,7 @@ public sealed class ProduceSteps(MasterStore master, Random random, ILogger logg
         tx.PutLocal(SessionTable, session, "current");
         tx.DeleteLocal(SessionTable, "client");
         run.Progress.HasInterruptedBefore = true;
+        Choices.Repair(run);
         run.SaveProgress();
         return new ProduceRestartResponse { DeviceProduceUuid = session.DeviceProduceUuid };
     }

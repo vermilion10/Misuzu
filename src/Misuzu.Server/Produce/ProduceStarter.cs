@@ -41,6 +41,8 @@ public static class ProduceStarter
             tx.DeleteAll(table);
         }
 
+        ExamReplays.Clear(tx);
+
         var progress = new UserProduceProgress
         {
             ProduceGroupId = group.Id,

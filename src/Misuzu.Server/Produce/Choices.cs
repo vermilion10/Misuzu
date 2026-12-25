@@ -307,8 +307,16 @@ public static class Choices
             }
             var effect = run.Master.Get<Master.ProduceEffect>(pending.ProduceEffectId);
             var replacement = Replacement(run, pending.Rewards.Select(r => r.ResourceId), pending.Rewards[pickIndex].ResourceId, () => RewardPools.Offer(run, effect));
-            p.ExcludeProduceCardIds.Add(pending.Rewards[pickIndex].ResourceId);
-            if (replacement is null)
+            var excluded = pending.Rewards[pickIndex].ResourceId;
+            p.ExcludeProduceCardIds.Add(excluded);
+            if (replacement is null && pending.Rewards.Count == 1)
+            {
+                if (!Refill(run, pending, excluded))
+                {
+                    throw new GameErrorException(ErrorCode.Unknown, "no other card to offer", "continue_toast");
+                }
+            }
+            else if (replacement is null)
             {
                 pending.Rewards.RemoveAt(pickIndex);
                 pending.PickIndexes.Clear();
@@ -332,6 +340,11 @@ public static class Choices
             var excluded = present.Rewards[pickIndex].ResourceId;
             p.ExcludeProduceCardIds.Add(excluded);
             var replacement = Replacement(run, present.Rewards.Select(r => r.ResourceId), excluded, () => Present.OfferCards(run, OfferCount));
+            if (replacement is null && present.Rewards.Count == 1)
+            {
+                replacement = Unrestricted(run, () => Present.OfferCards(run, OfferCount)).FirstOrDefault(r => r.ResourceId != excluded)
+                    ?? throw new GameErrorException(ErrorCode.Unknown, "no other card to offer", "continue_toast");
+            }
             if (replacement is null)
             {
                 present.Rewards.RemoveAt(pickIndex);
@@ -344,6 +357,51 @@ public static class Choices
             run.Transaction.Put(present);
         }
         p.ProduceCardRemainExcludeCount--;
+    }
+
+    public static void Repair(ProduceRun run)
+    {
+        foreach (var row in run.Transaction.All<UserProduceProgressEffect>().Where(e => e.PickRangeType == ProducePickRangeType.Select && e.Type is ProduceEffectType.ProduceRewardSet or ProduceEffectType.ProduceCardChangeSelect).Where(e => e.Rewards.Count == 0).ToList())
+        {
+            if (Refill(run, row, ""))
+            {
+                run.Transaction.Put(row);
+            }
+        }
+    }
+
+    private static bool Refill(ProduceRun run, UserProduceProgressEffect row, string excluded)
+    {
+        var effect = run.Master.Get<Master.ProduceEffect>(row.ProduceEffectId);
+        var offered = RewardPools.Offer(run, effect);
+        if (offered.Count == 0)
+        {
+            offered = Unrestricted(run, () => RewardPools.Offer(run, effect)).Where(r => r.ResourceId != excluded).ToList();
+        }
+        if (offered.Count == 0)
+        {
+            return false;
+        }
+        row.Rewards.Clear();
+        row.Rewards.AddRange(offered.Take(OfferCount));
+        row.PickIndexes.Clear();
+        row.PickIndexes.AddRange(Enumerable.Range(0, row.Rewards.Count));
+        return true;
+    }
+
+    private static List<UserProduceProgressEffect.Types.Reward> Unrestricted(ProduceRun run, Func<List<UserProduceProgressEffect.Types.Reward>> draw)
+    {
+        var excluded = run.Progress.ExcludeProduceCardIds.ToList();
+        run.Progress.ExcludeProduceCardIds.Clear();
+        try
+        {
+            return draw();
+        }
+        finally
+        {
+            run.Progress.ExcludeProduceCardIds.Clear();
+            run.Progress.ExcludeProduceCardIds.AddRange(excluded);
+        }
     }
 
     private static HashSet<string> LegendCards(ProduceRun run)
@@ -403,6 +461,14 @@ public static class Choices
         }
         var effect = run.Master.Get<Master.ProduceEffect>(pending.ProduceEffectId);
         var offered = RewardPools.Offer(run, effect);
+        if (offered.Count == 0)
+        {
+            offered = Unrestricted(run, () => RewardPools.Offer(run, effect));
+        }
+        if (offered.Count == 0)
+        {
+            throw new GameErrorException(ErrorCode.Unknown, "no other card to offer", "continue_toast");
+        }
         if (pending.Type == ProduceEffectType.ProduceCardChangeSelect)
         {
             offered = offered.Take(OfferCount).ToList();

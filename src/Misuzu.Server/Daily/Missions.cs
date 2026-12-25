@@ -18,12 +18,15 @@ public sealed class Missions(MasterStore master, Social.Friends friends, ILogger
 
     private Index Data => _index.Value;
 
+    public event Action<UserTransaction>? Counting;
+
     public void Apply(UserTransaction tx)
     {
         if (tx.MissionEvents.Count == 0 && !tx.MissionRefresh)
         {
             return;
         }
+        Counting?.Invoke(tx);
         Reset(tx);
         HashSet<string>? active = null;
         foreach (var e in tx.MissionEvents)

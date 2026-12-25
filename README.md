@@ -137,6 +137,10 @@ Friends, followers, the card folder and blocks are stored on the server and star
 
 Circles work from the stored account: finding, joining and leaving a circle, founding and leading your own, leader messages, reactions and item donations. You start in the recorded circle with its recorded members. Other circles are filled with players from the recordings, and circles that need approval answer within 45 minutes. Members ask for items and donate to your requests over time. In a circle you lead, new players join or apply every 30 minutes. The official waiting times apply; the admin page can clear them.
 
+### Rankings, replays and trails
+
+Idol Road rankings show your best scores by idol, floor and season, with your deck, next to recorded players where a recording exists. Auditions can be replayed from the produce history of runs played on this server. Trails follow your produce runs and work hours and give their jewels and costumes.
+
 ### Shop
 
 Packs, costumes and free items can be bought with the jewels on the account, with the official sale dates, purchase limits and resets. Costumes need paid jewels. Items sold for real money, such as jewel packs and the premium mission pass, are always refused and never open a payment window. Jewels and the current premium pass can be set on the admin page instead.

@@ -86,6 +86,15 @@ public sealed class ScoreRush
         return response;
     }
 
+    public MissionListEventResponse MissionEvents(UserTransaction tx)
+    {
+        var now = tx.Now.ToUnixTimeMilliseconds();
+        var response = new MissionListEventResponse();
+        response.Events.AddRange(Events(tx).Events.Where(e => (e.CloseTime == 0 || e.CloseTime > now)
+            && (e.DearnessMissionPanelSheetGroupIds.Count > 0 || e.MissionPanelSheetGroupId.Length > 0 || e.MissionGroupId.Length > 0 || e.MissionDailyReleaseGroupId.Length > 0)));
+        return response;
+    }
+
     public void Decorate(UserTransaction tx, HomeEnterResponse response)
     {
         if (!Available)

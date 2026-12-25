@@ -54,7 +54,7 @@ public sealed partial class IdolRoad(MasterStore master, ReplayStore replay, Mis
         {
             response.NextTotalClearRank = previous;
         }
-        response.TowerRankingSeasons.AddRange(Data.Seasons);
+        response.TowerRankingSeasons.AddRange(Seasons(tx.Now));
         return response;
     }
 
@@ -78,11 +78,11 @@ public sealed partial class IdolRoad(MasterStore master, ReplayStore replay, Mis
             }
             response.Layers.Add(layer);
         }
-        response.TowerRankingSeasons.AddRange(Data.Seasons);
+        response.TowerRankingSeasons.AddRange(Seasons(tx.Now));
         return response;
     }
 
-    public TowerGetLayerResponse GetLayer(string towerId, int number)
+    public TowerGetLayerResponse GetLayer(UserTransaction tx, string towerId, int number)
     {
         var tower = Tower(towerId);
         CheckFloor(tower, number);
@@ -92,6 +92,7 @@ public sealed partial class IdolRoad(MasterStore master, ReplayStore replay, Mis
         var response = new TowerGetLayerResponse
         {
             MaxSubMemoryCount = MaxSubMemories(number),
+            RankingHighestScore = HighestScore(tx, tower, number),
             BgmAssetId = Data.Layout.BgmAssetId,
             WinTimelineAssetId = Data.Layout.WinTimelineAssetId,
             LoseTimelineAssetId = Data.Layout.LoseTimelineAssetId,
@@ -168,6 +169,7 @@ public sealed partial class IdolRoad(MasterStore master, ReplayStore replay, Mis
         response.ProduceCards.AddRange(Deck(tx, memories));
         response.ProduceItemIds.AddRange(main.ExamBattleProduceItemIds);
         tx.PutLocal(RunTable, new StringValue { Value = $"{tower.Id}|{request.Number}|{response.Seed}" }, "current");
+        KeepDeck(tx, memories);
         return response;
     }
 
@@ -205,6 +207,10 @@ public sealed partial class IdolRoad(MasterStore master, ReplayStore replay, Mis
             row.ClearLayerCount = Math.Max(row.ClearLayerCount, number);
             tx.Put(row);
             tx.MissionRefresh = true;
+        }
+        if (request.Result.Rank > 0)
+        {
+            KeepBest(tx, tower, number, stars, request.Result.Score);
         }
         if (request.Result.Rank > 0 && Row(tx, tower).UserMemoryIds.FirstOrDefault() is { } memory)
         {
@@ -505,7 +511,7 @@ public sealed partial class IdolRoad(MasterStore master, ReplayStore replay, Mis
             }
             if (replay.Find("/client.api.Tower/Top") is TowerTopResponse top)
             {
-                Seasons = top.TowerRankingSeasons.ToList();
+                RecordedSeason = top.TowerRankingSeasons.Select(s => s.StartTime).DefaultIfEmpty(0).Max();
                 RecordedReceivedRank = top.PreviousTotalClearRank;
             }
             if (replay.Find("/client.api.Tower/GetLayer") is TowerGetLayerResponse layer)
@@ -531,7 +537,7 @@ public sealed partial class IdolRoad(MasterStore master, ReplayStore replay, Mis
         public List<Master.ProduceExamBattleConfig> Template { get; }
         public Dictionary<string, int[]> StatOrders { get; }
         public Dictionary<string, Dictionary<int, List<Common.Reward>>> FloorRewards { get; }
-        public List<TowerRankingSeason> Seasons { get; } = [];
+        public long RecordedSeason { get; }
         public int RecordedReceivedRank { get; }
         public TowerGetLayerResponse Layout { get; } = new();
         public Dictionary<string, int[]> RecordedRanks { get; } = new(StringComparer.Ordinal);

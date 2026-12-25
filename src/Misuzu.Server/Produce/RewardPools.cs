@@ -58,6 +58,11 @@ public static class RewardPools
             return effectId;
         }
         var body = effectId[start..];
+        var search = body.IndexOf("-p_card_search-", StringComparison.Ordinal);
+        if (search > 0)
+        {
+            return body[..search];
+        }
         foreach (var suffix in new[] { "-select-", "-random-", "-all-" })
         {
             var at = body.LastIndexOf(suffix, StringComparison.Ordinal);
@@ -111,15 +116,16 @@ public static class RewardPools
         var owned = run.ActiveDeck().Select(c => c.ProduceCardId).ToHashSet(StringComparer.Ordinal);
         var conversions = run.Transaction.All<UserProduceCardConversion>().Where(c => c.Enable).ToDictionary(c => c.BeforeProduceCardId, c => c.AfterProduceCardId, StringComparer.Ordinal);
         var cards = run.Master.All<Master.ProduceCard>()
-            .Where(c => c.UpgradeCount == upgrade && !c.LibraryHidden && !c.IsLimited && !c.IsConversion && !c.IsInitial && !c.IsRestrict)
+            .Where(c => c.UpgradeCount == upgrade && !c.LibraryHidden && !c.IsLimited && !c.IsConversion && !c.IsRestrict)
+            .Where(c => c.Rarity is ProduceCardRarity.R or ProduceCardRarity.Sr or ProduceCardRarity.Ssr)
             .Where(c => c.Category is ProduceCardCategory.ActiveSkill or ProduceCardCategory.MentalSkill)
             .Where(c => c.OriginIdolCardId.Length == 0 && c.OriginSupportCardId.Length == 0 && c.OriginCharacterId.Length == 0 && c.OriginPrimaStellaIdolCardId.Length == 0)
             .Where(c => c.PlanType == ProducePlanType.Common || c.PlanType == plan)
-            .Where(c => c.UnlockProducerLevel <= run.Progress.ProducerLevel)
-            .Where(c => category == ProduceCardCategory.Unknown || c.Category == category)
-            .Where(c => !run.Progress.ExcludeProduceCardIds.Contains(c.Id))
+            .Where(c => run.Progress.ProduceId == "produce-006" || c.UnlockProducerLevel <= run.Progress.ProducerLevel)
+            .Where(c => category == ProduceCardCategory.Unknown || (run.Master.Find<Master.ProduceCard>(conversions.GetValueOrDefault(c.Id, c.Id), upgrade) ?? c).Category == category)
+            .Where(c => !run.Progress.ExcludeProduceCardIds.Contains(c.Id) && !run.Progress.ExcludeProduceCardIds.Contains(conversions.GetValueOrDefault(c.Id, c.Id)))
             .Where(c => !c.NoDeckDuplication || (!owned.Contains(c.Id) && !owned.Contains(conversions.GetValueOrDefault(c.Id, c.Id))))
-            .Where(c => examGroup is null || c.EffectGroupIds.Any(g => g.EndsWith(examGroup, StringComparison.Ordinal) || g.Contains(examGroup + "-", StringComparison.Ordinal)))
+            .Where(c => examGroup is null || SuitsStyle(c, examGroup))
             .ToList();
         var picked = new List<UserProduceProgressEffect.Types.Reward>();
         var used = new HashSet<string>(StringComparer.Ordinal);
@@ -143,6 +149,29 @@ public static class RewardPools
             picked.Add(reward);
         }
         return picked;
+    }
+
+    private static bool SuitsStyle(Master.ProduceCard card, string style)
+    {
+        bool Has(params string[] effects) => card.EffectGroupIds.Any(g => effects.Any(e => g.Contains($"-{e}-", StringComparison.Ordinal)));
+        if (Has(style))
+        {
+            return true;
+        }
+        if (card.PlanType == ProducePlanType.Common)
+        {
+            return false;
+        }
+        return style switch
+        {
+            "exam_card_play_aggressive" => Has("exam_block", "exam_lesson_depend_block") && !Has("exam_review", "exam_lesson_depend_exam_review"),
+            "exam_review" => Has("exam_lesson_depend_exam_review"),
+            "exam_concentration" => !Has("exam_full_power"),
+            "exam_full_power" => !Has("exam_concentration"),
+            "exam_parameter_buff" => Has("exam_parameter_buff_multiple_per_turn") || !Has("exam_lesson_buff"),
+            "exam_lesson_buff" => !Has("exam_parameter_buff", "exam_parameter_buff_multiple_per_turn"),
+            _ => false,
+        };
     }
 
     public static List<UserProduceProgressEffect.Types.Reward> RandomDrinks(ProduceRun run, int count, IEnumerable<string>? extra = null)

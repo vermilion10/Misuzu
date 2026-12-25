@@ -107,8 +107,12 @@ RefineHandlers.Register(dispatcher, master, replay, refineSeasons, friends, opti
 var contest = new Misuzu.Server.Contests.Contest(master, replay, new Misuzu.Server.Contests.ContestSeasons(master), contestTeams, contestRivals, Random.Shared);
 DailyHandlers.Register(dispatcher, master, replay, gacha, scoreRush, collection, refineSeasons, contest, guilds, options.OwnEverything);
 ContestHandlers.Register(dispatcher, contest, friends);
-ScoreRushHandlers.Register(dispatcher, scoreRush, coinGacha);
 var missions = new Misuzu.Server.Daily.Missions(master, friends, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Missions"));
+var trails = new Misuzu.Server.Daily.Trails(master, replay, missions);
+missions.Counting += trails.Count;
+ScoreRushHandlers.Register(dispatcher, scoreRush, coinGacha, trails);
+Misuzu.Server.Produce.ExamReplays.AppVersion = refineSeasons.AppVersion;
+Misuzu.Server.Produce.ExamReplays.MasterVersion = refineSeasons.MasterVersion;
 var photos = new Misuzu.Server.State.PhotoStorage(Path.Combine(Path.GetDirectoryName(app.Services.GetRequiredService<LocalAccount>().DatabasePath)!, "storage"), app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Misuzu.Server.State.PhotoStorage>());
 var idolRoad = new Misuzu.Server.Road.IdolRoad(master, replay, missions, producerRankings, Random.Shared);
 var shop = new Misuzu.Server.Daily.Shop(master, replay, collection, missions);
@@ -117,7 +121,7 @@ var admin = new Misuzu.Server.Admin.AdminApi(app.Services.GetRequiredService<Loc
 CardHandlers.Register(dispatcher, master);
 GashaHandlers.Register(dispatcher, gacha, coinGacha);
 MissionHandlers.Register(dispatcher, missions);
-TowerHandlers.Register(dispatcher, idolRoad);
+TowerHandlers.Register(dispatcher, idolRoad, friends);
 ShopHandlers.Register(dispatcher, shop);
 PhotoHandlers.Register(dispatcher, master, photos);
 BondHandlers.Register(dispatcher, master, missions);

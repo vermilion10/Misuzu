@@ -26,6 +26,8 @@ public sealed class Work(MasterStore master, Random random)
         return response;
     }
 
+    private const string HoursTable = "WorkHours";
+
     public void Start(UserTransaction tx, WorkStartRequest request)
     {
         if (master.All<Master.WorkTime>().All(t => t.Type != request.Type || t.DurationMinutes != request.DurationMinutes))
@@ -54,12 +56,13 @@ public sealed class Work(MasterStore master, Random random)
         tx.Put(work);
         string[] character = [request.CharacterId];
         tx.Track(MissionType.IncrementWorkCount, 1, character, null, character);
-        tx.Track(MissionType.IncrementWorkDurationHour, request.DurationMinutes / 60, character, null, character);
+        tx.PutLocal(HoursTable, work, work.Type);
     }
 
     public void Stop(UserTransaction tx, WorkType type)
     {
         var work = Running(tx, type);
+        tx.DeleteLocal(HoursTable, type);
         work.StartedTime = 0;
         work.FixedIsExcellent = false;
         tx.Put(work);
@@ -164,6 +167,12 @@ public sealed class Work(MasterStore master, Random random)
         character.TotalFinishCount++;
         tx.Put(character);
         work.TotalFinishCount++;
+        if (tx.FindLocal<UserWork>(HoursTable, work.Type) is not null)
+        {
+            tx.DeleteLocal(HoursTable, work.Type);
+            string[] ids = [work.CharacterId];
+            tx.Track(MissionType.IncrementWorkDurationHour, work.DurationMinutes / 60, ids, null, ids);
+        }
         work.StartedTime = 0;
         work.FixedIsExcellent = false;
         tx.Put(work);

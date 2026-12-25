@@ -95,6 +95,7 @@ public static class Audition
         row.Point = (int)((long)result.Score * pointPermil / 1000);
         run.Transaction.Put(row);
         run.Transaction.PutLocal(ScoreTable, new ExamBattleResult { VocalScore = result.VocalScore, DanceScore = result.DanceScore, VisualScore = result.VisualScore }, "current");
+        ExamReplays.End(run, result.ExamActions);
     }
 
     private const string ScoreTable = "ProduceAuditionScore";
@@ -182,6 +183,7 @@ public static class Audition
         Weigh(run, row);
         run.Transaction.Put(row);
         p.ExamSeedValue = run.Random.Next(1, int.MaxValue);
+        ExamReplays.Begin(run);
     }
 
     public static (List<ProduceRewardResult> Rewards, List<ProduceMemoryRewardResult> MemoryRewards) End(ProduceRun run)
@@ -225,6 +227,12 @@ public static class Audition
             }
             rewards.Add(reward);
         }
+        if (Hif.Is(run) && StarReward(p.ProduceId, type, row.Score, Difficulty(run, type, p.StepSelectNumber)?.BaseScore ?? 0) is > 0 and var stars)
+        {
+            stars = stars * (1000 + p.StarPermil) / 1000;
+            p.Star += stars;
+            rewards.Add(new ProduceRewardResult { ResourceType = ProduceResourceType.Star, Quantity = stars });
+        }
         if (success && RushRun.FinishAudition(run, type) is { } gold)
         {
             rewards.Add(gold);
@@ -238,7 +246,7 @@ public static class Audition
         }
 
         var memoryRewards = new List<ProduceMemoryRewardResult>();
-        if (type != ProduceStepType.AuditionFinal && p.Auditions.Count(a => a.AuditionStepType != ProduceStepType.AuditionFinal) == 1)
+        if (!Hif.IsFinal(run) && type != ProduceStepType.AuditionFinal && p.Auditions.Count(a => a.AuditionStepType != ProduceStepType.AuditionFinal) == 1)
         {
             memoryRewards.AddRange(MemoryCards(run));
         }
@@ -350,6 +358,42 @@ public static class Audition
         {
             row.VoteBonusPermil = Math.Clamp(800 + (int)((long)(p.VoteCount - difficulty.VoteCountBaseLine) * 350 / difficulty.VoteCountBaseLine), 500, 1500);
         }
+        if (Hif.Is(run) && difficulty is { StarScoreBonusBaseLine: > 0 })
+        {
+            row.StarBonusPermil = StarBonus(p.Star, difficulty.StarScoreBonusBaseLine);
+        }
+    }
+
+    public static int StarReward(string produceId, ProduceStepType type, long score, long baseScore)
+    {
+        var (stars, usual) = (produceId, type) switch
+        {
+            ("produce-007", ProduceStepType.AuditionMid1) => (38, 2107L),
+            ("produce-007", ProduceStepType.AuditionMid2) => (98, 2072L),
+            ("produce-007", ProduceStepType.AuditionFinal) => (77, 1201L),
+            ("produce-008", ProduceStepType.AuditionMid1) => (47, 381L),
+            ("produce-008", ProduceStepType.AuditionFinal) => (33, 283L),
+            _ => (0, 0L),
+        };
+        if (stars == 0 || baseScore <= 0)
+        {
+            return stars;
+        }
+        var permil = Math.Max(0, score) * 1000 / baseScore;
+        return (int)(stars * Math.Clamp(500 + 500 * permil / usual, 500, 1500) / 1000);
+    }
+
+    private static readonly (int Target, int Full)[] StarScale = [(50, 11500), (200, 34487), (400, 61487), (600, 86984), (800, 112432)];
+
+    public static int StarBonus(int star, int target)
+    {
+        if (star < target)
+        {
+            return 500 + 500 * star / target;
+        }
+        var above = StarScale.FirstOrDefault(s => s.Target >= target, StarScale[^1]);
+        var full = above.Full * (long)target / above.Target;
+        return (int)Math.Min(2000, 1000 + (star - target) * 100_000L / Math.Max(1, full - target * 100L));
     }
 
     private static int Curve(ProduceRun run, string scoreConfigId, int parameter, Func<Master.ProduceExamBattleScoreConfig, int> permil)

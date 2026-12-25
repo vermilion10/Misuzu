@@ -74,7 +74,7 @@ public static class ProduceHistories
             ProduceHighScoreId = p.ProduceHighScoreId,
         };
         history.TrueEndProduceTypes.AddRange(p.TrueEndProduceTypes);
-        history.Auditions.AddRange(p.Auditions.Select(a => new Common.ProduceHistory.Types.Audition { StepType = a.AuditionStepType, StepSelectNumber = a.SelectNumber, Rank = a.Rank, Score = a.Score }));
+        history.Auditions.AddRange(p.Auditions.Select(a => new Common.ProduceHistory.Types.Audition { StepType = a.AuditionStepType, StepSelectNumber = a.SelectNumber, Rank = a.Rank, Score = a.Score, ExamContestSituation = ExamReplays.Find(tx, a.AuditionStepType) }));
         history.DeckSupportCards.AddRange(run.SupportCards.Select(s => new Common.ProduceHistory.Types.DeckSupportCard { Id = s.SupportCardId, Level = s.Level, LevelLimitRank = s.LevelLimitRank, IsRental = s.IsRental }));
         history.DeckMemories.AddRange(run.Memories.Where(m => m.Memory is not null).Select(m => new Common.ProduceHistory.Types.DeckMemory { Memory = m.Memory.Clone(), IsRental = m.IsRental }));
         history.ProduceCards.AddRange(run.Deck.Where(c => !c.Deleted).Select(c => new Common.ProduceHistory.Types.DeckProduceCard { ProduceCard = MemoryRoll.Card(c), FromMemory = c.OriginType == ProduceResourceOriginType.MemoryAbility }));
