@@ -637,7 +637,11 @@ public sealed partial class AdminApi(LocalAccount account, MasterStore master, C
         {
             Misuzu.Server.Contests.Contest.ResetPlays(tx);
         }
-        if (!all && what is not ("loginBonus" or "freeRetry" or "gacha" or "contest"))
+        if (all || what == "circle")
+        {
+            Misuzu.Server.Social.Guilds.ResetWaits(tx);
+        }
+        if (!all && what is not ("loginBonus" or "freeRetry" or "gacha" or "contest" or "circle"))
         {
             throw new ArgumentException($"unknown reset {what}");
         }

@@ -200,6 +200,12 @@ public sealed class Friends(MasterStore master, ReplayStore replay, PlayerDirect
         return Ids(tx, FollowerTable).Count;
     }
 
+    public (HashSet<string> Follows, HashSet<string> Followers) Relations(UserTransaction tx)
+    {
+        Seed(tx);
+        return (Ids(tx, FollowTable), Ids(tx, FollowerTable));
+    }
+
     private int FollowLimit(UserTransaction tx) => Setting.FriendBaseFollowLimitCount + tx.Single<UserProfile>().AdditionFollowLimitCount;
 
     private SimpleProfile Require(UserTransaction tx, string publicUserId)

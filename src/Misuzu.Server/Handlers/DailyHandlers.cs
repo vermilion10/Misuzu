@@ -10,7 +10,7 @@ namespace Misuzu.Server.Handlers;
 
 public static class DailyHandlers
 {
-    public static void Register(GrpcDispatcher dispatcher, MasterStore master, ReplayStore replay, Gacha gacha, ScoreRush scoreRush, Collection collection, Refine.RefineSeasons refineSeasons, Contests.Contest contest, bool ownEverything)
+    public static void Register(GrpcDispatcher dispatcher, MasterStore master, ReplayStore replay, Gacha gacha, ScoreRush scoreRush, Collection collection, Refine.RefineSeasons refineSeasons, Contests.Contest contest, Social.Guilds guilds, bool ownEverything)
     {
         var setting = master.All<Master.Setting>().First();
         var giftLimit = Math.Max(1, setting.GiftDefaultLimitCount);
@@ -40,6 +40,7 @@ public static class DailyHandlers
             contest.Sync(tx);
             response.PvpRateSeasonTop = contest.Top(tx);
             response.PvpRateSeasonResult = null;
+            response.GuildNoti = guilds.HasNews(tx);
             return response;
         });
 

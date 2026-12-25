@@ -97,13 +97,15 @@ var contestTeams = new Misuzu.Server.Contests.ContestTeams(master, refineSeasons
 var contestRivals = new Misuzu.Server.Contests.ContestRivals(replay, contestTeams);
 var players = new Misuzu.Server.Social.PlayerDirectory(replay, master, contestRivals);
 var friends = new Misuzu.Server.Social.Friends(master, replay, players);
-ProfileHandlers.Register(dispatcher, replay, master, friends);
+var guilds = new Misuzu.Server.Social.Guilds(master, players, friends, new Misuzu.Server.Social.GuildCatalog(master, replay, players), tx => ProfileHandlers.Self(tx, replay, master));
+ProfileHandlers.Register(dispatcher, replay, master, friends, guilds);
+GuildHandlers.Register(dispatcher, guilds);
 SocialHandlers.Register(dispatcher, replay, friends);
 var producerRankings = new Misuzu.Server.Social.ProducerRankings(master, replay, players);
 ProducerRankingHandlers.Register(dispatcher, producerRankings);
 RefineHandlers.Register(dispatcher, master, replay, refineSeasons, friends, options.ProduceRandomSeed is { } refineSeed ? new Random(refineSeed) : Random.Shared);
 var contest = new Misuzu.Server.Contests.Contest(master, replay, new Misuzu.Server.Contests.ContestSeasons(master), contestTeams, contestRivals, Random.Shared);
-DailyHandlers.Register(dispatcher, master, replay, gacha, scoreRush, collection, refineSeasons, contest, options.OwnEverything);
+DailyHandlers.Register(dispatcher, master, replay, gacha, scoreRush, collection, refineSeasons, contest, guilds, options.OwnEverything);
 ContestHandlers.Register(dispatcher, contest, friends);
 ScoreRushHandlers.Register(dispatcher, scoreRush, coinGacha);
 var missions = new Misuzu.Server.Daily.Missions(master, friends, app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Misuzu.Server.Missions"));

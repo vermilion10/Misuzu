@@ -9,7 +9,15 @@ public static class AccountHandlers
 {
     public static void Register(GrpcDispatcher dispatcher)
     {
-        dispatcher.Map<Empty>("/client.api.User/Get", (_, tx) => new UserGetResponse { UserData = tx.Snapshot() });
+        dispatcher.Map<Empty>("/client.api.User/Get", (_, tx) =>
+        {
+            var data = tx.Snapshot();
+            foreach (var count in data.UserCountList.Where(c => c.DailyCount > 0 && Counters.Day(c.UpdatedTime) != Counters.Day(tx.Now)))
+            {
+                count.DailyCount = 0;
+            }
+            return new UserGetResponse { UserData = data };
+        });
 
         dispatcher.Map<ProfileUpdateNameRequest>("/client.api.Profile/UpdateName", (request, tx) =>
             UpdateProfile(tx, profile => profile.Name = request.Name));

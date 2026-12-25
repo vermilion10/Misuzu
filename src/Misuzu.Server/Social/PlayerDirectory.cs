@@ -32,6 +32,8 @@ public sealed class PlayerDirectory
 
     public IEnumerable<FriendInfo> Known => _index.Value.Friends.Values;
 
+    public IEnumerable<SimpleProfile> Everyone => _index.Value.Profiles.Values;
+
     public int Count => _index.Value.Profiles.Count;
 
     public SimpleProfile? Find(string publicUserId)

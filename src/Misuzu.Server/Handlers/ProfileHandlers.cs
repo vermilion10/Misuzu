@@ -14,16 +14,14 @@ public static class ProfileHandlers
     private const string ProfileGet = "/client.api.Profile/Get";
     private const string MeishiList = "/client.api.Meishi/List";
 
-    public static void Register(GrpcDispatcher dispatcher, ReplayStore replay, MasterStore master, Social.Friends friends)
+    public static void Register(GrpcDispatcher dispatcher, ReplayStore replay, MasterStore master, Social.Friends friends, Social.Guilds guilds)
     {
         dispatcher.Map<ProfileGetRequest>(ProfileGet, (request, tx) =>
         {
             var context = new CardContext(tx, replay, master);
-            if (!context.IsSelf(request.PublicUserId))
-            {
-                return friends.Profile(tx, request.PublicUserId);
-            }
-            return BuildProfile(context);
+            var profile = context.IsSelf(request.PublicUserId) ? BuildProfile(context) : friends.Profile(tx, request.PublicUserId);
+            profile.JoinedGuildName = guilds.NameFor(tx, profile.PublicUserId, profile.JoinedGuildName);
+            return profile;
         });
 
         dispatcher.Map<MeishiGetRequest>("/client.api.Meishi/Get", (request, tx) =>
@@ -148,6 +146,21 @@ public static class ProfileHandlers
             Comment = context.Profile.Comment,
             BadgeId = context.Profile.BadgeId,
             Meishi = context.Render(context.Profile.SelectedMeishiNumber)?.Meishi,
+        };
+    }
+
+    public static Common.SimpleProfile Self(UserTransaction tx, ReplayStore replay, MasterStore master)
+    {
+        var context = new CardContext(tx, replay, master);
+        return new Common.SimpleProfile
+        {
+            PublicUserId = context.PublicUserId,
+            Name = context.Profile.Name,
+            Level = context.ProducerLevel,
+            LastLoginTime = tx.Now.ToUnixTimeMilliseconds(),
+            Comment = context.Profile.Comment,
+            BadgeId = context.Profile.BadgeId,
+            Meishi = context.Render(context.Profile.SelectedMeishiNumber)?.Meishi ?? new Common.Meishi { PublicUserId = context.PublicUserId, MeishiBase = new Common.MeishiBase() },
         };
     }
 

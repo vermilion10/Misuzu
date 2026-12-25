@@ -133,6 +133,10 @@ Contest runs on the server from season start to season result, including rivals,
 
 Friends, followers, the card folder and blocks are stored on the server and start from the recorded lists. Other players come from the recordings, so nobody new follows back. Season rankings show the recorded boards together with your own best results. The Producer Ranking keeps your own best produce and Idol Road points for every idol.
 
+### Circles
+
+Circles work from the stored account: finding, joining and leaving a circle, founding and leading your own, leader messages, reactions and item donations. You start in the recorded circle with its recorded members. Other circles are filled with players from the recordings, and circles that need approval answer within 45 minutes. Members ask for items and donate to your requests over time. In a circle you lead, new players join or apply every 30 minutes. The official waiting times apply; the admin page can clear them.
+
 ### Shop
 
 Packs, costumes and free items can be bought with the jewels on the account, with the official sale dates, purchase limits and resets. Costumes need paid jewels. Items sold for real money, such as jewel packs and the premium mission pass, are always refused and never open a payment window. Jewels and the current premium pass can be set on the admin page instead.
