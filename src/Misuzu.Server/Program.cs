@@ -100,7 +100,8 @@ var friends = new Misuzu.Server.Social.Friends(master, replay, players);
 var guilds = new Misuzu.Server.Social.Guilds(master, players, friends, new Misuzu.Server.Social.GuildCatalog(master, replay, players), tx => ProfileHandlers.Self(tx, replay, master));
 ProfileHandlers.Register(dispatcher, replay, master, friends, guilds);
 GuildHandlers.Register(dispatcher, guilds);
-SocialHandlers.Register(dispatcher, replay, friends);
+var notices = new Misuzu.Server.Social.NoticeBoard(replay, master, gacha, $"http://127.0.0.1:{options.AuthPort}");
+SocialHandlers.Register(dispatcher, notices, friends);
 var producerRankings = new Misuzu.Server.Social.ProducerRankings(master, replay, players);
 ProducerRankingHandlers.Register(dispatcher, producerRankings);
 RefineHandlers.Register(dispatcher, master, replay, refineSeasons, friends, options.ProduceRandomSeed is { } refineSeed ? new Random(refineSeed) : Random.Shared);
@@ -152,6 +153,8 @@ app.Logger.LogInformation("Admin page on http://127.0.0.1:{Auth}/admin", options
 
 app.Run(context => context.Connection.LocalPort != options.AuthPort
     ? dispatcher.HandleAsync(context)
+    : context.Request.Path.StartsWithSegments("/notice")
+        ? notices.Handle(context)
     : context.Request.Path.StartsWithSegments("/admin")
         ? admin.HandleAsync(context)
         : context.Request.Path.StartsWithSegments("/v0/b")

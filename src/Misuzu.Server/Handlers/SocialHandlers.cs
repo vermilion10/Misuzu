@@ -9,9 +9,7 @@ namespace Misuzu.Server.Handlers;
 
 public static class SocialHandlers
 {
-    private const string NoticeGet = "/client.api.Notice/Get";
-
-    public static void Register(GrpcDispatcher dispatcher, ReplayStore replay, Friends friends)
+    public static void Register(GrpcDispatcher dispatcher, NoticeBoard notices, Friends friends)
     {
         dispatcher.Map<Empty>("/client.api.Friend/List", (_, tx) => friends.List(tx));
         dispatcher.Map<Empty>("/client.api.Friend/ListSuggestion", (_, tx) => friends.ListSuggestion(tx));
@@ -28,7 +26,7 @@ public static class SocialHandlers
         dispatcher.Map<Empty>("/client.api.Notice/ListAll", (_, _) =>
         {
             var response = new NoticeListAllResponse();
-            foreach (var info in Notices(replay))
+            foreach (var info in notices.Recorded)
             {
                 (info.Category switch
                 {
@@ -40,11 +38,7 @@ public static class SocialHandlers
             return response;
         });
         dispatcher.Map<NoticeFetchListRequest>("/client.api.Notice/FetchList", (_, _) => new NoticeFetchListResponse());
-        dispatcher.Map<NoticeGetRequest>(NoticeGet, (request, tx) => new NoticeGetResponse
-        {
-            Info = Notices(replay).FirstOrDefault(n => n.Id == request.Id)
-                ?? new NoticeInfo { Id = request.Id, Title = request.Id, Category = NoticeCategory.Info, StartTime = tx.Now.ToUnixTimeMilliseconds() },
-        });
+        dispatcher.Map<NoticeGetRequest>("/client.api.Notice/Get", (request, tx) => new NoticeGetResponse { Info = notices.Get(request.Id, tx.Now) });
         Do<NoticeUpdateCategoryTimeRequest>("/client.api.Notice/UpdateCategoryTime", (request, tx) =>
         {
             foreach (var category in request.Categories)
@@ -100,20 +94,6 @@ public static class SocialHandlers
                 return null;
             });
         }
-    }
-
-    private static List<NoticeInfo> Notices(ReplayStore replay)
-    {
-        return replay.Every(NoticeGet).OfType<NoticeGetResponse>().Where(r => r.Info is not null)
-            .GroupBy(r => r.Info.Id, StringComparer.Ordinal)
-            .Select(g =>
-            {
-                var info = g.Last().Info.Clone();
-                info.IsNew = false;
-                info.Noti = false;
-                return info;
-            })
-            .OrderByDescending(i => i.StartTime).ToList();
     }
 
     private static string MoviePath(UserTransaction tx, string id, int count) => $"movie/{tx.Single<User>().PublicUserId}/{id}_{count}.mp4";

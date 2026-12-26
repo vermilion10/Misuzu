@@ -3,7 +3,6 @@ using Campus.Common.Proto.Client.Enums;
 using Google.Protobuf.WellKnownTypes;
 using Misuzu.Server.State;
 using Common = Campus.Common.Proto.Client.Common;
-using Master = Campus.Common.Proto.Client.Master;
 
 namespace Misuzu.Server.Cards;
 
@@ -25,16 +24,12 @@ public sealed partial class Gacha
 
     public GashaDrawContinuousResponse DrawContinuous(UserTransaction tx, GashaDrawContinuousRequest request)
     {
-        var banner = Banner(request.GashaId);
+        var banner = Banner(request.GashaId, tx.Now);
         if (banner is not { Type: GashaType.Continuous })
         {
             throw GameErrorException.NotFound($"continuous gasha {request.GashaId}");
         }
-        var button = master.Find<Master.GashaButton>(request.GashaButtonId);
-        if (button is null || banner.GashaButtons.All(b => b.Id != button.Id))
-        {
-            throw GameErrorException.Invalid($"gasha {request.GashaId} button {request.GashaButtonId}");
-        }
+        var button = Button(banner, request.GashaButtonId);
         if (InProgress(Run(tx, banner.Id)))
         {
             throw GameErrorException.Invalid($"gasha {banner.Id} is still in progress");
@@ -161,9 +156,9 @@ public sealed partial class Gacha
             || random.Next(1000) < ContinuePermil;
     }
 
-    private DefaultGashaProbability ContinuousRates(string gashaId)
+    public DefaultGashaProbability ContinuousRates(string gashaId)
     {
-        return (replay.FindExact("/client.api.Gasha/GetContinuousProbability", new GashaGetContinuousProbabilityRequest { GashaId = gashaId }) as GashaGetContinuousProbabilityResponse)?.Probability
+        return Recorded<GashaGetContinuousProbabilityResponse>("GetContinuousProbability", new GashaGetContinuousProbabilityRequest { GashaId = gashaId })?.Probability
             ?? throw GameErrorException.Invalid($"gasha {gashaId} has no recorded rates");
     }
 

@@ -145,6 +145,10 @@ Idol Road rankings show your best scores by idol, floor and season, with your de
 
 Packs, costumes and free items can be bought with the jewels on the account, with the official sale dates, purchase limits and resets. Costumes need paid jewels. Items sold for real money, such as jewel packs and the premium mission pass, are always refused and never open a payment window. Jewels and the current premium pass can be set on the admin page instead.
 
+### Gacha
+
+Banners use the official rates wherever they were recorded. Pickup, Select Pickup and Platinum banners take jewels or tickets, count exchange points, and offer their exchange lists. In Select Pickup the chosen idol can be changed at any time and the rates page follows the choice. Banners that ended stay open after the current ones, with their points. Ticket banners without recorded rates give their listed SSR cards with equal chances.
+
 ### Endless gacha
 
 The endless gacha runs on the server with the recorded rates. Each coin starts with 10 pulls, then adds rounds of 3, 5, 7 or 10 pulls until it ends. Every run gives at least two SSR cards, and the pull after 30 without an SSR is always one. A run that was interrupted can be continued later, and the banner keeps your longest run. The chance of another round and the size of each round are not published, so the server uses estimates that average about 55 pulls. Coins come from the campaign coin gacha box or the admin page.

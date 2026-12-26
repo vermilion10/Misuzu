@@ -9,6 +9,16 @@ public static class GashaHandlers
     public static void Register(GrpcDispatcher dispatcher, Gacha gacha, CoinGacha coinGacha)
     {
         dispatcher.Map<GashaDrawRequest>("/client.api.Gasha/Draw", (request, tx) => gacha.Draw(tx, request));
+        dispatcher.Map<GashaGetProbabilityRequest>("/client.api.Gasha/GetProbability", (request, tx) => new GashaGetProbabilityResponse { Probability = gacha.Rates(request.GashaId, tx.Now) });
+        dispatcher.Map<GashaGetPrecautionRequest>("/client.api.Gasha/GetPrecaution", (request, tx) => new GashaGetPrecautionResponse { Precaution = gacha.Precaution(request.GashaId, tx.Now) });
+        dispatcher.Map<GashaSelectPickupRequest>("/client.api.Gasha/SelectPickup", (request, tx) =>
+        {
+            gacha.SelectPickup(tx, request);
+            return null;
+        });
+        dispatcher.Map<GashaDrawSelectPickupRequest>("/client.api.Gasha/DrawSelectPickup", (request, tx) => gacha.DrawSelectPickup(tx, request));
+        dispatcher.Map<GashaGetSelectPickupProbabilityRequest>("/client.api.Gasha/GetSelectPickupProbability", (request, tx) => new GashaGetSelectPickupProbabilityResponse { Probability = gacha.SelectRates(tx, request.GashaId) });
+        dispatcher.Map<GashaGetContinuousProbabilityRequest>("/client.api.Gasha/GetContinuousProbability", (request, _) => new GashaGetContinuousProbabilityResponse { Probability = gacha.ContinuousRates(request.GashaId) });
         dispatcher.Map<GashaGetPointExchangeRequest>("/client.api.Gasha/GetPointExchange", (request, tx) => gacha.PointExchange(tx, request.GashaPointId));
         dispatcher.Map<GashaExchangePointRequest>("/client.api.Gasha/ExchangePoint", (request, tx) => gacha.ExchangePoint(tx, request));
         dispatcher.Map<Google.Protobuf.WellKnownTypes.Empty>("/client.api.Gasha/ExpirePoint", (_, tx) => gacha.ExpirePoints(tx));
