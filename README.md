@@ -145,6 +145,10 @@ Idol Road rankings show your best scores by idol, floor and season, with your de
 
 Packs, costumes and free items can be bought with the jewels on the account, with the official sale dates, purchase limits and resets. Costumes need paid jewels. Items sold for real money, such as jewel packs and the premium mission pass, are always refused and never open a payment window. Jewels and the current premium pass can be set on the admin page instead.
 
+### Endless gacha
+
+The endless gacha runs on the server with the recorded rates. Each coin starts with 10 pulls, then adds rounds of 3, 5, 7 or 10 pulls until it ends. Every run gives at least two SSR cards, and the pull after 30 without an SSR is always one. A run that was interrupted can be continued later, and the banner keeps your longest run. The chance of another round and the size of each round are not published, so the server uses estimates that average about 55 pulls. Coins come from the campaign coin gacha box or the admin page.
+
 ### Admin page pictures
 
 The admin page shows the pictures of items, idol cards, support cards, skill cards and P-items. With `ClientInstallPath` set, the server reads them directly from the client's downloaded files when the page asks for them. Pictures the client doesn't have yet come from the game's asset server, unless `DownloadImages` is `false`. They are kept in memory only, so nothing is extracted or written to disk. Without `ClientInstallPath`, the page works as before with names only.

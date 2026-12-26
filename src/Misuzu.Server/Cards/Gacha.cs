@@ -7,11 +7,11 @@ using Master = Campus.Common.Proto.Client.Master;
 
 namespace Misuzu.Server.Cards;
 
-public sealed class Gacha(MasterStore master, ReplayStore replay, Collection collection, Random random)
+public sealed partial class Gacha(MasterStore master, ReplayStore replay, Collection collection, Random random)
 {
     private const string PointTable = "GashaPoint";
 
-    private sealed record Entry(int Weight, string? IdolCardSkinId, string? SupportCardId, IReadOnlyList<Common.Reward> Pieces, bool IsPickup);
+    private sealed record Entry(int Weight, string? IdolCardSkinId, string? SupportCardId, IReadOnlyList<Common.Reward> Pieces, bool IsPickup, bool IsSsr);
 
     public DefaultGashaProbability? Probability(string gashaId)
     {
@@ -32,17 +32,7 @@ public sealed class Gacha(MasterStore master, ReplayStore replay, Collection col
         {
             throw GameErrorException.Invalid($"gasha {request.GashaId} button {request.GashaButtonId} x{request.DrawCount}");
         }
-        var usage = tx.Find<UserGashaButton>(request.GashaId, request.GashaButtonId) ?? new UserGashaButton { GashaId = request.GashaId, GashaButtonId = request.GashaButtonId };
-        if (usage.LastDrawnTime > 0 && Counters.Day(usage.LastDrawnTime) != Counters.Day(tx.Now))
-        {
-            usage.TodayDrawCount = 0;
-        }
-        var remaining = Remaining(button, usage);
-        if (remaining >= 0 && remaining < request.DrawCount)
-        {
-            throw GameErrorException.Invalid($"gasha button {button.Id} has {remaining} draws left");
-        }
-        Pay(tx, button, request.DrawCount);
+        var state = Press(tx, banner.Id, button, request.DrawCount);
 
         var response = new GashaDrawResponse();
         var normal = Entries(probability.Probability);
@@ -59,11 +49,7 @@ public sealed class Gacha(MasterStore master, ReplayStore replay, Collection col
             }
         }
 
-        usage.LastDrawnTime = tx.Now.ToUnixTimeMilliseconds();
-        usage.TodayDrawCount += request.DrawCount;
-        usage.TotalDrawCount += request.DrawCount;
-        tx.Put(usage);
-        response.GashaButton = new Common.GashaButton { Id = button.Id, RemainingDrawCount = Remaining(button, usage) };
+        response.GashaButton = state;
 
         if (banner.GashaPoint is { } point)
         {
@@ -163,14 +149,19 @@ public sealed class Gacha(MasterStore master, ReplayStore replay, Collection col
     {
         foreach (var banner in home.Gashas)
         {
+            if (banner.Type == GashaType.Continuous)
+            {
+                banner.GashaContinuous = Continuous(tx, banner.Id);
+            }
             if (banner.GashaPoint is { } point && tx.FindLocal<Common.GashaPoint>(PointTable, point.GashaPointId) is { } stored)
             {
                 point.Point = stored.Point;
             }
             foreach (var state in banner.GashaButtons)
             {
-                if (master.Find<Master.GashaButton>(state.Id) is { } button && tx.Find<UserGashaButton>(banner.Id, button.Id) is { } usage)
+                if (master.Find<Master.GashaButton>(state.Id) is { LimitType: GashaLimitType.Total or GashaLimitType.Daily } button)
                 {
+                    var usage = tx.Find<UserGashaButton>(banner.Id, button.Id) ?? new UserGashaButton();
                     if (usage.LastDrawnTime > 0 && Counters.Day(usage.LastDrawnTime) != Counters.Day(tx.Now))
                     {
                         usage.TodayDrawCount = 0;
@@ -179,6 +170,26 @@ public sealed class Gacha(MasterStore master, ReplayStore replay, Collection col
                 }
             }
         }
+    }
+
+    private static Common.GashaButton Press(UserTransaction tx, string gashaId, Master.GashaButton button, int presses)
+    {
+        var usage = tx.Find<UserGashaButton>(gashaId, button.Id) ?? new UserGashaButton { GashaId = gashaId, GashaButtonId = button.Id };
+        if (usage.LastDrawnTime > 0 && Counters.Day(usage.LastDrawnTime) != Counters.Day(tx.Now))
+        {
+            usage.TodayDrawCount = 0;
+        }
+        var remaining = Remaining(button, usage);
+        if (remaining >= 0 && remaining < presses)
+        {
+            throw GameErrorException.Invalid($"gasha button {button.Id} has {remaining} draws left");
+        }
+        Pay(tx, button, presses);
+        usage.LastDrawnTime = tx.Now.ToUnixTimeMilliseconds();
+        usage.TodayDrawCount += presses;
+        usage.TotalDrawCount += presses;
+        tx.Put(usage);
+        return new Common.GashaButton { Id = button.Id, RemainingDrawCount = Remaining(button, usage) };
     }
 
     private static int Remaining(Master.GashaButton button, UserGashaButton usage) => button.LimitType switch
@@ -230,11 +241,11 @@ public sealed class Gacha(MasterStore master, ReplayStore replay, Collection col
         var entries = new List<Entry>();
         foreach (var rarity in probability.IdolCardRarityProbabilities)
         {
-            entries.AddRange(rarity.Probabilities.Select(p => new Entry(p.TenPermyriadProbability, p.IdolCardSkinId, null, p.Rewards, p.IsPickup)));
+            entries.AddRange(rarity.Probabilities.Select(p => new Entry(p.TenPermyriadProbability, p.IdolCardSkinId, null, p.Rewards, p.IsPickup, rarity.Rarity == IdolCardRarity.Ssr)));
         }
         foreach (var rarity in probability.SupportCardRarityProbabilities)
         {
-            entries.AddRange(rarity.Probabilities.Select(p => new Entry(p.TenPermyriadProbability, null, p.SupportCardId, [], p.IsPickup)));
+            entries.AddRange(rarity.Probabilities.Select(p => new Entry(p.TenPermyriadProbability, null, p.SupportCardId, [], p.IsPickup, rarity.Rarity == SupportCardRarity.Ssr)));
         }
         return entries.Where(e => e.Weight > 0).ToList();
     }

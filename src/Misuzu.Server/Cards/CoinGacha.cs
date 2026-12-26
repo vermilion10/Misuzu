@@ -158,6 +158,10 @@ public sealed class CoinGacha(MasterStore master, ReplayStore replay, Collection
         {
             return null;
         }
+        if (recorded.Type == CoinGashaType.Box)
+        {
+            return BoxState(tx, FirstBox(coinGashaId));
+        }
         var month = Month(tx.Now);
         var stored = tx.FindLocal<Common.CoinGasha>(StateTable, coinGashaId);
         var storedMonth = tx.FindLocal<Int64Value>(MonthTable, coinGashaId)?.Value ?? month;
@@ -177,6 +181,19 @@ public sealed class CoinGacha(MasterStore master, ReplayStore replay, Collection
             tx.PutLocal(MonthTable, new Int64Value { Value = month }, coinGashaId);
         }
         return state;
+    }
+
+    private Common.CoinGasha FirstBox(string coinGashaId)
+    {
+        var box = replay.Every("/client.api.CoinGasha/List").OfType<CoinGashaListResponse>()
+            .SelectMany(r => r.CoinGashas)
+            .First(g => g.Id == coinGashaId)
+            .Clone();
+        box.TotalDrawCount = 0;
+        box.ResetCount = 0;
+        box.IsResettable = false;
+        box.PrevBoxList.Clear();
+        return box;
     }
 
     private IEnumerable<Common.CoinGasha> Recorded()
